@@ -1,0 +1,141 @@
+param([switch]$Stress,[int]$Cycles=100)
+$cases=@('dark','light','empty','large')
+if($Stress){$cases=@('dark')}
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+Add-Type -AssemblyName System.Drawing
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class Metrics {
+ [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w,IntPtr z,int x,int y,int width,int height,int flags);
+ [DllImport("user32.dll")] public static extern int GetDpiForWindow(IntPtr w);
+ [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr w);
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
+ [DllImport("user32.dll")] public static extern int GetGuiResources(IntPtr process,int flag);
+ [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr value);
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window,int id);
+ [DllImport("user32.dll")] public static extern int SendMessage(IntPtr window,int msg,int w,int l);
+ [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd,IntPtr hdc,int flags);
+ [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd,out Rect rect);
+ public struct Rect { public int left,top,right,bottom; }
+ [DllImport("psapi.dll")] static extern bool QueryWorkingSet(IntPtr process, [Out] ulong[] info,int bytes);
+ public static long PrivateWS(IntPtr process) {
+   var pages = new ulong[65536];
+   if(!QueryWorkingSet(process,pages,pages.Length*8)) return -1;
+   long count=0;
+   for(ulong i=1;i<=pages[0];i++) if((pages[i]&256)==0) count++;
+   return count*Environment.SystemPageSize;
+ }
+}
+'@
+
+$out=Join-Path $root 'dist\screenshots\phase4'
+New-Item -Path $out -ItemType Directory -Force | Out-Null
+function Capture-Window($name){
+ Start-Sleep -Milliseconds 220
+    $rect=New-Object Metrics+Rect
+    $context=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
+    [void][Metrics]::GetWindowRect($hwnd,[ref]$rect)
+    [void][Metrics]::SetThreadDpiAwarenessContext($context)
+    $bitmap=New-Object Drawing.Bitmap(($rect.right-$rect.left),($rect.bottom-$rect.top))
+    $graphics=[Drawing.Graphics]::FromImage($bitmap)
+    $dc=$graphics.GetHdc()
+    $ok=[Metrics]::PrintWindow($hwnd,$dc,2)
+    $graphics.ReleaseHdc($dc)
+    $graphics.Dispose()
+    if ($ok) { $bitmap.Save((Join-Path $out "$name.png"),[Drawing.Imaging.ImageFormat]::Png) }
+    $bitmap.Dispose()
+
+}
+function Click-Control([int]$id){
+ $h=[Metrics]::GetDlgItem($hwnd,$id)
+ if (!$h -or ![Metrics]::IsWindowVisible($h)){throw "Missing button $id"}
+ for($i=0; $i -lt 100 -and ![Metrics]::IsWindowEnabled($h);$i++){Start-Sleep -Milliseconds 25}
+ [void][Metrics]::SendMessage($h,245,0,0)
+}
+function Resize-Probe([int]$w,[int]$h){
+ $old=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
+ [void][Metrics]::SetWindowPos($hwnd,[IntPtr]::Zero,0,0,[int]($w*$scale),[int]($h*$scale),22)
+ [void][Metrics]::SetThreadDpiAwarenessContext($old)
+}
+foreach ($case in $cases) {
+ $dir = Join-Path $root ('.cache\bench-' + [guid]::NewGuid())
+ $data = Join-Path $dir Data
+ New-Item -ItemType Directory -Path $data -Force | Out-Null
+ $exe = Join-Path $dir 'CodexSwitch.exe'
+ Copy-Item -LiteralPath (Join-Path $root 'dist\CodexSwitch.exe') -Destination $exe
+
+ $theme='dark'
+ $count=5
+ if ($case -eq 'light'){$theme='light'}
+ if ($case -eq 'empty'){$count=0}
+ if ($case -eq 'large'){$count=100}
+ $items=@()
+ $names=@('Atlas Studio','Personal','Client Portal','Design Tools','Sandbox')
+ $projects=@('atlas-desktop','notes','client-portal','vector-kit','playground')
+ $colors=@('#5355DB','#138361','#CE434B','#8051CD','#087E99')
+ for($i=0;$i -lt $count;$i++){
+ $n=$i%5
+ $label=$names[$n]
+ if ($count -gt 5){$label=('Workspace {0:D3}' -f ($i+1))}
+ $item=@{id=[guid]::NewGuid().ToString('N');type='native';name=$label;created='2026-01-01T00:00:00Z';updated='2026-01-01T00:00:00Z';color=$colors[$n];favorite=($i -lt 2);lastLaunched=[DateTime]::UtcNow.AddMinutes(-16-$i*102).ToString('o');defaultProject=('D:\Projects\'+$projects[$n]);recent=@(('D:\Projects\'+$projects[$n]),'D:\Projects\website','D:\Projects\utilities')}
+ if($i -eq 2){$item.type='legacy';$item.legacyNumber='2'}
+ $items+=$item
+ }
+ $utf8=New-Object Text.UTF8Encoding($false)
+ [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),(@{version=1;profiles=$items}|ConvertTo-Json -Depth 4),$utf8)
+ [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;theme=$theme}|ConvertTo-Json),$utf8)
+  $start = [Diagnostics.Stopwatch]::StartNew()
+  $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  try {
+   do {
+    Start-Sleep -Milliseconds 10
+    $p.Refresh()
+    if ($p.HasExited -or $start.Elapsed.TotalSeconds -gt 10) { throw 'No populated window' }
+    $hwnd=$p.MainWindowHandle
+   } until ($hwnd -ne 0 -and [Metrics]::SendMessage($hwnd,0x8002,0,0) -eq $count)
+
+ Start-Sleep -Milliseconds 350
+ $scale=[Metrics]::GetDpiForWindow($hwnd)/96
+ "DPI $scale $case"
+ if($Stress){
+ foreach($i in 0..$Cycles){
+ Click-Control 127
+ Click-Control (161+$i%2)
+ Click-Control 128
+ Click-Control 111
+ Click-Control 128
+ Resize-Probe (800+($i%2)*100) 680
+ Start-Sleep -Milliseconds 90
+ if($i%10 -eq 0){$p.Refresh()
+ "Cycle $i GDI $([Metrics]::GetGuiResources($p.Handle,0)) handles $($p.HandleCount) threads $($p.Threads.Count) responding $($p.Responding)"}
+ }
+ }else{
+ Capture-Window $case
+ if($case -eq 'dark'){
+ Click-Control 111
+ Capture-Window 'create'
+ Click-Control 128
+ Click-Control 1003
+ Capture-Window 'menu'
+ Click-Control 131
+ Capture-Window 'edit'
+ Click-Control 128
+ Click-Control 127
+ Capture-Window 'settings'
+ Click-Control 128
+ Click-Control 1002
+ Capture-Window 'project'
+ Click-Control 128
+ Resize-Probe 610 610
+ Capture-Window 'small'
+ Resize-Probe 950 740
+ Capture-Window 'high-dpi'
+ }
+ }
+ }finally{
+ if(!$p.HasExited){[void]$p.CloseMainWindow()
+ if(!$p.WaitForExit(3000)){$p.Kill()}}
+ }
+}

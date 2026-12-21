@@ -22,7 +22,7 @@
 %USERPROFILE%/.vscode/extensions/    shared reference
 ```
 
-Settings support `{"version":1,"keepOpen":true}`. An omitted flag defaults to automatic exit. The profile backup appears on the first change. Native directories appear on first preparation. Shared extensions are referenced in place. Moving the portable folder carries preferences, including potentially private project paths and usernames. It does not carry the local state tree. Paths may be unavailable on another machine.
+Settings support `{"version":1,"keepOpen":true,"theme":"dark"}`. An omitted flag defaults to automatic exit. The optional theme is system, light or dark and defaults to system. The profile backup appears on the first change. Native directories appear on first preparation. Shared extensions are referenced in place. Moving the portable folder carries preferences, including potentially private project paths and usernames. It does not carry the local state tree. Paths may be unavailable on another machine.
 
 Fictional `profiles.json` with optional fields populated
 

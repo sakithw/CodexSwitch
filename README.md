@@ -6,27 +6,27 @@ CodexSwitch is an independent, unofficial, free and open-source project planned 
 
 ## Development status
 
-The development build opens a native Windows launcher. It manages local profiles, links existing legacy directories and starts VS Code Stable. The final dashboard is planned for Phase 4.
+The v0.4.0-dev dashboard lets you search local profiles, filter favorites and launch VS Code Stable from a card. Settings includes appearance, keep-open behavior, dependency checks and legacy import. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
 
 ## First launch
 
 1. Put CodexSwitch.exe in a writable folder. It creates a portable Data directory beside itself.
-2. Enter a profile name, choose a color and select **Add as new**. Alternatively, use **Find legacy profiles** and explicitly import a complete pair.
-3. Browse for a project, drop one folder or select a recent folder. Check the default option to remember it as your preferred project.
-4. Choose **Open VS Code**. Sign in using the official Codex extension in the editor. The launcher normally closes after handoff. Enable **Keep CodexSwitch open after launch** to start another profile.
+2. Choose **Create first profile**. Enter a name, choose a color and optionally browse for a default project. Alternatively, choose **Import existing profiles** and select a complete pair.
+3. Use **Change project** or drop one folder onto its profile card. Select **Set as default** if desired and confirm with **Use project**.
+4. Choose **Open VS Code**. Sign in through the official extension in the editor. To start additional profiles, turn on **Keep CodexSwitch open after launch** in Settings.
 
 See the [VS Code guide](docs/VSCODE_INTEGRATION.md) and [profile storage guide](docs/PROFILE_ENGINE.md). A local label does not verify a signed-in account.
 
 ## Planned features
 
 - Use supported authentication mechanisms and optional GitHub account workflows.
-- Themes, English/Sinhala localization, shortcuts, and credential-free settings backups.
+- English/Sinhala localization, desktop shortcuts and credential-free settings backups.
 - Optional system tray mode in a future release.
 
 ## System requirements
 
 - Windows 10 or 11, x64.
-- Developers: current stable Go for Windows x64. Go is not required by users of a future standalone release.
+- Developers need Go 1.26 or later and MinGW GNU windres.exe on PATH for the build scripts. The standalone executable needs neither tool.
 - Standard VS Code Stable for launching. Install the official OpenAI extension for Codex. Git, GitHub CLI and standalone Codex CLI are optional.
 
 ## Development and build
@@ -43,7 +43,7 @@ The command builds `dist\CodexSwitch.exe`. For an optimized release-style binary
 .\scripts\release.ps1
 ```
 
-The release script strips symbols and uses the Windows GUI subsystem. Run `go test ./...` for the backend tests. See [performance measurements](docs/PERFORMANCE.md) for benchmark commands and limitations.
+Both scripts regenerate the original multi-resolution icon and embed it in the Windows binary. The release script strips symbols and uses the GUI subsystem. Run `go test ./...` for the regression suite. See [performance measurements](docs/PERFORMANCE.md) for benchmark commands and limitations.
 
 ## Security
 

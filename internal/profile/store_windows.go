@@ -15,8 +15,9 @@ import (
 
 type Store struct{ data, local, user, roaming string }
 type settings struct {
-	Version  int  `json:"version"`
-	KeepOpen bool `json:"keepOpen,omitempty"`
+	Version  int    `json:"version"`
+	KeepOpen bool   `json:"keepOpen,omitempty"`
+	Theme    string `json:"theme,omitempty"`
 }
 type catalog struct {
 	Version  int       `json:"version"`
@@ -196,6 +197,24 @@ func (s *Store) KeepOpen() (bool, error) {
 }
 
 func (s *Store) SetKeepOpen(on bool) error {
+	return s.updateSettings(func(cfg *settings) { cfg.KeepOpen = on })
+}
+
+func (s *Store) Theme() (string, error) {
+	var cfg settings
+	err := s.locked(func() error { return read(s.path("settings.json"), &cfg) })
+	if cfg.Theme == "" {
+		cfg.Theme = "system"
+	}
+	return cfg.Theme, err
+}
+func (s *Store) SetTheme(theme string) error {
+	if theme != "light" && theme != "dark" && theme != "system" {
+		return errors.New("unknown theme")
+	}
+	return s.updateSettings(func(cfg *settings) { cfg.Theme = theme })
+}
+func (s *Store) updateSettings(edit func(*settings)) error {
 	return s.locked(func() error {
 		var cfg settings
 		path := s.path("settings.json")
@@ -205,7 +224,7 @@ func (s *Store) SetKeepOpen(on bool) error {
 		if err := atomicWrite(s.backup("settings.json"), cfg); err != nil {
 			return err
 		}
-		cfg.KeepOpen = on
+		edit(&cfg)
 		return atomicWrite(path, cfg)
 	})
 }

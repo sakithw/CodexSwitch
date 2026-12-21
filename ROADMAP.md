@@ -31,10 +31,12 @@ Acceptance: profiles persist across restart; malformed config is recoverable; pr
 Acceptance: a user can create a profile, choose a project and open VS Code from the native window. See [verification limits](VSCODE_INTEGRATION.md).
 
 ## Phase 4: dashboard
-- [ ] Design and implement the professional dashboard with profile and window identification.
+- [x] Add a resizable dashboard, visible profile cards, favorites, search, project selection and dedicated editing and settings views.
+- [x] Add system, light, dark and Windows high-contrast handling, keyboard navigation and the original embedded icon.
+- [x] Capture the interface and measure startup, idle resources and repeated UI interactions.
 - [ ] Exercise keyboard, DPI, drag/drop and concurrent editor workflows on supported Windows versions.
 
-Acceptance: test simultaneous profiles and verify data-directory behavior; document observed credential boundaries and limitations.
+The dashboard identifies local profiles. Cross-device, accessibility and simultaneous authenticated editor checks remain part of release validation. See [UI design](docs/UI_DESIGN.md).
 
 ## Phase 5: authentication and GitHub
 - [ ] Integrate official Codex authentication entry points without handling passwords/tokens.
@@ -43,7 +45,7 @@ Acceptance: test simultaneous profiles and verify data-directory behavior; docum
 Acceptance: no raw secrets enter app configuration, logs, or backups; no automatic global Git identity changes.
 
 ## Phase 6: usability and portability
-- [ ] Add light/dark themes and English/Sinhala localization.
+- [ ] Add English/Sinhala localization.
 - [ ] Add credential-free settings backup/restore and optional desktop shortcuts.
 - [ ] Consider optional tray mode.
 

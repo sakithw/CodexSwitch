@@ -3,6 +3,13 @@
 All notable changes to CodexSwitch are recorded here. The project is in early development.
 
 ## Unreleased
+### Phase 4 · v0.4.0-dev
+
+- Added a resizable card dashboard with favorites, search, direct launch, project drops, profile actions, preferences duplication and dedicated settings.
+- Added theme persistence, Windows high-contrast handling, keyboard commands and a generated nine-size Windows icon.
+- Added dashboard tests, repeatable screenshots and GDI stress measurements.
+
+### Earlier phases
 - Connected the native Windows launcher to profile editing, legacy imports, dependency checks, project history and direct VS Code process handoff.
 - Added optional keep-open behavior, explicit Codex installation, controlled launch tests and an integrated benchmark.
 - Added a backend for native and linked legacy profiles, project preferences, favorites and recent folders. The window remains a skeleton.

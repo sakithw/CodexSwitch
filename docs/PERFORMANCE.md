@@ -1,3 +1,25 @@
+# Phase 4 dashboard
+
+The optimized AMD64 build weighs 3,774,976 bytes, an increase of 117,760 bytes (3.22%) over Phase 3. The build includes the nine icon images and adds zero Go module dependencies.
+
+| Profiles | Warm start | Idle seconds | CPU, one core | Mean working set | Sampled peak | Mean private working set | Threads | Handles | GDI |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 138 ms | 60.05 | 0% recorded | 20,522,487 B | 20,541,440 B | 4,169,173 B | 8 | 219 | 29 |
+| 100 | 123 ms | 60.99 | 0% recorded | 20,648,823 B | 20,668,416 B | 4,303,667 B | 8 | 219 | 29 |
+| 1,000 | 110 ms | 60.03 | 0% recorded | 24,660,280 B | 24,698,880 B | 8,086,962 B | 13 | 249 | 29 |
+
+Run `./scripts/benchmark.ps1` after the release build. It times a second start until the UI thread reports the expected profile snapshot count. The previous version queried list-box population. The single observations are indicative, not a controlled speed comparison. CPU uses process time relative to elapsed time on one core. Sampling cannot rule out shorter spikes. Each instance was responsive and exited with code 0. An earlier 20-profile run during simultaneous desktop automation registered 0.13% CPU. The table covers the rebuilt binary with desktop automation stopped.
+
+The earlier launcher recorded about 17 MiB mean working set and 3.76–3.77 MiB private for 20–100 profiles. The new dashboard adds drawing resources while keeping the private footprint below the 25 MB goal on this machine.
+
+## UI resource checks
+
+The capture script's stress mode alternates theme selection, editor opening and closing, and resizing. On the final binary GDI stayed at 36 from cycle 0 through cycle 100. Total handles rose from 226 to 264 and threads from 10 to 16. Handles were 263 at all five samples from cycle 50 to 90. The window stayed responsive. The run showed no growth in GDI object counts. The other counters did change and require longer observation before excluding a slow leak. Counts are per launcher process and exclude VS Code.
+
+A separate desktop test repeated filtering, scrolling and switching the favorites filter 12 times on 1,000 fictional profiles. The window stayed responsive and reported 30 GDI objects at the end.
+
+Run capture and benchmark scripts in separate PowerShell processes because each compiles a helper type called Metrics. Test artifacts remain in ignored .cache and dist directories.
+
 # Phase 3 integrated launcher
 
 The optimized Windows AMD64 executable is 3,657,216 bytes, up 2,356,224 bytes from the 1,300,992-byte Phase 2 skeleton.

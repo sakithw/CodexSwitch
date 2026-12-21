@@ -1,6 +1,8 @@
 package main
 
 import (
+	"strconv"
+	"strings"
 	"syscall"
 	"unsafe"
 )
@@ -33,17 +35,79 @@ const (
 	launch
 	feedback
 	useDefault
+	description
+	settings
+	cancel
+	all
+	stars
+	edit
+	duplicate
+	changeProject
+	history
+	toggle
+	previous
+	next
+	reset
+)
+const (
+	themeBase = 160
+	swatch    = 180
+	rowBase   = 1000
+	itemBase  = 5000
+	radius    = 10
+	margin    = 28
+	iconSize  = 32
+	buttonH   = 36
+	version   = "v0.4.0-dev"
 )
 
+type palette struct{ bg, surface, hover, line, primary, over, text, muted, good, warn, danger, white, focus int }
+
+var dark = palette{0x101114, 0x1a1c21, 0x23262d, 0x2c3038, 0x5456df, 0x6264ed, 0xf4f4f5, 0xa1a1aa, 0x22c55e, 0xf59e0b, 0xff7777, 0xffffff, 0xa5b4fc}
+var light = palette{0xf5f6f8, 0xffffff, 0xf0f1f5, 0xdde1e7, 0x4f46e5, 0x4338ca, 0x18181b, 0x52525b, 0x15803d, 0xa16207, 0xb91c1c, 0xffffff, 0x4338ca}
 var (
-	window, dpi uintptr
-	controls    = map[int]uintptr{}
-	sendMessage = user32.NewProc("SendMessageW")
-	colors      = []string{"Blue", "Green", "Purple", "Orange", "Red", "Teal"}
-	values      = []string{"#2563EB", "#15803D", "#7C3AED", "#EA580C", "#DC2626", "#0D9488"}
+	window, dpi, instance, logo uintptr
+	ui                          = light
+	theme                       = "system"
+	highContrast                bool
+	controls                    = map[int]uintptr{}
+	widgets                     = map[int]widget{}
+	fonts                       = map[int]uintptr{}
+	brushes                     = map[int]uintptr{}
+	sendMessage                 = user32.NewProc("SendMessageW")
+	gdi                         = syscall.NewLazyDLL("gdi32.dll")
+	moveMemory                  = syscall.NewLazyDLL("kernel32.dll").NewProc("RtlMoveMemory")
+	readRegistry                = syscall.NewLazyDLL("advapi32.dll").NewProc("RegGetValueW")
+	setAttribute                = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+	selectObject                = gdi.NewProc("SelectObject")
+	setMode                     = gdi.NewProc("SetBkMode")
+	setInk                      = gdi.NewProc("SetTextColor")
+	drawText                    = user32.NewProc("DrawTextW")
+	stockObject                 = gdi.NewProc("GetStockObject")
+	penColor                    = gdi.NewProc("SetDCPenColor")
+	brushColor                  = gdi.NewProc("SetDCBrushColor")
+	roundedRect                 = gdi.NewProc("RoundRect")
+	values                      = []string{"#5355DB", "#8051CD", "#BC4081", "#CE434B", "#BC570B", "#138361", "#087E99", "#2563EB"}
+	colors                      = []string{"Indigo", "Purple", "Pink", "Red", "Orange", "Green", "Teal", "Blue"}
 )
 
-func px(n int) uintptr { return (uintptr(n)*dpi + 48) / 96 }
+type rect struct{ Left, Top, Right, Bottom int32 }
+type box struct{ x, y, w, h int }
+type widget struct {
+	box
+	label, style string
+	bg           int
+}
+
+func px(n int) uintptr  { return uintptr((n*int(dpi) + 48) / 96) }
+func logical(n int) int { return (n*96 + int(dpi)/2) / int(dpi) }
+func rgb(c int) uintptr { return uintptr((c&255)<<16 | c&0xff00 | (c>>16)&255) }
+func flag(v bool) uintptr {
+	if v {
+		return 1
+	}
+	return 0
+}
 func send(id int, m, a, b uintptr) int {
 	r, _, _ := sendMessage.Call(controls[id], m, a, b)
 	return int(int32(r))
@@ -52,97 +116,233 @@ func set(id int, s string) {
 	user32.NewProc("SetWindowTextW").Call(controls[id], uintptr(unsafe.Pointer(wide(s))))
 }
 func get(id int) string {
-	buf := make([]uint16, 32768)
+	n := send(id, 14, 0, 0)
+	if n <= 0 {
+		return ""
+	}
+	buf := make([]uint16, n+1)
 	user32.NewProc("GetWindowTextW").Call(controls[id], uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
 	return syscall.UTF16ToString(buf)
 }
-func flag(v bool) uintptr {
-	if v {
-		return 1
-	}
-	return 0
-}
-func tick(id int, v bool)   { send(id, 0xf1, flag(v), 0) }
-func checked(id int) bool   { return send(id, 0xf0, 0, 0) == 1 }
-func enable(id int, v bool) { user32.NewProc("EnableWindow").Call(controls[id], flag(v)) }
 func messageBox(s string, mode uintptr) bool {
 	r, _, _ := user32.NewProc("MessageBoxW").Call(window, uintptr(unsafe.Pointer(wide(s))), uintptr(unsafe.Pointer(wide("CodexSwitch"))), mode)
 	return r == 6
 }
 func notice(s string)   { messageBox(s, 0x40) }
 func ask(s string) bool { return messageBox(s, 0x124) }
-func fill(id int, items []string, index int) {
-	reset, addItem, selectItem := uintptr(0x14b), uintptr(0x143), uintptr(0x14e)
-	if id == profiles {
-		reset, addItem, selectItem = 0x184, 0x180, 0x186
+func focus(id int) {
+	if h := controls[id]; h != 0 {
+		user32.NewProc("SetFocus").Call(h)
 	}
-	send(id, reset, 0, 0)
-	for _, s := range items {
-		sendMessage.Call(controls[id], addItem, 0, uintptr(unsafe.Pointer(wide(s))))
-	}
-	send(id, selectItem, uintptr(index), 0)
 }
-func selected(id int) int {
-	if id == profiles {
-		return send(id, 0x188, 0, 0)
+func focused() int {
+	h, _, _ := user32.NewProc("GetFocus").Call()
+	if h == 0 || h == window {
+		return 0
 	}
-	return send(id, 0x147, 0, 0)
+	r, _, _ := user32.NewProc("GetDlgCtrlID").Call(h)
+	return int(r)
+}
+func invalidate(h uintptr) { user32.NewProc("InvalidateRect").Call(h, 0, 0) }
+func applyTheme() {
+	var hc struct {
+		Size, Flags uint32
+		Scheme      uintptr
+	}
+	hc.Size = uint32(unsafe.Sizeof(hc))
+	user32.NewProc("SystemParametersInfoW").Call(0x42, uintptr(hc.Size), uintptr(unsafe.Pointer(&hc)), 0)
+	highContrast = hc.Flags&1 != 0
+	value := uint32(1)
+	size := uint32(4)
+	readRegistry.Call(syscall.HKEY_CURRENT_USER, uintptr(unsafe.Pointer(wide(`Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`))), uintptr(unsafe.Pointer(wide("AppsUseLightTheme"))), 16, 0, uintptr(unsafe.Pointer(&value)), uintptr(unsafe.Pointer(&size)))
+	night := theme == "dark" || theme == "system" && value == 0
+	ui = light
+	if night {
+		ui = dark
+	}
+	if highContrast {
+		sys := func(i uintptr) int { r, _, _ := user32.NewProc("GetSysColor").Call(i); return int(rgb(int(r))) }
+		bg, fg, hi := sys(5), sys(8), sys(13)
+		ui = palette{bg, bg, bg, fg, hi, hi, fg, fg, fg, fg, fg, sys(14), fg}
+	}
+	mode := int32(flag(night && !highContrast))
+	setAttribute.Call(window, 20, uintptr(unsafe.Pointer(&mode)), 4)
+}
+func releaseObjects() {
+	for _, cache := range []map[int]uintptr{fonts, brushes} {
+		for _, v := range cache {
+			gdi.NewProc("DeleteObject").Call(v)
+		}
+		clear(cache)
+	}
+}
+func brush(c int) uintptr {
+	if brushes[c] == 0 {
+		brushes[c], _, _ = gdi.NewProc("CreateSolidBrush").Call(rgb(c))
+	}
+	return brushes[c]
+}
+func font(size int) uintptr {
+	if fonts[size] == 0 {
+		face := "Segoe UI"
+		weight := uintptr(400)
+		n := size
+		if n < 0 {
+			weight = 600
+			n = -n
+		}
+		if n == 99 {
+			face = "Segoe MDL2 Assets"
+			n = 16
+		}
+		if n >= 18 {
+			// Windows' font mapper falls back for missing glyphs.
+			if variable {
+				face = "Segoe UI Variable Text"
+			}
+		}
+		fonts[size], _, _ = gdi.NewProc("CreateFontW").Call(0-px(n), 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(wide(face))))
+	}
+	return fonts[size]
+}
+func selectObj(dc, h uintptr) uintptr {
+	old, _, _ := selectObject.Call(dc, h)
+	return old
+}
+func round(dc uintptr, b box, fill, line, r int) {
+	stock := stockObject
+	pen, _, _ := stock.Call(19)
+	br, _, _ := stock.Call(18)
+	old := selectObj(dc, pen)
+	oldB := selectObj(dc, br)
+	penColor.Call(dc, rgb(line))
+	brushColor.Call(dc, rgb(fill))
+	roundedRect.Call(dc, px(b.x), px(b.y), px(b.x+b.w), px(b.y+b.h), px(r*2), px(r*2))
+	selectObj(dc, oldB)
+	selectObj(dc, old)
+}
+func label(dc uintptr, b box, s string, size, c int, align uintptr) {
+	if b.w <= 0 {
+		return
+	}
+	r := rect{int32(px(b.x)), int32(px(b.y)), int32(px(b.x + b.w)), int32(px(b.y + b.h))}
+	old := selectObj(dc, font(size))
+	setMode.Call(dc, 1)
+	setInk.Call(dc, rgb(c))
+	drawText.Call(dc, uintptr(unsafe.Pointer(wide(s))), ^uintptr(0), uintptr(unsafe.Pointer(&r)), 0x8824|align)
+	selectObj(dc, old)
+}
+func tint(s string) int {
+	v, _ := strconv.ParseUint(strings.TrimPrefix(s, "#"), 16, 32)
+	if highContrast {
+		return ui.primary
+	}
+	return int(v)
+}
+func avatar(dc uintptr, x, y, n int, s, c string) {
+	col := tint(c)
+	round(dc, box{x, y, n, n}, col, col, n/2)
+	label(dc, box{x, y, n, n}, initials(s), -16, ui.white, 1)
+}
+func mark(dc uintptr, x, y, n int) {
+	user32.NewProc("DrawIconEx").Call(dc, px(x), px(y), logo, px(n), px(n), 0, 0, 3)
 }
 
-func build(instance uintptr) {
-	font, _, _ := syscall.NewLazyDLL("gdi32.dll").NewProc("CreateFontW").Call(0-px(15), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(wide("Segoe UI"))))
-	child := func(id int, k, s string, x, y, w, h int, style uintptr) {
-		ex := uintptr(0)
-		if k != "STATIC" {
-			style |= 0x10000
-		}
-		if k == "EDIT" || k == "LISTBOX" {
-			ex = 0x200
-		}
-		handle, _, err := createWindowExW.Call(ex, uintptr(unsafe.Pointer(wide(k))), uintptr(unsafe.Pointer(wide(s))), 0x50000000|style, px(x), px(y), px(w), px(h), window, uintptr(id), instance, 0)
-		if handle == 0 {
-			panic(err)
-		}
-		controls[id] = handle
-		send(id, 0x30, font, 1)
+type drawInfo struct {
+	Kind, ID, Item, Action, State uint32
+	Handle, DC                    uintptr
+	Rect                          rect
+	Data                          uintptr
+}
+
+func copyWin(dst unsafe.Pointer, src, size uintptr) {
+	moveMemory.Call(uintptr(dst), src, size)
+}
+func drawButton(ptr uintptr) {
+	var d drawInfo
+	copyWin(unsafe.Pointer(&d), ptr, unsafe.Sizeof(d))
+	w, ok := widgets[int(d.ID)]
+	if !ok {
+		return
 	}
-	label := func(id int, s string, x, y, w int) { child(id, "STATIC", s, x, y, w, 22, 0x80) }
-	button := func(id int, s string, x, y, w int) { child(id, "BUTTON", s, x, y, w, 29, 0) }
-	box := func(id int, s string, x, y, w int) { child(id, "BUTTON", s, x, y, w, 24, 3) }
-	combo := func(id, x, y, w int) { child(id, "COMBOBOX", "", x, y, w, 196, 0x200003) }
-	label(0, "CodexSwitch     /     Switch accounts. Keep coding.", 18, 13, 510)
-	label(0, "v0.3.0-dev", 592, 13, 90)
-	label(status, "Checking local software…", 18, 42, 670)
-	label(optional, "", 18, 64, 670)
-	button(refresh, "Refresh", 18, 90, 94)
-	button(locate, "Locate VS Code…", 122, 90, 154)
-	button(market, "Codex Marketplace", 286, 90, 170)
-	button(install, "Install Codex…", 466, 90, 206)
-	label(0, "Search profiles", 18, 135, 290)
-	child(search, "EDIT", "", 18, 158, 308, 26, 0x80)
-	child(profiles, "LISTBOX", "", 18, 192, 308, 121, 0x200101)
-	label(0, "Profile name", 346, 135, 310)
-	child(name, "EDIT", "", 346, 158, 326, 26, 0x80)
-	combo(color, 346, 195, 154)
-	fill(color, colors, 0)
-	box(favorite, "Favorite", 514, 194, 156)
-	button(add, "Add as new", 346, 229, 110)
-	button(save, "Save edits", 462, 229, 100)
-	button(remove, "Remove…", 568, 229, 104)
-	button(legacy, "Find legacy profiles", 346, 270, 166)
-	button(importOne, "Import selected", 520, 270, 152)
-	label(0, "Project folder    /    Drop one folder here or browse", 18, 325, 560)
-	child(folder, "EDIT", "", 18, 350, 551, 27, 0x80)
-	button(browse, "Browse…", 578, 349, 94)
-	combo(recent, 18, 388, 342)
-	button(useDefault, "Use default", 369, 386, 102)
-	button(forget, "Forget", 478, 386, 91)
-	button(clearHistory, "Clear recent", 576, 386, 96)
-	box(makeDefault, "Set as default project on launch", 18, 426, 320)
-	box(keep, "Keep CodexSwitch open after launch", 346, 426, 326)
-	child(feedback, "STATIC", "Loading profiles…", 18, 468, 438, 78, 0x80)
-	child(launch, "BUTTON", "Open VS Code", 469, 464, 203, 47, 1)
-	shell.NewProc("DragAcceptFiles").Call(window, 1)
-	user32.NewProc("SetFocus").Call(controls[search])
-	reload("")
+	dc := d.DC
+	user32.NewProc("FillRect").Call(dc, uintptr(unsafe.Pointer(&d.Rect)), brush(w.bg))
+	b := box{0, 0, w.w, w.h}
+	fill, line, ink := ui.surface, ui.line, ui.text
+	s := w.label
+	size := -14
+	align := uintptr(1)
+	hot := int(d.ID) == hover || d.State&65 != 0
+	switch w.style {
+	case "primary":
+		fill = ui.primary
+		if hot {
+			fill = ui.over
+		}
+		line = fill
+		ink = ui.white
+	case "active":
+		fill = ui.hover
+		line = ui.focus
+		ink = ui.focus
+	case "icon", "star", "more", "emptyStar", "gear":
+		fill = w.bg
+		if hot {
+			fill = ui.hover
+		}
+		line = fill
+		size = 99
+		ink = ui.muted
+		switch w.style {
+		case "gear":
+			s = "\ue713"
+		case "more":
+			s = "\ue712"
+		case "star":
+			s = "\ue735"
+			ink = ui.warn
+		case "emptyStar":
+			s = "\ue734"
+		}
+	case "swatch":
+		fill = tint(values[int(d.ID)-swatch])
+		line = fill
+		ink = ui.white
+		s = ""
+		if strings.EqualFold(values[int(d.ID)-swatch], picked) {
+			s = "✓"
+		}
+	case "flat", "danger", "menu":
+		fill = w.bg
+		if hot {
+			fill = ui.hover
+		}
+		line = fill
+		if w.style == "danger" {
+			ink = ui.danger
+		}
+		if w.style == "menu" || w.style == "danger" {
+			align = 0
+			size = 14
+		}
+	default:
+		if hot {
+			fill = ui.hover
+		}
+	}
+	if d.State&4 != 0 {
+		ink = ui.muted
+		fill = ui.hover
+		line = ui.line
+	}
+	if d.State&16 != 0 {
+		round(dc, b, ui.focus, ui.focus, 8)
+		b = box{2, 2, w.w - 4, w.h - 4}
+	}
+	round(dc, b, fill, line, 7)
+	if align == 0 {
+		b.x += 12
+		b.w -= 24
+	}
+	label(dc, b, s, size, ink, align)
 }

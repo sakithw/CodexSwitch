@@ -1,4 +1,4 @@
-param([int[]]$Counts = @(20,100), [int]$Seconds = 60)
+param([int[]]$Counts = @(20,100,1000), [int]$Seconds = 60)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
@@ -6,6 +6,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public static class Metrics {
+ [DllImport("user32.dll")] public static extern int GetGuiResources(IntPtr process,int flag);
  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr value);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window,int id);
  [DllImport("user32.dll")] public static extern int SendMessage(IntPtr window,int msg,int w,int l);
@@ -43,7 +44,7 @@ foreach ($count in $Counts) {
     $p.Refresh()
     if ($p.HasExited -or $start.Elapsed.TotalSeconds -gt 10) { throw 'No populated window' }
     $hwnd=$p.MainWindowHandle
-   } until ($hwnd -ne 0 -and [Metrics]::SendMessage([Metrics]::GetDlgItem($hwnd,107),0x18b,0,0) -eq $count)
+   } until ($hwnd -ne 0 -and [Metrics]::SendMessage($hwnd,0x8002,0,0) -eq $count)
    $warm=$start.ElapsedMilliseconds
    if ($pass -eq 2) {
     $p.Refresh()
@@ -59,6 +60,7 @@ foreach ($count in $Counts) {
     }
     $secondsActual=$clock.Elapsed.TotalSeconds
     $result=[ordered]@{profiles=$count;warmMs=$warm;duration=$secondsActual;cpuOneCore=100*($p.TotalProcessorTime-$cpu).TotalSeconds/$secondsActual;averageWS=($ws|Measure-Object -Average).Average;peakWS=($ws|Measure-Object -Maximum).Maximum;privateWS=($private|Measure-Object -Average).Average;threads=$p.Threads.Count;handles=$p.HandleCount;responding=$p.Responding}
+    $result.gdi=[Metrics]::GetGuiResources($p.Handle,0)
     $rect=New-Object Metrics+Rect
     $context=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
     [void][Metrics]::GetWindowRect($hwnd,[ref]$rect)

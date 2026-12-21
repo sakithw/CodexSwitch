@@ -16,7 +16,7 @@ If missing, open the listing, approve opening VS Code for manual installation, o
 
 ## Launch and history
 
-Select a profile, then browse, enter a local absolute folder path, drop exactly one directory, use the saved default or choose a recent project. The saved default takes precedence over the most recent folder. Forget removes the selected history entry. Clearing history leaves the default intact. To replace an existing default, check the default option and confirm the change at launch.
+Choose **Change project** on a card, or drop one directory onto it. Browse, enter an absolute drive path, use the saved default or choose a recent project. Confirm with **Use project**. Checking **Set as default** saves the preference at selection time and prompts before replacing a different default. Session choices take precedence over the saved default and latest history entry. Forget removes one entry. Clearing history leaves the default intact.
 
 The launcher validates the editor and folder before preparing state. It supplies these arguments individually through Go process APIs.
 

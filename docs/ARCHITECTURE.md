@@ -6,7 +6,7 @@
 
 The UI filters a memory snapshot. It disables actions while a worker performs storage, detection or launch work. A buffered channel and posted window message dispatch the result back to the UI thread. No timer monitors applications. `internal/detection` inspects installation metadata and `internal/launcher` handles [process handoff](VSCODE_INTEGRATION.md).
 
-The initial GUI uses only Win32 APIs through Go's standard library syscall facilities. There is no UI framework or background service.
+The [dashboard](UI_DESIGN.md) uses standard-library Win32 bindings. The main window dispatches events, the dashboard calculates geometry and visible row slots, and panels share native edit fields and owner-drawn buttons. Fonts and brushes belong to the UI thread. Theme preferences use the existing schema and locked settings update. The resource build uses Go and GNU windres at build time only.
 
 ## Profile isolation
 
