@@ -18,6 +18,10 @@ The store uses schema 1 under `Data` beside the executable. An unavailable or re
 
 ## Authentication boundaries
 
+The launcher filters editor IPC, Node, Git and GitHub overrides in `editorEnvironment`. The profile's `ChildEnv` handles Codex and OpenAI overrides and assigns one resolved home. Future providers can reuse profile identity, editor arguments and process handoff. Each provider needs its own configuration, credential-store evidence and validation before support can be claimed.
+
+`Store.Inspect` resolves metadata and checks directory handles and config file type on demand. The UI combines this snapshot with installation detection. The clipboard formatter takes only boolean observations from the snapshot and fixed labels. No polling, authentication subprocess or persistent diagnostics store is involved. See [authentication evidence](AUTHENTICATION.md).
+
 CodexSwitch must not collect passwords, scrape authentication state, or copy raw tokens. Authentication should be initiated through official supported mechanisms. Profile separation is an organizational and process-launch boundary until testing demonstrates more; the app must not imply otherwise.
 
 ## GitHub integration strategy

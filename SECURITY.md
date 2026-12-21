@@ -8,7 +8,9 @@ Please do not post exploitable vulnerabilities, credentials, tokens, or private 
 
 CodexSwitch manages local profile preferences and starts VS Code. Keep credentials out of all profile fields. Select only trusted installations. Executable and extension metadata checks do not verify signatures.
 
-Planned safeguards include never collecting ChatGPT passwords, never copying raw authentication tokens, omitting authentication state from settings backups, and avoiding automatic changes to global environment variables or Git identity. Separate `CODEX_HOME` directories are not proof of credential isolation; this requires testing against the actual supported Codex authentication behavior.
+CodexSwitch leaves sign-in to the official extension. It neither reads authentication files nor queries Credential Manager. It requests keyring storage in new native configs and preserves existing settings. Other processes running as the same Windows user can access shared resources. Environment filtering cannot prevent every credential source or enforce a sandbox. [Account isolation remains unverified](docs/AUTHENTICATION.md).
+
+Diagnostics show personal names and paths locally. Use **Copy safe summary** to share fixed checks only. Avoid screenshots and manual selection of private text. If accounts overlap, stop the test without signing out. Never change global Git identity or environment settings to troubleshoot a profile.
 
 ## Safe handling
 

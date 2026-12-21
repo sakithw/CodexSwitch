@@ -6,7 +6,9 @@ CodexSwitch is an independent, unofficial, free and open-source project planned 
 
 ## Development status
 
-The v0.4.0-dev dashboard lets you search local profiles, filter favorites and launch VS Code Stable from a card. Settings includes appearance, keep-open behavior, dependency checks and legacy import. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
+The v0.5.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
+
+**Account isolation remains unverified.** Two temporary VS Code windows received separate project folders, user data and Codex homes. See the [authentication findings](docs/AUTHENTICATION.md) and [manual test](docs/AUTHENTICATION_TEST.md).
 
 ## First launch
 

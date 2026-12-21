@@ -16,9 +16,11 @@ func (e Environment) ChildEnv(base []string) []string {
 	env := make([]string, 0, len(base)+1)
 	for _, v := range base {
 		key, _, _ := strings.Cut(v, "=")
-		if !strings.EqualFold(key, "CODEX_HOME") {
-			env = append(env, v)
+		key = strings.ToUpper(key)
+		if strings.HasPrefix(key, "CODEX_") || strings.HasPrefix(key, "OPENAI_") || strings.HasPrefix(key, "AZURE_OPENAI_") || strings.HasPrefix(key, "CHATGPT_") {
+			continue
 		}
+		env = append(env, v)
 	}
 	return append(env, "CODEX_HOME="+e.CodexHome)
 }

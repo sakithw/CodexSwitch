@@ -25,21 +25,27 @@ type Launcher struct {
 	busy atomic.Bool
 }
 
-func environment(e profile.Environment, base []string) []string {
+func editorEnvironment(base []string) []string {
 	var clean []string
 	for _, item := range base {
 		key, _, _ := strings.Cut(item, "=")
 		key = strings.ToUpper(key)
-		if strings.HasPrefix(key, "VSCODE_") || strings.HasPrefix(key, "ELECTRON_") || strings.HasPrefix(key, "CODEX_") || strings.HasPrefix(key, "OPENAI_") || strings.HasPrefix(key, "AZURE_OPENAI_") || strings.HasPrefix(key, "CHATGPT_") {
+		if strings.HasPrefix(key, "VSCODE_") || strings.HasPrefix(key, "ELECTRON_") {
 			continue
 		}
 		switch key {
-		case "NODE_OPTIONS", "NODE_PATH", "GH_TOKEN", "GITHUB_TOKEN", "GIT_ASKPASS", "SSH_ASKPASS", "GIT_DIR", "GIT_WORK_TREE":
+		case "NODE_OPTIONS", "NODE_PATH", "GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GIT_DIR", "GIT_WORK_TREE":
 			continue
+		case "GIT_ASKPASS", "SSH_ASKPASS":
+			// Keep independent developer helpers, but detach the previous editor's IPC helper.
+			_, path, _ := strings.Cut(item, "=")
+			if strings.Contains(strings.ToLower(filepath.ToSlash(path)), "/extensions/git/dist/askpass") {
+				continue
+			}
 		}
 		clean = append(clean, item)
 	}
-	return e.ChildEnv(clean)
+	return clean
 }
 
 func (l *Launcher) Run(s *profile.Store, r Request) error {
@@ -63,7 +69,7 @@ func (l *Launcher) Run(s *profile.Store, r Request) error {
 		return err
 	}
 	args := []string{"--user-data-dir", e.UserData, "--extensions-dir", e.Extensions}
-	env := environment(e, os.Environ())
+	env := e.ChildEnv(editorEnvironment(os.Environ()))
 	if r.Install {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()

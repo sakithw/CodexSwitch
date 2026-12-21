@@ -19,7 +19,7 @@ const (
 	Marketplace = "https://marketplace.visualstudio.com/items?itemName=openai.chatgpt"
 )
 
-type Tool struct{ State, Path, CLI string }
+type Tool struct{ State, Path, CLI, Version string }
 type Status struct{ Code, Extension, Git, GH, Codex Tool }
 
 func regular(path string) bool { f, err := os.Stat(path); return err == nil && f.Mode().IsRegular() }
@@ -97,9 +97,9 @@ func Extension(root string) Tool {
 			continue
 		}
 		dir := filepath.Join(root, entry.Name())
-		var m struct{ Publisher, Name, Main string }
+		var m struct{ Publisher, Name, Main, Version string }
 		if metadata(filepath.Join(dir, "package.json"), &m) && strings.EqualFold(m.Publisher, "openai") && m.Name == "chatgpt" && filepath.IsLocal(m.Main) && regular(filepath.Join(dir, m.Main)) {
-			return Tool{State: Available, Path: dir}
+			return Tool{State: Available, Path: dir, Version: m.Version}
 		}
 		result = Tool{State: Invalid}
 	}

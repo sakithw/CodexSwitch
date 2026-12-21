@@ -3,6 +3,12 @@
 All notable changes to CodexSwitch are recorded here. The project is in early development.
 
 ## Unreleased
+### Phase 5 · v0.5.0-dev
+
+- Added a dismissible Codex setup guide and local profile diagnostics with a sanitized clipboard summary.
+- Preserved independent developer askpass helpers while filtering editor-specific helpers and inherited enterprise tokens.
+- Tested concurrent children and temporary VS Code windows. Two-account authentication checks remain pending.
+
 ### Phase 4 · v0.4.0-dev
 
 - Added a resizable card dashboard with favorites, search, direct launch, project drops, profile actions, preferences duplication and dedicated settings.

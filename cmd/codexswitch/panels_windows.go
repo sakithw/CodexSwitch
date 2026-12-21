@@ -17,12 +17,41 @@ func dialog(d canvas) {
 	bottom := b.y + b.h - 58
 	d.rect(b, ui.surface, ui.line, 12)
 	title := map[string]string{"new": "New profile", "edit": "Edit profile", "duplicate": "Duplicate preferences", "settings": "Settings", "project": "Choose project", "legacy": "Import existing profiles", "menu": current.Name}[page]
+	if page == "setup" {
+		title = "Set up Codex"
+	}
+	if page == "diagnostics" {
+		title = "Profile diagnostics"
+	}
 	d.text(x, y, w-54, 34, title, -23, ui.text)
 	d.btn(cancel, "Close", "flat", x+w-60, y, 60, 32, ui.surface)
 	btn := func(id int, s, k string, a, t, n int) { d.btn(id, s, k, x+a, y+t, n, buttonH, ui.surface) }
 	txt := func(s string, t int) { d.text(x, y+t, w, 24, s, 14, ui.muted) }
 	submit := func(id int, s string) { d.btn(id, s, "primary", x+w-166, bottom, 166, 38, ui.surface) }
 	switch page {
+	case "setup":
+		d.text(x, y+49, w, 30, current.Name, -18, ui.text)
+		txt("Open VS Code and sign in through the official Codex extension.", 90)
+		txt("Your profile settings will be kept separately.", 114)
+		txt("Choose the Codex icon or press Ctrl+Shift+P in VS Code and run", 159)
+		d.text(x, y+184, w, 25, "Codex: Open Codex Sidebar", -15, ui.text)
+		txt("Extension files   ·   "+state(tools.Extension), 230)
+		txt("Sign-in status available in VS Code. Account isolation unverified.", 257)
+		btn(checkExtension, "Check extension", "", 0, 299, 148)
+		btn(diagnose, "Diagnostics", "", 158, 299, 122)
+		btn(edit, "Edit profile", "", 290, 299, 116)
+		btn(settings, "Dependency settings", "", 0, 347, 186)
+		if project(current) == "" {
+			submit(changeProject, "Select project")
+		} else {
+			submit(launch, "Open VS Code")
+		}
+	case "diagnostics":
+		txt("Local details include personal paths. Share only the safe summary.", 44)
+		d.btn(detailText, "Local profile details", "input", x, y+80, w, bottom-y-93, ui.surface)
+		btn(diagnose, "Refresh status", "", 0, bottom-y, 132)
+		btn(setupGuide, "Setup guide", "", 142, bottom-y, 117)
+		d.btn(copySummary, "Copy safe summary", "primary", x+w-186, bottom, 186, 38, ui.surface)
 	case "new", "duplicate", "edit":
 		txt("Profile name", 53)
 		if field == "name" {
@@ -76,12 +105,12 @@ func dialog(d canvas) {
 		if current.Favorite {
 			fav = "Remove from favorites"
 		}
-		for i, id := range []int{launch, history, changeProject, edit, duplicate, toggle, remove} {
+		for i, id := range []int{launch, history, changeProject, edit, duplicate, toggle, setupGuide, diagnose, remove} {
 			k := "menu"
 			if id == remove {
 				k = "danger"
 			}
-			btn(id, []string{"Open VS Code", "Open recent project…", "Change project…", "Edit profile", "Duplicate preferences", fav, "Remove profile…"}[i], k, 0, 116+46*i, w)
+			btn(id, []string{"Open VS Code", "Open recent project…", "Change project…", "Edit profile", "Duplicate preferences", fav, "Codex setup guide", "Profile diagnostics", "Remove profile…"}[i], k, 0, 107+40*i, w)
 		}
 	case "project", "legacy":
 		if page == "project" {

@@ -27,7 +27,11 @@ func TestMain(m *testing.M) {
 			}
 		}
 		data, _ := json.Marshal(r)
-		if os.WriteFile(os.Getenv("SWITCH_CAPTURE"), data, 0600) != nil {
+		dest := os.Getenv("SWITCH_CAPTURE")
+		if os.Getenv("SWITCH_MULTI") == "yes" {
+			dest = filepath.Join(dest, filepath.Base(filepath.Dir(r.Home))+".json")
+		}
+		if os.WriteFile(dest, data, 0600) != nil {
 			os.Exit(9)
 		}
 		if os.Getenv("SWITCH_FAIL") == "yes" {
@@ -55,6 +59,7 @@ func setup(t *testing.T) (*profile.Store, Request) {
 	t.Setenv("GORACE", "atexit_sleep_ms=0")
 	t.Setenv("SWITCH_FAIL", "")
 	t.Setenv("SWITCH_DELAY", "")
+	t.Setenv("SWITCH_MULTI", "")
 	dir := filepath.Join(root, "VS Code")
 	app := filepath.Join(dir, "resources", "app")
 	ok(t, os.MkdirAll(app, 0700))
@@ -73,6 +78,63 @@ func setup(t *testing.T) (*profile.Store, Request) {
 	r.ID = p.ID
 	return s, r
 }
+func TestConcurrentProfiles(t *testing.T) {
+	s, r := setup(t)
+	root := os.Getenv("USERPROFILE")
+	t.Setenv("SWITCH_CAPTURE", root)
+	t.Setenv("SWITCH_MULTI", "yes")
+	t.Setenv("Codex_Home", "parent")
+	t.Setenv("oPenAi_api_Key", "fixture")
+	requests := []Request{r}
+	for _, label := range []string{"Second", "Third"} {
+		p, err := s.Duplicate(r.ID, label)
+		ok(t, err)
+		next := r
+		next.ID = p.ID
+		next.Project = filepath.Join(root, label)
+		ok(t, os.Mkdir(next.Project, 0700))
+		requests = append(requests, next)
+	}
+	ok(t, s.Update(r.ID, func(p *profile.Preferences) { p.Name = "Renamed" }))
+	done := make(chan error, len(requests))
+	start := make(chan struct{})
+	for _, q := range requests {
+		go func() { <-start; done <- new(Launcher).Run(s, q) }()
+	}
+	close(start)
+	for range requests {
+		if err := <-done; err != nil {
+			t.Error(err)
+		}
+	}
+	again, err := profile.OpenAt(root)
+	ok(t, err)
+	for _, q := range requests {
+		d, err := again.Inspect(q.ID)
+		ok(t, err)
+		raw, err := os.ReadFile(filepath.Join(root, q.ID+".json"))
+		ok(t, err)
+		var got capture
+		ok(t, json.Unmarshal(raw, &got))
+		want := []string{"--new-window", "--user-data-dir", d.UserData, "--extensions-dir", d.Extensions, q.Project}
+		if !d.Prepared() || got.Override || got.Home != d.CodexHome || !slices.Equal(got.Args, want) {
+			t.Fatal("child isolation mismatch")
+		}
+	}
+	if os.Getenv("CODEX_HOME") != "parent" || os.Getenv("OPENAI_API_KEY") != "fixture" {
+		t.Fatal("changed parent")
+	}
+}
+
+func TestEnvironmentBoundaries(t *testing.T) {
+	keep := []string{"Path=tools", "HTTPS_PROXY=proxy", "GIT_ASKPASS=independent", "SSH_AUTH_SOCK=agent", "PROJECT=value=1"}
+	input := append(slices.Clone(keep), "Codex_Home=wrong", "CODEX_HOME=duplicate", "CODEX_sqlite_home=wrong", "VsCode_ipc_hook_cli=wrong", "OpenAI_API_KEY=wrong", "chatgpt_session=wrong", "Azure_OpenAI_endpoint=wrong", "Gh_enterprise_token=wrong", `SSH_ASKPASS=C:\extensions\git\dist\askpass.sh`)
+	e := profile.Environment{CodexHome: "target"}
+	if !slices.Equal(e.ChildEnv(editorEnvironment(input)), append(keep, "CODEX_HOME=target")) {
+		t.Fatal("lost development variables or retained inherited overrides")
+	}
+}
+
 func TestLaunch(t *testing.T) {
 	s, r := setup(t)
 	for _, k := range []string{"CODEX_HOME", "OPENAI_API_KEY", "VSCODE_IPC_HOOK_CLI", "CODEX_SQLITE_HOME", "NODE_OPTIONS", "GITHUB_TOKEN"} {

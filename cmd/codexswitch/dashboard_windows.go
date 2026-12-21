@@ -353,6 +353,9 @@ func layout() {
 			if w.style == "input" {
 				class = "EDIT"
 				style = 0x40010080
+				if id == detailText {
+					style = 0x40210844
+				} // read-only multiline, vertical scrolling
 				text = ""
 			}
 			var err error

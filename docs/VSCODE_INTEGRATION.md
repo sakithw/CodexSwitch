@@ -26,7 +26,13 @@ Code.exe --new-window --user-data-dir <profile editor data> --extensions-dir <sh
 
 The working directory is the editor installation. No command shell parses the project path. See the [VS Code command line](https://code.visualstudio.com/docs/configure/command-line) and [Codex environment variables](https://learn.chatgpt.com/docs/config-file/environment-variables).
 
-The child receives its own CODEX_HOME. Filtering removes inherited VSCODE_, ELECTRON_, CODEX_, OPENAI_, AZURE_OPENAI_ and CHATGPT_ variables plus Node overrides, Git work-tree and askpass overrides, GH_TOKEN and GITHUB_TOKEN. The CLI installation path adds its own Electron Node switch. Parent and global settings stay unchanged. A project that relies on filtered variables may need separate configuration.
+The child receives its own CODEX_HOME. Case-insensitive filtering removes inherited VSCODE_, ELECTRON_, CODEX_, OPENAI_, AZURE_OPENAI_ and CHATGPT_ variables plus Node overrides, Git directory and work-tree overrides, VS Code Git askpass helpers and GitHub tokens including enterprise variants. Standalone askpass helpers, SSH agent sockets, PATH and proxies remain available. The CLI installation path adds its own Electron Node switch. Parent and global settings stay unchanged. A project that relies on filtered variables may need separate configuration.
+
+## Phase 5 live check
+
+The release launcher opened Isolation Test A and B in real Stable windows using redirected test homes, empty projects and a temporary shared extensions directory. Process arguments and window titles matched the two projects. A temporary local test extension compared the workspace folder, process CODEX_HOME and global storage URI prefix with the expected profile values and emitted only match flags. All three matched for both windows and again for A on relaunch.
+
+Keep-open allowed both launches. Closing A left B running. A retained its marked synthetic config after relaunch with auto-exit enabled, and the launcher exited. The one pre-existing editor process with a window remained running. Its settings and sign-in were deliberately left uninspected. The probe did not load the official Codex extension. See [manual authentication checks](AUTHENTICATION_TEST.md).
 
 The launcher checks for failure during the first 1.2 seconds. An early clean exit can mean another instance accepted the request. A process still running at the deadline is released and can continue independently. Either outcome counts as a provisional handoff. A late failure can still occur. An early error leaves history unchanged. If saving history fails after handoff, check the editor before retrying.
 

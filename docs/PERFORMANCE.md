@@ -1,3 +1,9 @@
+# Phase 5 setup and diagnostics
+
+The optimized Windows AMD64 build measured 3,800,576 bytes, up 25,600 bytes from Phase 4. No Go dependencies were added. One run of `./scripts/benchmark.ps1 -Counts 100` measured 147 ms warm startup and 0.026% CPU relative to one core over 60.26 seconds. Mean private working set was 4.05 MiB and mean total working set was 17.65 MiB. The launcher was responsive with 9 threads, 200 handles and 29 GDI objects and exited with code 0. Results exclude VS Code.
+
+At 125% scaling, `./scripts/capture.ps1 -Stress -Cycles 200` sampled 36 GDI objects throughout. Handles rose from 220 to 263 by cycle 50 and reached 272 by cycle 110. Every ten-cycle sample from 110 through 200 stayed at 272 handles and 17 threads, up from 9 threads initially. The window remained responsive. The plateau warrants comparison on longer runs before ruling out slow growth.
+
 # Phase 4 dashboard
 
 The optimized AMD64 build weighs 3,774,976 bytes, an increase of 117,760 bytes (3.22%) over Phase 3. The build includes the nine icon images and adds zero Go module dependencies.

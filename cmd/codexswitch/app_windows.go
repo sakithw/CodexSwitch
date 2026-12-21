@@ -185,6 +185,9 @@ func openPage(target string) {
 		focus(rowBase + 4*(indexOf(shown, current.ID)-top))
 	case "menu":
 		focus(launch)
+	case "diagnostics":
+		set(detailText, localReport())
+		focus(detailText)
 	default:
 		focus(cancel)
 	}
@@ -208,9 +211,13 @@ func change(fn func() (string, error)) {
 				set(search, "")
 				updating = false
 			}
+			created := page == "new" || page == "duplicate"
 			snapshot = ps
 			page = ""
 			show(id)
+			if created {
+				openPage("setup")
+			}
 		}, nil
 	})
 }
@@ -353,6 +360,18 @@ func command(id, n int) {
 		return
 	}
 	switch id {
+	case setupGuide:
+		openPage("setup")
+	case diagnose:
+		inspectProfile()
+	case checkExtension:
+		reload(override)
+	case copySummary:
+		if err := copyText(report.Summary(tools.Code.State == detection.Available, tools.Extension.State == detection.Available)); err != nil {
+			notice(err.Error())
+		} else {
+			notice("Copied a summary without personal details or paths.")
+		}
 	case settings:
 		openPage("settings")
 	case cancel:

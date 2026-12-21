@@ -28,7 +28,7 @@ Acceptance: profiles persist across restart; malformed config is recoverable; pr
 - [x] Check handoff, save history and support automatic exit or persistent keep-open mode.
 - [x] Measure the integrated launcher and exercise a temporary VS Code environment.
 
-Acceptance: a user can create a profile, choose a project and open VS Code from the native window. See [verification limits](VSCODE_INTEGRATION.md).
+A user can create a profile, choose a project and open VS Code from the native window. See [verification limits](docs/VSCODE_INTEGRATION.md).
 
 ## Phase 4: dashboard
 - [x] Add a resizable dashboard, visible profile cards, favorites, search, project selection and dedicated editing and settings views.
@@ -38,8 +38,12 @@ Acceptance: a user can create a profile, choose a project and open VS Code from 
 
 The dashboard identifies local profiles. Cross-device, accessibility and simultaneous authenticated editor checks remain part of release validation. See [UI design](docs/UI_DESIGN.md).
 
-## Phase 5: authentication and GitHub
-- [ ] Integrate official Codex authentication entry points without handling passwords/tokens.
+## Phase 5 authentication and environment verification
+- [x] Guide manual sign-in through the official Codex extension and add on-demand diagnostics with a safe summary.
+- [x] Verify environment separation in controlled children and two live VS Code windows.
+- [ ] Complete [two-account authentication tests](docs/AUTHENTICATION_TEST.md), including persistence and approved independent sign-out.
+
+## Future GitHub work
 - [ ] Design optional multi-account GitHub integration around supported GitHub tooling and explicit user actions.
 
 Acceptance: no raw secrets enter app configuration, logs, or backups; no automatic global Git identity changes.
