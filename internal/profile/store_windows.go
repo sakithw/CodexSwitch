@@ -15,7 +15,8 @@ import (
 
 type Store struct{ data, local, user, roaming string }
 type settings struct {
-	Version int `json:"version"`
+	Version  int  `json:"version"`
+	KeepOpen bool `json:"keepOpen,omitempty"`
 }
 type catalog struct {
 	Version  int       `json:"version"`
@@ -48,7 +49,12 @@ func Open() (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	return open(filepath.Dir(exe), os.Getenv("LOCALAPPDATA"), os.Getenv("USERPROFILE"), os.Getenv("APPDATA"))
+	return OpenAt(filepath.Dir(exe))
+}
+
+// OpenAt accepts an explicit portable directory for isolated integration tests.
+func OpenAt(dir string) (*Store, error) {
+	return open(dir, os.Getenv("LOCALAPPDATA"), os.Getenv("USERPROFILE"), os.Getenv("APPDATA"))
 }
 
 func open(dir, local, user, roaming string) (*Store, error) {
@@ -85,7 +91,7 @@ func open(dir, local, user, roaming string) (*Store, error) {
 			if len(c.Profiles) != 0 {
 				return errors.New("settings missing for existing profiles")
 			}
-			if err := atomicWrite(s.path("settings.json"), settings{1}); err != nil {
+			if err := atomicWrite(s.path("settings.json"), settings{Version: 1}); err != nil {
 				return err
 			}
 		}
@@ -181,6 +187,27 @@ func (s *Store) load() (catalog, error) {
 	}
 	err := read(s.path("profiles.json"), &c)
 	return c, err
+}
+
+func (s *Store) KeepOpen() (bool, error) {
+	var cfg settings
+	err := s.locked(func() error { return read(s.path("settings.json"), &cfg) })
+	return cfg.KeepOpen, err
+}
+
+func (s *Store) SetKeepOpen(on bool) error {
+	return s.locked(func() error {
+		var cfg settings
+		path := s.path("settings.json")
+		if err := read(path, &cfg); err != nil {
+			return err
+		}
+		if err := atomicWrite(s.backup("settings.json"), cfg); err != nil {
+			return err
+		}
+		cfg.KeepOpen = on
+		return atomicWrite(path, cfg)
+	})
 }
 
 func (s *Store) List() ([]Profile, error) {

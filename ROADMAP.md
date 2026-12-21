@@ -21,16 +21,18 @@ Acceptance: Windows x64 build opens a basic window titled `CodexSwitch`; source 
 
 Acceptance: profiles persist across restart; malformed config is recoverable; profile removal never removes project folders or authentication material.
 
-## Phase 3: project selection and dependency detection
-- [ ] Add folder picker, recent projects, and drag/drop.
-- [ ] Detect Codex, VS Code, Git, and supported installation variants.
+## Phase 3: functional launcher
+- [x] Add native profile controls, folder picker, recent projects and drag/drop.
+- [x] Detect Codex extension files, VS Code Stable and optional command-line tools.
+- [x] Launch with separate profile paths, shared extensions and filtered process environments.
+- [x] Check handoff, save history and support automatic exit or persistent keep-open mode.
+- [x] Measure the integrated launcher and exercise a temporary VS Code environment.
 
-Acceptance: selection and detection are read-only, with clear explanations for missing tools.
+Acceptance: a user can create a profile, choose a project and open VS Code from the native window. See [verification limits](VSCODE_INTEGRATION.md).
 
-## Phase 4: VS Code launch isolation
-- [ ] Launch with profile-specific `CODEX_HOME` and user-data directory.
-- [ ] Share extensions through supported VS Code CLI options.
-- [ ] Support concurrent instances and profile/window identification.
+## Phase 4: dashboard
+- [ ] Design and implement the professional dashboard with profile and window identification.
+- [ ] Exercise keyboard, DPI, drag/drop and concurrent editor workflows on supported Windows versions.
 
 Acceptance: test simultaneous profiles and verify data-directory behavior; document observed credential boundaries and limitations.
 

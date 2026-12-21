@@ -239,6 +239,21 @@ func (s *Store) SetDefault(id, path string) error {
 func (s *Store) MarkLaunched(id string) error {
 	return s.edit(id, func(p *Profile) error { p.LastLaunched = time.Now().UTC(); return nil })
 }
+
+// RecordLaunch commits history and the optional default together after handoff.
+func (s *Store) RecordLaunch(id, path string, makeDefault bool, previous string) error {
+	return s.edit(id, func(p *Profile) error {
+		if makeDefault && p.DefaultProject != previous {
+			return errors.New("default changed elsewhere; refresh before replacing it")
+		}
+		if makeDefault {
+			p.DefaultProject = path
+		}
+		p.Recent = append([]string{path}, without(p.Recent, path)...)
+		p.LastLaunched = time.Now().UTC()
+		return nil
+	})
+}
 func without(paths []string, path string) []string {
 	return slices.DeleteFunc(paths, func(v string) bool { return strings.EqualFold(v, path) })
 }

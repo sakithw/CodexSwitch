@@ -1,6 +1,6 @@
 # Profile engine
 
-`internal/profile` is a Windows backend. The current window does not open the store. Opening the executable alone creates no profiles or data folders.
+`internal/profile` powers the Windows launcher. Startup creates a portable store if absent and loads existing profiles. Profile creation and import require user action.
 
 ## Storage and schema
 
@@ -22,7 +22,7 @@
 %USERPROFILE%/.vscode/extensions/    shared reference
 ```
 
-Settings currently contain only `{"version":1}`. The profile backup appears on the first change. Native directories appear on first preparation. Shared extensions are referenced in place. Moving the portable folder carries preferences, including potentially private project paths and usernames. It does not carry the local state tree. Paths may be unavailable on another machine.
+Settings support `{"version":1,"keepOpen":true}`. An omitted flag defaults to automatic exit. The profile backup appears on the first change. Native directories appear on first preparation. Shared extensions are referenced in place. Moving the portable folder carries preferences, including potentially private project paths and usernames. It does not carry the local state tree. Paths may be unavailable on another machine.
 
 Fictional `profiles.json` with optional fields populated
 
@@ -48,13 +48,13 @@ Fictional `profiles.json` with optional fields populated
 
 IDs are immutable 128-bit random values in lowercase hexadecimal. Names are trimmed, case-insensitively unique Unicode labels. Colors use #RRGGBB. GitHub names are preferences only. Empty descriptions, usernames, project paths, recent lists and unset launch times can be omitted. Timestamps are written in UTC. Legacy entries add a positive decimal string such as `"legacyNumber":"13"`.
 
-## Lifecycle and future UI
+## Lifecycle and UI
 
 1. Open the store and call `List` or `Get`. Use `Search` on a snapshot and `Sort` in place by name, optionally grouping favorites first. Run disk operations away from the Win32 message loop. Refresh after changes.
 2. Use `Create` or transactional `CreateMany`. Edit only preferences through `Update`, `Rename`, `Favorite` and `SetDefault`. The update callback runs under lock and must not reenter the store. Renaming preserves all paths.
 3. Use absolute, clean Windows drive paths. Use `CheckProject` before opening a folder. Offline folders survive loading. `AddRecent` moves a folder to the front without duplicates. `RemoveRecent` and `ClearRecent` work offline. Pass an empty default to unset it.
 4. `Duplicate` copies preferences to a new native ID, omitting history, state and legacy linkage. `Remove` forgets only metadata. State and project files survive. A previous backup may still list the removed profile.
-5. `Resolve` calculates paths. `Prepare` creates native directories and installs a complete, flushed config only if absent. Existing configuration is never rewritten. Use `ChildEnv` to replace any inherited CODEX_HOME entries in a fresh environment slice. A future launcher must supply the user-data and extension paths separately and call `MarkLaunched` after a successful launch request.
+5. `Resolve` calculates paths. `Prepare` creates native directories and installs a complete, flushed config only if absent. Existing configuration is never rewritten. The launcher uses `ChildEnv` and separate directory flags. After handoff, `RecordLaunch` writes history, timestamp and any confirmed default together. A concurrent default change blocks replacement.
 
 ## Legacy preview
 

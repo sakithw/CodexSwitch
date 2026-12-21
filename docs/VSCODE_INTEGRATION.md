@@ -1,0 +1,41 @@
+# Opening a project in VS Code
+
+## Discovery
+
+Startup and **Refresh** inspect known installations, Windows App Paths in the current-user and machine registry, and absolute PATH entries. The detector skips relative directories and executables directly in the working directory. It checks the executable header and Stable product metadata in standard or versioned resources folders. Checks establish file compatibility, not publisher signatures. Use trusted installations only.
+
+**Locate VS Code** selects Code.exe for this session. A sibling data directory indicates [VS Code portable mode](https://code.visualstudio.com/docs/editor/portable), which can override directory arguments. Choose a standard installation instead. Detection does not execute candidates. Git, GitHub CLI and standalone Codex CLI are optional. The extension's bundled Codex executable is excluded from standalone PATH results. Script shims and nonstandard installations may be missed.
+
+**Available** means a candidate passed the relevant file checks. **Missing** means none was found. **Invalid** means a candidate failed validation. **Unverified** covers an inaccessible extensions directory.
+
+## Extension files
+
+The [official Marketplace listing](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt) identifies `openai.chatgpt`. The detector checks immediate versioned folders under `%USERPROFILE%\.vscode\extensions`, skips obsolete entries, and checks publisher, name and the declared entry file in package.json. Files can exist while the extension is disabled, incompatible or signed out. Check its status inside the selected editor window.
+
+If missing, open the listing, approve opening VS Code for manual installation, or select a profile and confirm **Install Codex** when the bundled CLI is available. This invokes Code.exe in Node mode with the bundled cli.js, profile data arguments and `--install-extension openai.chatgpt`. The CLI action has a two-minute timeout. Installation affects the shared extension directory and can require network access. Refresh after manual changes.
+
+## Launch and history
+
+Select a profile, then browse, enter a local absolute folder path, drop exactly one directory, use the saved default or choose a recent project. The saved default takes precedence over the most recent folder. Forget removes the selected history entry. Clearing history leaves the default intact. To replace an existing default, check the default option and confirm the change at launch.
+
+The launcher validates the editor and folder before preparing state. It supplies these arguments individually through Go process APIs.
+
+```text
+Code.exe --new-window --user-data-dir <profile editor data> --extensions-dir <shared extensions> <project>
+```
+
+The working directory is the editor installation. No command shell parses the project path. See the [VS Code command line](https://code.visualstudio.com/docs/configure/command-line) and [Codex environment variables](https://learn.chatgpt.com/docs/config-file/environment-variables).
+
+The child receives its own CODEX_HOME. Filtering removes inherited VSCODE_, ELECTRON_, CODEX_, OPENAI_, AZURE_OPENAI_ and CHATGPT_ variables plus Node overrides, Git work-tree and askpass overrides, GH_TOKEN and GITHUB_TOKEN. The CLI installation path adds its own Electron Node switch. Parent and global settings stay unchanged. A project that relies on filtered variables may need separate configuration.
+
+The launcher checks for failure during the first 1.2 seconds. An early clean exit can mean another instance accepted the request. A process still running at the deadline is released and can continue independently. Either outcome counts as a provisional handoff. A late failure can still occur. An early error leaves history unchanged. If saving history fails after handoff, check the editor before retrying.
+
+The UI blocks duplicate requests during handoff. By default it exits after saving. Keep-open mode allows further launches. Distinct user-data directories support simultaneous profiles. The same profile may reuse an existing editor process and its environment. Avoid concurrent edits to the same working tree. Local profile names, folder separation and installed files cannot verify independent sign-ins. Authenticate only through the official extension.
+
+## Troubleshooting and verification
+
+- If VS Code is missing or invalid, select a trusted Stable executable. Restart to discard a manual selection.
+- For an unavailable project, browse to another folder or reconnect the drive. For missing legacy state, restore both original directories.
+- If saving fails, check write access beside the executable. See [recovery](PROFILE_ENGINE.md#recovery) before touching the data files.
+- The desktop smoke check used a temporary launcher copy, redirected Windows profile paths, an empty project and an empty extension directory. It exercised creation, restart, picker cancellation, a real isolated Stable window, saved history, keep-open and automatic exit. Exact argument and environment assertions used a controlled child executable.
+- Still verify Explorer drag/drop, picker acceptance, extension installation, disabled extensions, simultaneous signed-in profiles, different monitor scaling and long paths on target machines. No authentication was performed.

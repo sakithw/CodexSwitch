@@ -1,6 +1,7 @@
 package main
 
 import (
+	"runtime"
 	"syscall"
 	"unsafe"
 )
@@ -21,7 +22,7 @@ var (
 const (
 	csVRedraw          = 0x0001
 	csHRedraw          = 0x0002
-	wsOverlappedWindow = 0x00CF0000
+	wsOverlappedWindow = 0x00CA0000
 	wmDestroy          = 0x0002
 	swShow             = 5
 )
@@ -43,6 +44,23 @@ type message struct {
 
 func wide(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
 func windowProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
+	switch msg {
+	case 0x111:
+		if !busy {
+			command(int(wParam&65535), int(wParam>>16))
+		}
+		return 0
+	case 0x233:
+		dropped(wParam)
+		return 0
+	case completed:
+		finish()
+		return 0
+	case 0x10:
+		if busy {
+			return 0
+		}
+	}
 	if msg == wmDestroy {
 		postQuitMessage.Call(0)
 		return 0
@@ -51,18 +69,28 @@ func windowProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 	return r
 }
 func main() {
+	runtime.LockOSThread()
+	user32.NewProc("SetProcessDPIAware").Call()
+	dpi, _, _ = user32.NewProc("GetDpiForSystem").Call()
+	ole.NewProc("CoInitializeEx").Call(0, 2)
+	defer ole.NewProc("CoUninitialize").Call()
 	instance, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("GetModuleHandleW").Call(0)
 	class := wide("CodexSwitchWindow")
 	callback := syscall.NewCallback(windowProc)
-	wc := wndClassEx{Size: uint32(unsafe.Sizeof(wndClassEx{})), Style: csVRedraw | csHRedraw, WndProc: callback, Instance: instance, Background: 6, ClassName: uintptr(unsafe.Pointer(class))}
+	cursor, _, _ := user32.NewProc("LoadCursorW").Call(0, 32512)
+	wc := wndClassEx{Size: uint32(unsafe.Sizeof(wndClassEx{})), Style: csVRedraw | csHRedraw, WndProc: callback, Instance: instance, Background: 16, Cursor: cursor, ClassName: uintptr(unsafe.Pointer(class))}
 	if r, _, e := registerClassExW.Call(uintptr(unsafe.Pointer(&wc))); r == 0 {
 		panic(e)
 	}
 	title := wide("CodexSwitch")
-	hwnd, _, e := createWindowExW.Call(0, uintptr(unsafe.Pointer(class)), uintptr(unsafe.Pointer(title)), wsOverlappedWindow, 0x80000000, 0x80000000, 900, 600, 0, 0, instance, 0)
+	rect := [4]int32{0, 0, int32(px(692)), int32(px(558))}
+	user32.NewProc("AdjustWindowRect").Call(uintptr(unsafe.Pointer(&rect)), wsOverlappedWindow, 0)
+	hwnd, _, e := createWindowExW.Call(0, uintptr(unsafe.Pointer(class)), uintptr(unsafe.Pointer(title)), wsOverlappedWindow, 0x80000000, 0x80000000, uintptr(rect[2]-rect[0]), uintptr(rect[3]-rect[1]), 0, 0, instance, 0)
 	if hwnd == 0 {
 		panic(e)
 	}
+	window = hwnd
+	build(instance)
 	showWindow.Call(hwnd, swShow)
 	updateWindow.Call(hwnd)
 	var msg message
@@ -70,6 +98,9 @@ func main() {
 		r, _, _ := getMessageW.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
 		if int32(r) <= 0 {
 			break
+		}
+		if handled, _, _ := user32.NewProc("IsDialogMessageW").Call(hwnd, uintptr(unsafe.Pointer(&msg))); handled != 0 {
+			continue
 		}
 		translateMessage.Call(uintptr(unsafe.Pointer(&msg)))
 		dispatchMessageW.Call(uintptr(unsafe.Pointer(&msg)))

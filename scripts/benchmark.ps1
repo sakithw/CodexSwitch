@@ -1,0 +1,82 @@
+param([int[]]$Counts = @(20,100), [int]$Seconds = 60)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+Add-Type -AssemblyName System.Drawing
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class Metrics {
+ [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr value);
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window,int id);
+ [DllImport("user32.dll")] public static extern int SendMessage(IntPtr window,int msg,int w,int l);
+ [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd,IntPtr hdc,int flags);
+ [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd,out Rect rect);
+ public struct Rect { public int left,top,right,bottom; }
+ [DllImport("psapi.dll")] static extern bool QueryWorkingSet(IntPtr process, [Out] ulong[] info,int bytes);
+ public static long PrivateWS(IntPtr process) {
+   var pages = new ulong[65536];
+   if(!QueryWorkingSet(process,pages,pages.Length*8)) return -1;
+   long count=0;
+   for(ulong i=1;i<=pages[0];i++) if((pages[i]&256)==0) count++;
+   return count*Environment.SystemPageSize;
+ }
+}
+'@
+foreach ($count in $Counts) {
+ $dir = Join-Path $root ('.cache\bench-' + [guid]::NewGuid())
+ $data = Join-Path $dir Data
+ New-Item -ItemType Directory -Path $data -Force | Out-Null
+ $exe = Join-Path $dir 'CodexSwitch.exe'
+ Copy-Item -LiteralPath (Join-Path $root 'dist\CodexSwitch.exe') -Destination $exe
+ $items = @(foreach ($i in 1..$count) {
+  @{id=[guid]::NewGuid().ToString('N');type='native';name=('Workspace {0:D3}' -f $i);created='2026-01-01T00:00:00Z';updated='2026-01-01T00:00:00Z';color='#2563EB';favorite=($i -eq 1)}
+ })
+ $utf8 = New-Object Text.UTF8Encoding($false)
+ [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),(@{version=1;profiles=$items}|ConvertTo-Json -Depth 4),$utf8)
+ [IO.File]::WriteAllText((Join-Path $data 'settings.json'),'{"version":1}',$utf8)
+ foreach ($pass in 1..2) {
+  $start = [Diagnostics.Stopwatch]::StartNew()
+  $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  try {
+   do {
+    Start-Sleep -Milliseconds 10
+    $p.Refresh()
+    if ($p.HasExited -or $start.Elapsed.TotalSeconds -gt 10) { throw 'No populated window' }
+    $hwnd=$p.MainWindowHandle
+   } until ($hwnd -ne 0 -and [Metrics]::SendMessage([Metrics]::GetDlgItem($hwnd,107),0x18b,0,0) -eq $count)
+   $warm=$start.ElapsedMilliseconds
+   if ($pass -eq 2) {
+    $p.Refresh()
+    $cpu=$p.TotalProcessorTime
+    $clock=[Diagnostics.Stopwatch]::StartNew()
+    $ws=@()
+    $private=@()
+    while ($clock.Elapsed.TotalSeconds -lt $Seconds) {
+     Start-Sleep -Milliseconds 1000
+     $p.Refresh()
+     $ws+=$p.WorkingSet64
+     $private+=[Metrics]::PrivateWS($p.Handle)
+    }
+    $secondsActual=$clock.Elapsed.TotalSeconds
+    $result=[ordered]@{profiles=$count;warmMs=$warm;duration=$secondsActual;cpuOneCore=100*($p.TotalProcessorTime-$cpu).TotalSeconds/$secondsActual;averageWS=($ws|Measure-Object -Average).Average;peakWS=($ws|Measure-Object -Maximum).Maximum;privateWS=($private|Measure-Object -Average).Average;threads=$p.Threads.Count;handles=$p.HandleCount;responding=$p.Responding}
+    $rect=New-Object Metrics+Rect
+    $context=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
+    [void][Metrics]::GetWindowRect($hwnd,[ref]$rect)
+    [void][Metrics]::SetThreadDpiAwarenessContext($context)
+    $bitmap=New-Object Drawing.Bitmap(($rect.right-$rect.left),($rect.bottom-$rect.top))
+    $graphics=[Drawing.Graphics]::FromImage($bitmap)
+    $dc=$graphics.GetHdc()
+    $ok=[Metrics]::PrintWindow($hwnd,$dc,2)
+    $graphics.ReleaseHdc($dc)
+    $graphics.Dispose()
+    if ($ok) { $bitmap.Save((Join-Path $root "dist\launcher-$count.png"),[Drawing.Imaging.ImageFormat]::Png) }
+    $bitmap.Dispose()
+   }
+   if (!$p.CloseMainWindow() -or !$p.WaitForExit(5000)) { throw 'Close failed' }
+   if ($pass -eq 2) {
+    $result.exit=$p.ExitCode
+    [pscustomobject]$result | ConvertTo-Json
+   }
+  } finally {if (!$p.HasExited) {$p.Kill()}}
+ }
+}

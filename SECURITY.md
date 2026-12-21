@@ -6,7 +6,7 @@ Please do not post exploitable vulnerabilities, credentials, tokens, or private 
 
 ## Current status and boundaries
 
-CodexSwitch is an early-development project. The current skeleton does not manage profiles, authenticate accounts, or launch VS Code. Do not use it to store credentials.
+CodexSwitch manages local profile preferences and starts VS Code. Keep credentials out of all profile fields. Select only trusted installations. Executable and extension metadata checks do not verify signatures.
 
 Planned safeguards include never collecting ChatGPT passwords, never copying raw authentication tokens, omitting authentication state from settings backups, and avoiding automatic changes to global environment variables or Git identity. Separate `CODEX_HOME` directories are not proof of credential isolation; this requires testing against the actual supported Codex authentication behavior.
 

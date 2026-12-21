@@ -6,23 +6,28 @@ CodexSwitch is an independent, unofficial, free and open-source project planned 
 
 ## Development status
 
-The Windows app opens a basic native window. The [profile engine](docs/PROFILE_ENGINE.md) is implemented and tested separately. The window has no profile controls yet. VS Code launching, authentication, GitHub integration and localization remain planned.
+The development build opens a native Windows launcher. It manages local profiles, links existing legacy directories and starts VS Code Stable. The final dashboard is planned for Phase 4.
+
+## First launch
+
+1. Put CodexSwitch.exe in a writable folder. It creates a portable Data directory beside itself.
+2. Enter a profile name, choose a color and select **Add as new**. Alternatively, use **Find legacy profiles** and explicitly import a complete pair.
+3. Browse for a project, drop one folder or select a recent folder. Check the default option to remember it as your preferred project.
+4. Choose **Open VS Code**. Sign in using the official Codex extension in the editor. The launcher normally closes after handoff. Enable **Keep CodexSwitch open after launch** to start another profile.
+
+See the [VS Code guide](docs/VSCODE_INTEGRATION.md) and [profile storage guide](docs/PROFILE_ENGINE.md). A local label does not verify a signed-in account.
 
 ## Planned features
 
-- Manage multiple Codex profiles with separate `CODEX_HOME` and VS Code user-data directories.
-- Share VS Code extensions and run multiple instances.
-- Select projects and remember recent folders.
-- Detect dependencies and import safe settings from legacy launchers.
 - Use supported authentication mechanisms and optional GitHub account workflows.
-- Profile colors, themes, English/Sinhala localization, shortcuts, and credential-free settings backups.
+- Themes, English/Sinhala localization, shortcuts, and credential-free settings backups.
 - Optional system tray mode in a future release.
 
 ## System requirements
 
 - Windows 10 or 11, x64.
 - Developers: current stable Go for Windows x64. Go is not required by users of a future standalone release.
-- VS Code and Git will be needed for planned launch and integration features, but are not required by the present skeleton.
+- Standard VS Code Stable for launching. Install the official OpenAI extension for Codex. Git, GitHub CLI and standalone Codex CLI are optional.
 
 ## Development and build
 

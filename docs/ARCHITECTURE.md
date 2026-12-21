@@ -2,13 +2,15 @@
 
 ## Application architecture
 
-`cmd/codexswitch` owns the Win32 message loop. The independent [profile engine](PROFILE_ENGINE.md) in `internal/profile` groups validation, storage and environment resolution so all mutations use the same locked transaction. Its Windows file operations live in `store_windows.go`. The command does not yet import the engine.
+`cmd/codexswitch` owns the Win32 message loop on a locked OS thread. It creates native controls and an STA for the Windows file picker. The [profile engine](PROFILE_ENGINE.md) in `internal/profile` groups validation, storage and environment resolution. Windows file operations live in `store_windows.go`.
+
+The UI filters a memory snapshot. It disables actions while a worker performs storage, detection or launch work. A buffered channel and posted window message dispatch the result back to the UI thread. No timer monitors applications. `internal/detection` inspects installation metadata and `internal/launcher` handles [process handoff](VSCODE_INTEGRATION.md).
 
 The initial GUI uses only Win32 APIs through Go's standard library syscall facilities. There is no UI framework or background service.
 
 ## Profile isolation
 
-Each profile will have a distinct `CODEX_HOME` path and VS Code user-data directory. The launcher should pass the environment only to the child process and use VS Code's supported `--user-data-dir` and `--extensions-dir` options. A separate `CODEX_HOME` does not establish credential isolation by itself: this must be verified against actual Codex CLI/extension behavior and documented before making security claims.
+Each profile resolves a distinct `CODEX_HOME` and VS Code user-data directory. The launcher sets the environment only on its child and passes `--user-data-dir` and `--extensions-dir` explicitly. Shared extensions and Windows credential services still require account-level verification.
 
 ## Portable storage
 
@@ -29,6 +31,6 @@ Use an event-driven message loop, no idle polling, and minimal dependencies. Mea
 ## Risks and limitations
 
 - The [legacy launcher review](LEGACY_ANALYSIS.md) documents the launch contract. Implement it in Go without invoking or distributing the original scripts.
-- [Measurements](PERFORMANCE.md) cover the window binary and separate backend benchmarks. Integrated costs remain unknown.
+- [Measurements](PERFORMANCE.md) cover the integrated launcher on one Windows host.
 - Authentication storage and isolation depend on external Codex/VS Code behavior and need verification.
 - Windows syscall APIs are platform-specific; this initial command is intentionally Windows-only.
