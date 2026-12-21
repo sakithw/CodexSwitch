@@ -1,6 +1,7 @@
 package update
 
 import (
+	"codexswitch/internal/system"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -167,7 +168,7 @@ func register(current Instance) error {
 // Read version resources without loading executable code. These identify the
 // product format for accidental replacement prevention, not publisher trust.
 func product(path string) string {
-	dll := systemDLL("version.dll")
+	dll := system.DLL("version.dll")
 	if dll == nil || dll.Load() != nil {
 		return ""
 	}

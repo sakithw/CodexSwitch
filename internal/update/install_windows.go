@@ -1,7 +1,7 @@
 package update
 
 import (
-	"crypto/sha256"
+	"codexswitch/internal/system"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -32,7 +32,7 @@ type ticket struct{ Name, Old, New string }
 
 var ErrRestored = errors.New("Update failed. Previous version restored.")
 
-func digest(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
+func digest(b []byte) string { return fmt.Sprintf("%x", system.SHA256(b)) }
 func acquire(dir string, exclusive bool) (*os.File, error) {
 	data := filepath.Join(dir, "Data")
 	if !safeDir(data) {

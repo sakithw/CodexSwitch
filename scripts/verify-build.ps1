@@ -28,5 +28,8 @@ if(![EmbeddedIcon]::Present($file.FullName)){throw 'Missing embedded application
 $pe=[IO.File]::ReadAllBytes($file.FullName)
 $header=[BitConverter]::ToInt32($pe,60)
 if([BitConverter]::ToUInt16($pe,$header+4) -ne 0x8664){throw 'Expected AMD64'}
-"$Version - $($file.Length) bytes"
+# Go's crypto packages can link a 32 MiB scratch array that stays resident when read.
+$image=[BitConverter]::ToUInt32($pe,$header+80)
+if($image -gt 16MB){throw "Loaded image reserves $image bytes"}
+"$Version - $($file.Length) bytes, $image bytes loaded image"
 if($file.Length -gt 10000000){throw 'Executable exceeds maximum size'}

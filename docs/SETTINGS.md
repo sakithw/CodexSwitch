@@ -1,5 +1,7 @@
 # Settings
 
+![Settings, General section](images/settings.png)
+
 Open the gear or press Ctrl+, on the dashboard. Changes apply immediately except where a Save button is shown. The selected dashboard profile is the target for profile-specific actions.
 
 | Page | What to do |

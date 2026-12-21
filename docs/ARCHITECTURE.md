@@ -40,6 +40,10 @@ The UI uses the existing single-worker gate and a posted progress message. Only 
 
 Use an event-driven message loop, no idle polling, and minimal dependencies. Measure release binary size, warm startup, idle private working set, and CPU over 60 seconds on Windows. Targets are under 5 MB preferred/10 MB maximum, under 25 MB idle working set, under 0.1% average idle CPU, and under one-second warm startup. No target is claimed achieved until measured. The app should exit after successful VS Code launch by default.
 
+## Windows libraries
+
+`internal/system` loads Windows DLLs that are not on the protected KnownDLLs list from the system directory only, because the executable often runs from a Downloads folder that may hold untrusted files. It also provides random IDs and SHA-256 through Windows CNG. Avoid importing Go's `crypto` packages in the application: they link a 32 MiB array, as [measured](PERFORMANCE.md#phase-11--first-launch-memory). Tests may use them.
+
 ## Risks and limitations
 
 - The [legacy launcher review](LEGACY_ANALYSIS.md) documents the launch contract. Implement it in Go without invoking or distributing the original scripts.

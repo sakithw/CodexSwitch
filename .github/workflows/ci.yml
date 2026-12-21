@@ -24,7 +24,9 @@ jobs:
           if (!(Get-Command windres.exe -ErrorAction SilentlyContinue) -or !(Get-Command gcc.exe -ErrorAction SilentlyContinue)) {
             choco install mingw --yes --no-progress
             if ($LASTEXITCODE) { throw 'MinGW setup failed' }
-            'C:\tools\mingw64\bin' >> $env:GITHUB_PATH
+            $tool=Get-ChildItem C:\ProgramData\mingw64,C:\tools -Recurse -Filter windres.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (!$tool) { throw 'windres.exe not found after MinGW setup' }
+            $tool.DirectoryName >> $env:GITHUB_PATH
           }
       - name: Check and build
         shell: pwsh

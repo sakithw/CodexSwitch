@@ -1,6 +1,7 @@
 package main
 
 import (
+	"codexswitch/internal/system"
 	"codexswitch/internal/update"
 	"strconv"
 	"strings"
@@ -84,7 +85,7 @@ var (
 	gdi                         = syscall.NewLazyDLL("gdi32.dll")
 	moveMemory                  = syscall.NewLazyDLL("kernel32.dll").NewProc("RtlMoveMemory")
 	readRegistry                = syscall.NewLazyDLL("advapi32.dll").NewProc("RegGetValueW")
-	setAttribute                = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+	setAttribute                = system.DLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
 	selectObject                = gdi.NewProc("SelectObject")
 	setMode                     = gdi.NewProc("SetBkMode")
 	setInk                      = gdi.NewProc("SetTextColor")

@@ -88,8 +88,16 @@ This milestone combines the former Phases 9, 10 and 11.
 - [x] Test disposable upgrades and rollback. Configure Windows CI and manual draft preparation.
 - [ ] Validate hosted workflows, anonymous delivery and the [first stable release](docs/RELEASING.md).
 
-## Next phase · stable release preparation
-- [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.
-- [ ] Validate portable operation, security boundaries, and upgrade behavior.
+## Phase 11 · release preparation
+
+- [x] Explain and fix first-launch memory, and measure size, startup, idle memory and CPU on Windows 11.
+- [x] Verify portable operation in new folders, and replacement and rollback with test builds.
+- [x] Prepare public documentation, screenshots and draft release notes.
+- [ ] Clear the blockers in [Release readiness](docs/RELEASE_READINESS.md).
+
+## Next phase · first stable release
+
+- [ ] Repeat measurements on a clean Windows 10 PC.
+- [ ] Publish v1.0.0 after owner approval.
 
 Acceptance: publish measured results and known limitations; release artifact remains within the 10 MB maximum.

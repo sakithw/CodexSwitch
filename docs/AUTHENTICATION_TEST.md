@@ -1,19 +1,36 @@
-# Manual two-account verification
+# Manual two-account test
 
-**Pending.** Use two distinct authorized test accounts, a native Windows VS Code Stable session and the official Codex extension. Keep personal accounts and projects out of the test. Check the normal VS Code environment first so you can compare it afterward. If a shared sign-out could disrupt important sessions, use a disposable Windows user and separate test baseline.
+**Status: pending.** This test shows whether two signed-in Codex accounts stay independent. Only a person with two authorized accounts can run it. It takes both accounts, VS Code Stable and the official Codex extension.
 
-Use the prepared launcher copy in the local `dist/AuthenticationTest-*` folder with its adjacent Data directory. Alternatively, put a fresh launcher in a new writable folder, enable **Keep CodexSwitch open after launch**, create **Isolation Test A** and **Isolation Test B**, and give each its own empty local project. Use this same launcher copy throughout. Each profile prepares its native directories at first launch. Verify different IDs and paths in the local diagnostics. Avoid changing shared extension installations or enabling Settings Sync during testing.
+## Before you start
 
-**Stop immediately if an unexpected account appears or both profiles show the same account.** Do not sign out, switch accounts, clear credentials or continue testing. Report the step and symptom only. Never send credentials, emails, screenshots, local paths or raw logs. Enter credentials only in the official interface and check the intended account before accepting a browser prompt.
+- Use the prepared copy at `dist\AuthenticationTest\CodexSwitch.exe`. It contains **Authentication Test A** and **Authentication Test B**, each with its own empty project, and stays open after launching. To prepare your own, create the same two profiles in a fresh folder and turn on **Keep open after launch**.
+- Note which account your normal VS Code shows, so you can compare it at the end.
+- Leave Settings Sync off and do not install or update extensions during the test.
+- Enter credentials only on the official sign-in page. Check which account the browser has selected before you approve.
 
-| Test | Action and pass condition | Result |
+> **Stop if an unexpected account appears, or if both windows show the same account.** Do not sign out or clear anything. Note the step and what you saw.
+
+## Steps
+
+| Step | Do this | Pass |
 | --- | --- | --- |
-| A | Open A, choose the Codex icon or run **Codex: Open Codex Sidebar** from Ctrl+Shift+P. Sign in manually and confirm account A privately. | Pending |
-| B | Open B alongside A. Check for inherited sign-in before doing anything. With a clean prompt, sign in manually with the second account and confirm B. | Pending |
-| C | Return to the still-open A window. Confirm A remains active. | Pending |
-| D | Close both test windows completely, reopen both from the launcher and verify each still has its own valid session without a fresh login. | Pending |
-| E | Close both test windows and restart the same CodexSwitch copy. Relaunch and check both identities again. | Pending |
-| F | Only with explicit approval for this step, sign out of test B using its official UI. Confirm B is signed out and A remains authenticated after reopening. Never sign out of a personal account. Without approval record skipped. | Pending |
-| G | Compare normal VS Code with the baseline, including its settings and original sign-in. Leave it unchanged. | Pending |
+| 1 | Open **Authentication Test A** and sign in with account A through the Codex sidebar. | A shows account A |
+| 2 | Leave A open. Open **Authentication Test B**. | Two separate VS Code windows |
+| 3 | Look at Codex in B before you do anything else. | B asks you to sign in |
+| 4 | Sign in to B with account B. | B shows account B |
+| 5 | Return to A, start a new Codex chat and check the account. | A still shows account A |
+| 6 | Close both VS Code windows and CodexSwitch. Start CodexSwitch again and open both profiles. | Both open |
+| 7 | Check the account in each window. | A and B are each still signed in to their own account |
+| 8 | Open your normal VS Code. | Its account and settings are unchanged |
+| 9 | Optional, only if you are happy to sign out of account B: sign out in B, then reopen A. | B is signed out and A is not |
 
-Record only step letters, pass/fail/skipped, Windows and extension versions, host mode and a sanitized symptom. Treat expired sessions as inconclusive for persistence. A skipped or inconclusive test leaves full verification pending. Results apply only to the tested setup. Removing launcher metadata preserves all session directories.
+## Report
+
+Send only the step numbers with pass, fail or skipped, your Windows and Codex extension versions, and a short description of any failure. Leave out emails, passwords, tokens, screenshots and file paths.
+
+A session that expired by itself is inconclusive, not a failure. Results apply only to the versions tested.
+
+## Afterwards
+
+The test copy registers its location for your Windows user. The next CodexSwitch you open from another folder will therefore offer it as an existing application. Choose **Run separately** there. Test profile data stays under `%LOCALAPPDATA%\CodexSwitch\Profiles` until you decide to remove it.

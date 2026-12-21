@@ -4,6 +4,13 @@ All notable changes to CodexSwitch are recorded here. The project is in early de
 
 ## Unreleased
 
+### Phase 11 · v0.10.0-dev
+
+- Fixed first-launch private memory reaching about 40 MiB. It now stays under 10 MiB, and the executable is smaller.
+- Fixed startup loading `dwmapi.dll` from the application folder if a file with that name was there. It now always comes from Windows. `comctl32.dll` uses the same safe path.
+- Added a public README, Sinhala guide, sample-data screenshots, draft v1.0.0 notes and a release readiness checklist.
+- Made the CI fallback locate MinGW after installing it.
+
 ### Phase 10 · v0.10.0-dev
 
 - Added stable GitHub discovery, notification preferences and localized update controls.

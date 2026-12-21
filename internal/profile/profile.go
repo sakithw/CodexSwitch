@@ -1,7 +1,7 @@
 package profile
 
 import (
-	"crypto/rand"
+	"codexswitch/internal/system"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -154,7 +154,7 @@ func (s *Store) Get(id string) (Profile, error) {
 
 func fresh(pref Preferences) Profile {
 	var id [16]byte
-	rand.Read(id[:])
+	system.Random(id[:])
 	now := time.Now().UTC()
 	pref.Name = strings.TrimSpace(pref.Name)
 	if pref.Color == "" {

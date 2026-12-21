@@ -1,6 +1,7 @@
 package update
 
 import (
+	"codexswitch/internal/system"
 	"context"
 	"net/url"
 	"strconv"
@@ -9,16 +10,7 @@ import (
 	"unsafe"
 )
 
-func systemDLL(name string) *syscall.LazyDLL {
-	var path [32768]uint16
-	n, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("GetSystemDirectoryW").Call(uintptr(unsafe.Pointer(&path[0])), uintptr(len(path)))
-	if n == 0 || n >= uintptr(len(path)) {
-		return nil
-	}
-	return syscall.NewLazyDLL(syscall.UTF16ToString(path[:]) + "\\" + name)
-}
-
-var httpDLL = systemDLL("winhttp.dll")
+var httpDLL = system.DLL("winhttp.dll")
 
 //go:uintptrescapes
 func call(name string, args ...uintptr) uintptr {

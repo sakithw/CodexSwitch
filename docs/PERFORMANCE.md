@@ -1,3 +1,33 @@
+# Phase 11 · first-launch memory
+
+Phase 10 recorded 39.99 MiB of private memory ten seconds after a first launch, against 8.58 MiB on later launches. The cause is now known and fixed.
+
+**Cause.** Go's `crypto/rand` and `crypto/sha256` link a 32 MiB scratch array used only in FIPS mode. CodexSwitch never touched it, so it normally cost nothing. On the first launch of a new executable, something outside the process read the whole program image, and Windows then counted those pages as private to CodexSwitch. The app used no CPU time while about 8,800 pages were loaded. This fits an antivirus scan of an unfamiliar program, but the reader was not identified.
+
+**Fix.** Random profile IDs and update checksums now use the Windows cryptography library, so the array is no longer in the program. `verify-build.ps1` fails if the loaded image grows past 16 MiB. No garbage collection or memory trimming was added.
+
+Private working set in MiB on a first launch, one run each. "Existing" means 100 profiles and 1,000 projects.
+
+| Build | Data | Update check | Start | 5 s | 10 s | 30 s | 60 s | 120 s | Second launch, 10 s |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | Fresh | On | 5.59 | 38.28 | 38.28 | 38.28 | 38.21 | 38.34 | 4.95 |
+| Before | Fresh | Off | 4.72 | 4.89 | 37.09 | 37.09 | 37.13 | 37.08 | 4.66 |
+| Before | Existing | On | 8.62 | 9.28 | 9.28 | 41.27 | 41.23 | 41.09 | 8.37 |
+| Before | Existing | Off | 8.52 | 7.90 | 7.90 | 39.90 | 39.93 | 39.88 | 7.84 |
+| After | Fresh | On | 5.97 | 6.68 | 6.68 | 6.68 | 6.63 | 6.51 | 4.93 |
+| After | Fresh | Off | 4.73 | 5.09 | 5.09 | 5.09 | 5.12 | 5.07 | 4.92 |
+| After | Existing | On | 8.40 | 9.09 | 9.09 | 9.09 | 9.02 | 8.91 | 8.32 |
+| After | Existing | Off | 8.38 | 8.00 | 8.00 | 8.02 | 8.05 | 8.01 | 7.87 |
+
+The jump happened once, in every combination, with no change in committed memory and no further growth. The Data folder and update checks were not the cause. A completed update check adds roughly 1 MiB.
+
+| Build, 100 profiles and 1,000 projects | Bytes | Loaded image | Warm start | Idle private | Idle CPU, one core | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Phase 10 | 4,696,576 | 38,584,320 | 202 ms | 8.58 MiB | 0% recorded | 0 |
+| Phase 11 | 4,537,856 | 4,870,144 | 200 ms | 7.84 MiB | 0.052% | 0 |
+
+CPU was sampled over 60 seconds and one 15.6 ms scheduler tick is 0.026%, so the two CPU values are not meaningfully different. Total working set averaged 24.2 MiB, including pages shared with other programs. All results come from one Windows 11 PC.
+
 # Phase 10 · portable updater
 
 Windows x64 optimized GUI builds, 100 synthetic profiles and 1,000 projects. Single observations on the same host. CPU measures process time against one core.
@@ -9,7 +39,7 @@ Windows x64 optimized GUI builds, 100 synthetic profiles and 1,000 projects. Sin
 
 The increase from Phase 9 is 244,224 bytes. No external Go modules were added.
 
-Run `.\scripts\release.ps1` then `.\scripts\benchmark.ps1 -Counts 100 -Projects 1000`. Both starts use isolated local data and disabled checks. First-launch private memory was 41,934,848 bytes (39.99 MiB) after ten seconds, above the 25 MiB target. The cause remains unresolved. Repeat first-launch measurements on clean Windows 10 and 11 hosts before claiming a general memory pass.
+Run `.\scripts\release.ps1` then `.\scripts\benchmark.ps1 -Counts 100 -Projects 1000`. Both starts use isolated local data and disabled checks. First-launch private memory was 41,934,848 bytes (39.99 MiB) after ten seconds, above the 25 MiB target. [Phase 11](#phase-11--first-launch-memory) explains and fixes this.
 
 The warm process stayed responsive over 60.42 seconds and exited with code 0. Its total working set averaged 26,213,983 bytes. The table reports private pages. No CPU increment was recorded during sampling. Short spikes may be below the measurement resolution.
 

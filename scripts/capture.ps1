@@ -316,7 +316,10 @@ foreach ($case in $cases) {
  Capture-Menu 'tray-menu'
  [void][Metrics]::PostMessage($hwnd,0x1F,[IntPtr]::Zero,[IntPtr]::Zero)
  Start-Sleep -Milliseconds 300
- $peer=Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+ try {
+  $env:LOCALAPPDATA=$dir
+  $peer=Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+ } finally {$env:LOCALAPPDATA=$savedLocal}
  try {
   if(!$peer.WaitForInputIdle(5000)){throw 'Second launcher did not initialize'}
   Start-Sleep -Milliseconds 500

@@ -4,7 +4,7 @@
 
 Startup and **Refresh** inspect known installations, Windows App Paths in the current-user and machine registry, and absolute PATH entries. The detector skips relative directories and executables directly in the working directory. It checks the executable header and Stable product metadata in standard or versioned resources folders. Checks establish file compatibility, not publisher signatures. Use trusted installations only.
 
-**Locate VS Code** selects Code.exe for this session. A sibling data directory indicates [VS Code portable mode](https://code.visualstudio.com/docs/editor/portable), which can override directory arguments. Choose a standard installation instead. Detection does not execute candidates. Git, GitHub CLI and standalone Codex CLI are optional. The extension's bundled Codex executable is excluded from standalone PATH results. Script shims and nonstandard installations may be missed.
+**Locate VS Code** selects Code.exe and remembers it for this Windows user. A sibling data directory indicates [VS Code portable mode](https://code.visualstudio.com/docs/editor/portable), which can override directory arguments. Choose a standard installation instead. Detection does not execute candidates. Git, GitHub CLI and standalone Codex CLI are optional. The extension's bundled Codex executable is excluded from standalone PATH results. Script shims and nonstandard installations may be missed.
 
 **Available** means a candidate passed the relevant file checks. **Missing** means none was found. **Invalid** means a candidate failed validation. **Unverified** covers an inaccessible extensions directory.
 
@@ -42,7 +42,7 @@ The UI blocks duplicate requests during handoff. By default it exits after savin
 
 ## Troubleshooting and verification
 
-- If VS Code is missing or invalid, select a trusted Stable executable. Restart to discard a manual selection.
+- If VS Code is missing or invalid, select a trusted Stable executable. Choose Automatic in Settings → VS Code to discard a manual selection.
 - For an unavailable project, browse to another folder or reconnect the drive. For missing legacy state, restore both original directories.
 - If saving fails, check write access beside the executable. See [recovery](PROFILE_ENGINE.md#recovery) before touching the data files.
 - The desktop smoke check used a temporary launcher copy, redirected Windows profile paths, an empty project and an empty extension directory. It exercised creation, restart, picker cancellation, a real isolated Stable window, saved history, keep-open and automatic exit. Exact argument and environment assertions used a controlled child executable.
