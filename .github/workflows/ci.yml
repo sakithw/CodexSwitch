@@ -34,6 +34,9 @@ jobs:
           $ErrorActionPreference='Stop'
           $PSNativeCommandUseErrorActionPreference=$true
           if (gofmt -l cmd internal scripts) { throw 'Run gofmt' }
+          # Keep temporary Git fixtures off the Windows profile's short-path alias.
+          $env:TEMP=$env:RUNNER_TEMP
+          $env:TMP=$env:RUNNER_TEMP
           go vet ./...
           go test ./...
           go test -race ./...
