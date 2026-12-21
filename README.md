@@ -6,19 +6,19 @@
 
 **Switch accounts. Keep coding.**
 
-A small, portable Windows app that opens your projects in separate VS Code environments for OpenAI Codex.
+A lightweight, portable Windows application for managing Codex profiles, VS Code environments, projects and GitHub workflows.
 
+![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)
 [![MIT License](https://img.shields.io/badge/license-MIT-5355DB)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/sakithw/CodexSwitch?label=release&color=5355DB)](https://github.com/sakithw/CodexSwitch/releases)
 
-[**Download Latest Version**](https://github.com/sakithw/CodexSwitch/releases/latest/download/CodexSwitch.exe)
+[![Download Latest Version](https://img.shields.io/badge/Download_Latest_Version-CodexSwitch.exe-5355DB?style=for-the-badge)](https://github.com/sakithw/CodexSwitch/releases/latest/download/CodexSwitch.exe)
 
 [English](README.md) · [සිංහල](docs/README.si.md)
 
 </div>
 
-> [!IMPORTANT]
-> **The first public release is still pending.** The download link starts working once it is published. Until then you can [build from source](#build-from-source).
+[Release history](https://github.com/sakithw/CodexSwitch/releases) · [Report an issue](https://github.com/sakithw/CodexSwitch/issues)
 
 ![CodexSwitch dashboard with five sample profiles](docs/images/dashboard-dark.png)
 
@@ -26,26 +26,26 @@ A small, portable Windows app that opens your projects in separate VS Code envir
 
 If you use Codex in VS Code for more than one purpose, such as work and personal projects, CodexSwitch keeps a profile for each. A profile remembers its projects and opens VS Code with its own settings folder and its own `CODEX_HOME`. You sign in yourself, inside VS Code, through the official Codex extension.
 
-> [!NOTE]
-> Tests confirm that each profile gets separate folders and environment settings. Whether two signed-in Codex accounts stay fully independent **has not been confirmed yet**. See [what is known](docs/AUTHENTICATION.md) and check the active account in each window before you rely on it.
+## Known limitations
+
+Independent authenticated Codex sessions and live GitHub account isolation have **not been fully verified**. Separate local folders do not guarantee separate credentials. Check the active account in each VS Code window and GitHub tool. See [authentication boundaries](docs/AUTHENTICATION.md). Testing on Windows 10 and removable drives remains limited.
 
 ## Features
 
-- **Profiles:** names, colors, favorites, search and a default project for each.
-- **Several environments at once:** open different profiles side by side in separate VS Code windows.
-- **Project library:** pin, search and reopen projects, and choose which profile opens each one.
-- **Optional GitHub and Git tools:** check GitHub CLI accounts, browse and clone repositories, and view local changes.
-- **Backup and restore:** move profile names and preferences without including sign-in data.
-- **English and Sinhala**, light and dark themes, keyboard shortcuts and an optional system tray icon.
-- **Portable:** one executable, with no installer, administrator rights or extra runtime.
+- Create local profiles with names, colors, favorites and default projects, or import supported legacy profiles.
+- Open a profile's project in one click. Run multiple profiles side by side in separate VS Code environments.
+- Search, pin and reopen projects from the library, and choose which profile opens each one.
+- Browse GitHub repositories, clone over HTTPS and review local Git changes.
+- Back up and restore selected metadata without including sign-in credentials.
+- Choose English or Sinhala, light or dark themes, keyboard shortcuts and an optional tray icon.
 
 | Projects | GitHub |
 | --- | --- |
 | ![Project library](docs/images/projects.png) | ![GitHub tools](docs/images/github.png) |
 | **Light theme** | **Sinhala** |
-| ![Dashboard in the light theme](docs/images/dashboard-light.png) | ![Dashboard in Sinhala](docs/images/sinhala.png) |
+| ![Light dashboard](docs/images/dashboard-light.png) | ![Sinhala dashboard](docs/images/sinhala.png) |
 
-Screenshots use sample profiles and projects.
+Screenshots show fictional profiles and projects from a development build.
 
 ## Requirements
 
@@ -56,22 +56,22 @@ Screenshots use sample profiles and projects.
 
 ## Quick start
 
-1. Put `CodexSwitch.exe` in a folder you can write to, such as `D:\Tools\CodexSwitch`. Avoid `Program Files`.
+1. [Download CodexSwitch.exe](https://github.com/sakithw/CodexSwitch/releases/latest/download/CodexSwitch.exe) and place it in a writable folder. No installer is needed.
 2. Run it. It creates a `Data` folder beside itself for your profiles and settings.
 3. Choose **Create first profile**, enter a name and select a project folder.
 4. Choose **Open VS Code**, then sign in through the Codex extension in that window.
 
-The executable is not code-signed, so Windows SmartScreen may show a warning. Download it only from [this repository's releases](https://github.com/sakithw/CodexSwitch/releases) and [compare the checksum](docs/RELEASING.md#compare-a-download) first.
+The executable is not code-signed, so Windows SmartScreen may show a warning. Download it only from [this repository's releases](https://github.com/sakithw/CodexSwitch/releases) and [compare the checksum](docs/RELEASING.md#compare-a-download) first. Investigate warnings before proceeding.
 
 ### Use several profiles together
 
 CodexSwitch closes after opening VS Code by default. To open more than one profile, turn on **Settings → General → Keep open after launch**, then choose **Open VS Code** on each card. Avoid opening the same project folder from two profiles at once.
 
-![New profile form](docs/images/profiles.png)
+![General settings](docs/images/settings.png)
 
 ### GitHub integration
 
-Profiles and projects work without Git or a GitHub account. The GitHub page contacts GitHub only when you ask. A saved login is a reminder: it never switches accounts or credentials for you. See the [GitHub guide](docs/GITHUB_INTEGRATION.md).
+Profiles and projects work without Git or a GitHub account. The GitHub page contacts GitHub only when you ask. A saved login is a reminder. It never switches accounts or credentials for you. See the [GitHub guide](docs/GITHUB_INTEGRATION.md).
 
 ## Updating
 
@@ -81,9 +81,7 @@ CodexSwitch checks for a new release at most once a day and tells you when there
 2. Open it. It finds your existing copy and shows both versions and the exact location.
 3. Choose **Review update**, check the path, then **Update**.
 
-Only the executable is replaced. Your `Data` folder stays where it is, and the previous version is restored if the new one fails to start. See [updates and recovery](docs/UPDATES.md).
-
-![Update confirmation with sample version numbers](docs/images/update.png)
+Only the executable is replaced. Your `Data` folder stays where it is, and the updater attempts to restore the previous version if the new one fails to start. See [updates and recovery](docs/UPDATES.md).
 
 ## Backup and moving
 
@@ -94,6 +92,7 @@ See [backup and restore](docs/BACKUP_RESTORE.md) and [moving CodexSwitch](docs/P
 
 ## Privacy and security
 
+- The app stores known launcher paths and versions locally in `%LOCALAPPDATA%\CodexSwitch\instance.json`.
 - It never asks for your ChatGPT password and never reads or copies sign-in tokens.
 - It has no telemetry, account system or background service.
 - The daily update check is an ordinary request to GitHub's public API. GitHub sees your IP address and the app version.

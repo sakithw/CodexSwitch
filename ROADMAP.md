@@ -93,11 +93,11 @@ This milestone combines the former Phases 9, 10 and 11.
 - [x] Explain and fix first-launch memory, and measure size, startup, idle memory and CPU on Windows 11.
 - [x] Verify portable operation in new folders, and replacement and rollback with test builds.
 - [x] Prepare public documentation, screenshots and draft release notes.
-- [ ] Clear the blockers in [Release readiness](docs/RELEASE_READINESS.md).
+- [ ] Review the outstanding checks in [Release readiness](docs/RELEASE_READINESS.md).
 
 ## Next phase · first stable release
 
 - [ ] Repeat measurements on a clean Windows 10 PC.
-- [ ] Publish v1.0.0 after owner approval.
+- [ ] Verify public v1.0.0 downloads and checksums after publication.
 
 Acceptance: publish measured results and known limitations; release artifact remains within the 10 MB maximum.

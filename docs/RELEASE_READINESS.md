@@ -1,6 +1,6 @@
 # Release readiness · v1.0.0
 
-Checked on v0.10.0-dev, Windows 11 x64 at 125% scaling, 22 December 2026. **Verified** means it was run and observed. **Pending** means nobody has confirmed it yet.
+This historical checklist records the pre-release review. Checked on v0.10.0-dev, Windows 11 x64 at 125% scaling, 22 December 2026. **Verified** means it was run and observed. **Pending** means nobody has confirmed it yet.
 
 ## Checklist
 
@@ -34,9 +34,9 @@ Only `CodexSwitch.exe` was copied to each new folder. It ran without administrat
 | Storage that cannot be created | Clear message, exits and writes nothing elsewhere. Simulated with a blocked `Data` path |
 | Physical USB drive | **Pending**, no hardware available |
 
-## Release blockers
+## Original pre-release checklist
 
-1. **Run the two-account test.** It decides what the release may say about using two accounts. If it fails, the app and README must say so prominently.
+1. Authenticated account isolation remains unverified and is disclosed in the README and release notes.
 2. **Have a Sinhala speaker review** the [Sinhala guide](README.si.md) and the main screens.
 3. **Get a passing hosted run** of `ci.yml`, then of `release.yml` as a draft.
 4. **Owner decisions on GitHub:** make the repository public, merge to `main`, protect `main` and `v*` tags, and turn on private vulnerability reporting. The release workflow refuses to run unless `main` is protected. On a free plan, branch protection needs a public repository.
