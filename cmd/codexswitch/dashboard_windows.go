@@ -255,6 +255,7 @@ func dashboard(d canvas) {
 		}
 		d.center(m, y+82, w, 40, "Welcome to CodexSwitch", -27, ui.text)
 		d.center(m, y+127, w, 24, "Manage profiles and open projects in separate VS Code environments.", 14, ui.muted)
+		d.btn(updatesOpen, "Daily GitHub update checks · Manage", "flat", width/2-193, y+228, 386, 32, ui.bg)
 		d.btn(add, "Create first profile", "primary", width/2-184, y+179, 171, 40, ui.bg)
 		d.btn(legacy, "Import existing profiles", "", width/2-3, y+179, 187, 40, ui.bg)
 	} else {
@@ -277,6 +278,10 @@ func dashboard(d canvas) {
 			h := max(22, track*rows()/len(shown))
 			d.rect(box{width - m/2 - 2, 182 + (track-h)*top/(len(shown)-rows()), 4, h}, ui.muted, ui.muted, 2)
 		}
+	}
+	if upgrades.notify && !busy && info == "" {
+		d.btn(updatesOpen, tr(upgrades.message)+"  "+upgrades.release.Version+"   ›", "current", m, height-40, min(w, 390), 34, ui.bg)
+		return
 	}
 	if prefs.HideStatus && !busy && info == "" {
 		return

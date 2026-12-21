@@ -1,6 +1,7 @@
 package main
 
 import (
+	"codexswitch/internal/update"
 	"strconv"
 	"strings"
 	"syscall"
@@ -63,7 +64,7 @@ const (
 	margin    = 28
 	iconSize  = 32
 	buttonH   = 36
-	version   = "v0.9.0-dev"
+	version   = update.Version
 )
 
 type palette struct{ bg, surface, hover, line, primary, over, text, muted, good, warn, danger, white, focus int }

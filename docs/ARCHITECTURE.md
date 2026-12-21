@@ -52,3 +52,11 @@ Use an event-driven message loop, no idle polling, and minimal dependencies. Mea
 The UI applies validated settings on its message thread. Native notification-area callbacks show the window or build a popup menu on demand. Sibling launchers cooperate on explicit exit using a Windows message scoped by executable path. No polling thread or additional service is needed. The embedded text catalog uses English keys.
 
 Portable transfer uses separate display and folder records. Restore revalidates local folders, updates both metadata files under the existing store lock and uses a flushed rollback journal. See [the recovery protocol](BACKUP_RESTORE.md).
+
+## Portable updater
+
+`internal/update` owns version policy, release validation, scheduling and replacement. The UI posts worker results to the Windows message loop. WinHTTP applies normal TLS validation and bounded requests to fixed GitHub destinations. Discovery holds a per-installation lock, records attempts before network access and persists state by temporary-file replacement. Download memory is bounded to 10,000,000 bytes plus an overflow sentinel. There is no polling worker.
+
+Launchers share a Windows file lock. Installation requires exclusivity and a fresh sibling staging directory. A byte-checked temporary copy receives a receipt digest through an inherited pipe. It derives fixed paths, checks both signatures, preserves the current executable and replaces it using MoveFileExW. It checks the pinned result again and expects the exact new version from the initialized child within 25 seconds. Only that child is eligible for termination on failure. A verified old copy can then be restored once. A subsequent startup validates known transaction files before cleanup. An ambiguous state requires [manual recovery](UPDATES.md).
+
+No profile migration is part of replacement. Future migrations must remain backward compatible through the rollback window. [Signing](SIGNING.md) and [release preparation](RELEASING.md) are separate maintainer operations.

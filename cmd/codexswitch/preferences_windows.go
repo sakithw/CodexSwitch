@@ -53,6 +53,9 @@ func settingInputs() {
 }
 func settingAction(id int) {
 	switch {
+	case id >= updatesOpen && id <= updatesInstall:
+		updateAction(id)
+		return
 	case id >= sectionBase && id < sectionBase+len(sections):
 		section = id - sectionBase
 		openPage("settings")

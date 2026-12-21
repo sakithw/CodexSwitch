@@ -1,3 +1,18 @@
+# Phase 10 · portable updater
+
+Windows x64 optimized GUI builds, 100 synthetic profiles and 1,000 projects. Single observations on the same host. CPU measures process time against one core.
+
+| Build | Bytes | Warm dashboard | Idle private working set | Idle CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Phase 9 baseline | 4,452,352 | 165 ms | 8.32 MiB | 0.02586% |
+| v0.10.0-dev after discovery | 4,761,600 | 197 ms | 9.54 MiB | 0.02587% |
+
+The increase is 309,248 bytes. The build includes Ed25519 verification, WinHTTP bindings, transaction handling, localized UI and version resources. No external Go modules were added.
+
+Run `.\scripts\release.ps1` then `.\scripts\benchmark.ps1 -Counts 100 -Projects 1000 -CheckUpdates`. The first process starts offline. **First-start memory exceeded the target** at 39.81 MiB private after ten seconds with checking disabled. A separate offline control reproduced this. The cause is unresolved. Repeat on clean Windows 10 and 11 systems before claiming a general memory pass.
+
+The warm process checked anonymously and reported no public stable release 753 ms after process start. From dashboard readiness through detection of the result, sampled private memory peaked at 10,031,104 bytes with 62.5 ms of process CPU. Samples at roughly 40 ms can miss spikes. This excludes full download and installation. The same process then remained responsive for 60.40 seconds, averaged 29,799,927 bytes total working set and exited with code 0. The table reports private pages only. The default benchmark omits the network request.
+
 # Phase 8 settings and portable management
 
 The optimized AMD64 binary measured 4,412,416 bytes, up 256,000 bytes from Phase 7. No Go modules were added. Each row is one run of `./scripts/benchmark.ps1` (`-Tray` for tray rows, with the window hidden) on one Windows host at 125% scaling. CPU is relative to one core over at least 60 seconds. Memory is in MiB.

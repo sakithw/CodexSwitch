@@ -1,4 +1,4 @@
-param([switch]$Final,[switch]$Settings,[switch]$GitHub,[switch]$Projects,[switch]$Stress,[int]$Cycles=100)
+param([switch]$Updates,[switch]$Final,[switch]$Settings,[switch]$GitHub,[switch]$Projects,[switch]$Stress,[int]$Cycles=100)
 $cases=@('dark','light','empty','large')
 if($Projects){$cases=@('dark','light','empty')}
 if($GitHub){$cases=@('dark','light')}
@@ -42,6 +42,48 @@ if($Projects){$out=Join-Path $root 'dist\screenshots\phase6'}
 if($GitHub){$out=Join-Path $root 'dist\screenshots\phase7'}
 if($Settings){$out=Join-Path $root 'dist\screenshots\phase8'}
 if($Final){$out=Join-Path $root 'dist\screenshots\final'}
+if($Updates){
+ $out=Join-Path $root 'dist\screenshots\phase10'
+ $cases=@('settings','current','available','downloading','verifying','completed','offline','verification-failed','rollback','sinhala')
+ # Compile a disposable UI overlay. No fixture selection is built into the shipped application.
+ $scratch=Join-Path $root ('.cache\update-ui-'+[guid]::NewGuid())
+ New-Item -Path $scratch -ItemType Directory | Out-Null
+ $source=Join-Path $root 'cmd\codexswitch\updates_windows.go'
+ $mock=Join-Path $scratch 'preview.go'
+ $utf8=New-Object Text.UTF8Encoding($false)
+ $code=[IO.File]::ReadAllText($source)
+ $fragment=@'
+func initUpdates(){
+ u:=&upgrades
+ which:=os.Getenv("UPDATE_PREVIEW_CASE")
+ u.state.Attempt=time.Now().Unix()
+ u.state.Latest=version
+ u.message="Up to date"
+ switch which {
+ case "settings":u.state=update.State{};u.message="Never checked"
+ case "available","sinhala","downloading","verifying","verification-failed":
+ u.state.Latest="v1.1.0"
+ u.release=update.Release{Version:"v1.1.0",Date:time.Date(2026,12,12,0,0,0,0,time.UTC),Size:4800000,Notes:"Sample release - Easier profile switching and project selection."}
+ u.offer=true;u.message="Update available"
+ if which=="sinhala"{prefs.Language="si"}
+ if which=="downloading"||which=="verifying"{u.stop=func(){};u.received=2880000;u.message="Downloading";if which=="verifying"{u.message="Verifying";u.received=u.release.Size}}
+ if which=="verification-failed"{u.offer=false;u.message="Verification failed"}
+ case "offline":u.state.Latest="";u.message="Offline or connection timed out"
+ case "completed":u.message="Update completed"
+ case "rollback":u.message="Rollback completed"
+ }
+}
+'@
+ $code=$code.Substring(0,$code.IndexOf('func initUpdates()'))+$fragment+[Environment]::NewLine+$code.Substring($code.IndexOf('func checkUpdates('))
+ $code=$code.Replace('else if update.CanInstall() {','else if u.offer {')
+ $code=$code.Replace('import (','import ("os";')
+ [IO.File]::WriteAllText($mock,$code,$utf8)
+ $overlay=Join-Path $scratch 'overlay.json'
+ [IO.File]::WriteAllText($overlay,(@{Replace=@{$source=$mock}}|ConvertTo-Json),$utf8)
+ $previewExe=Join-Path $scratch 'CodexSwitch.exe'
+ go build -overlay $overlay -ldflags '-s -w -H=windowsgui' -o $previewExe ./cmd/codexswitch
+ if($LASTEXITCODE){throw 'Preview build failed'}
+}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 function Capture-Window($name){
  Start-Sleep -Milliseconds 350
@@ -111,11 +153,12 @@ foreach ($case in $cases) {
  $data = Join-Path $dir Data
  New-Item -ItemType Directory -Path $data -Force | Out-Null
  $exe = Join-Path $dir 'CodexSwitch.exe'
- Copy-Item -LiteralPath (Join-Path $root 'dist\CodexSwitch.exe') -Destination $exe
+ if($Updates){Copy-Item -LiteralPath $previewExe -Destination $exe;$env:UPDATE_PREVIEW_CASE=$case}
+ else{Copy-Item -LiteralPath (Join-Path $root 'dist\CodexSwitch.exe') -Destination $exe}
 
  $theme='dark'
  $count=5
- if ($case -eq 'light'){$theme='light'}
+ if ($case -eq 'light' -or ($Updates -and $case -in 'current','completed','verification-failed','sinhala')){$theme='light'}
  if ($case -eq 'empty'){$count=0}
  if ($case -eq 'large'){$count=100}
  $items=@()
@@ -172,6 +215,7 @@ foreach ($case in $cases) {
  $utf8=New-Object Text.UTF8Encoding($false)
  [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),($catalog|ConvertTo-Json -Depth 7),$utf8)
  [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;theme=$theme}|ConvertTo-Json),$utf8)
+ [IO.File]::WriteAllText((Join-Path $data 'updates.json'),'{"Disabled":true}',$utf8)
   $start = [Diagnostics.Stopwatch]::StartNew()
   $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
   try {
@@ -185,6 +229,12 @@ foreach ($case in $cases) {
  Start-Sleep -Milliseconds 350
  $scale=[Metrics]::GetDpiForWindow($hwnd)/96
  "DPI $scale $case"
+ if($Updates){
+ Click-Control 127
+ Click-Control 711
+ Capture-Window $case
+ continue
+ }
  if($Final){
  Capture-Window 'dashboard'
  Click-Control 111

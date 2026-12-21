@@ -552,3 +552,47 @@ Codex home|Codex මුල් ෆෝල්ඩරය
 profile|පැතිකඩ
 project|ව්‍යාපෘතිය
 %s %s has text that looks like a secret or a local path|%s %s තුළ රහස් තොරතුරක් හෝ දේශීය මාර්ගයක් වැනි පෙළක් ඇත
+Updates|යාවත්කාලීන
+MIT License  ·  Sakith Wijesinghe|MIT බලපත්‍රය  ·  Sakith Wijesinghe
+Daily GitHub update checks · Manage|දිනපතා GitHub පරීක්ෂාව · සකසන්න
+Check GitHub automatically every 24 hours|සෑම පැය 24කට වරක් GitHub පරීක්ෂා කරන්න
+Public GitHub API only. No account or usage data.|පොදු GitHub API පමණි. ගිණුම් හෝ භාවිත දත්ත නොයවයි.
+Check for updates|යාවත්කාලීන සොයන්න
+Release history|නිකුතු ඉතිහාසය
+Stable|ස්ථාවර
+Current|වත්මන්
+Latest|නවතම
+Last checked|අවසන් පරීක්ෂාව
+Never checked|තවම පරීක්ෂා කර නැත
+Checking…|පරීක්ෂා කරමින්…
+Up to date|නවතම අනුවාදය ඇත
+Update available|නව අනුවාදයක් ඇත
+Update now|දැන් යාවත්කාලීන කරන්න
+View full release notes|සම්පූර්ණ නිකුතු සටහන් බලන්න
+Remind me later|පසුව මතක් කරන්න
+Skip this version|මේ අනුවාදය මඟහරින්න
+Restore update notifications|දැනුම්දීම් යළි සක්‍රිය කරන්න
+Installation disabled in development builds.|සංවර්ධන අනුවාදවල ස්ථාපනය අක්‍රියයි.
+Downloads and installation always require approval.|බාගැනීමට සහ ස්ථාපනයට ඔබේ අවසරය අවශ්‍යයි.
+Download and verify this update? Installation requires another confirmation.|මෙය බාගෙන තහවුරු කරන්නද? ස්ථාපනයට යළි අවසර අවශ්‍යයි.
+Install and restart CodexSwitch now? VS Code stays open.|දැන් ස්ථාපනය කර CodexSwitch යළි අරඹන්නද? VS Code විවෘතව පවතී.
+Install and restart|ස්ථාපනය කර යළි අරඹන්න
+Downloading|බාගනිමින්
+Verifying|තහවුරු කරමින්
+Verification failed|තහවුරු කළ නොහැක
+Ready to install|ස්ථාපනයට සූදානම්
+Restart required|යළි ඇරඹිය යුතුය
+Update completed|යාවත්කාලීන කිරීම සාර්ථකයි
+Rollback completed|පෙර අනුවාදය යළි පිහිටුවා ඇත
+Update failed. The original application was kept.|යාවත්කාලීන කිරීම අසාර්ථකයි. මුල් යෙදුම රඳවා ඇත.
+Offline or connection timed out|ජාලය නැත හෝ සම්බන්ධතා කාලය ඉකුත් විය
+No public stable release. The repository may be private.|පොදු ස්ථාවර නිකුතුවක් නැත. repository පෞද්ගලික විය හැක.
+Release assets missing or invalid|නිකුතු ගොනු නැත හෝ වලංගු නැත
+Invalid GitHub response|GitHub ප්‍රතිචාරය වලංගු නැත
+GitHub rate limit reached. Try later.|GitHub සීමාවට ළඟා විය. පසුව උත්සාහ කරන්න.
+Update cancelled|යාවත්කාලීන කිරීම නවතා ඇත
+Installation disabled. Signing key not configured.|අත්සන් යතුර සකසා නැති නිසා ස්ථාපනය අක්‍රියයි.
+Use a writable folder with enough free space.|ඉඩ සහිත ලිවිය හැකි ෆෝල්ඩරයක් යොදන්න.
+Close other CodexSwitch windows and retry.|අනෙක් CodexSwitch කවුළු වසා යළි උත්සාහ කරන්න.
+Recovery required. Keep the previous copy and see the update guide.|පෙර පිටපත සුරකින්න. ප්‍රතිසාධන උපදෙස් බලන්න.
+Keep Data. Replace only the EXE from a trusted release.|Data තබා විශ්වාසදායක නිකුතුවේ EXE පමණක් මාරු කරන්න.

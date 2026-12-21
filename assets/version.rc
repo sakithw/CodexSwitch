@@ -1,0 +1,27 @@
+1 VERSIONINFO
+FILEVERSION BUILD_NUMBERS
+PRODUCTVERSION BUILD_NUMBERS
+FILEFLAGSMASK 0x3fL
+FILEFLAGS BUILD_FLAGS
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", "Sakith Wijesinghe\0"
+   VALUE "FileDescription", "CodexSwitch\0"
+   VALUE "FileVersion", "BUILD_VERSION\0"
+   VALUE "InternalName", "CodexSwitch\0"
+   VALUE "LegalCopyright", "Copyright (c) 2026 Sakith Wijesinghe\0"
+   VALUE "OriginalFilename", "CodexSwitch.exe\0"
+   VALUE "ProductName", "CodexSwitch\0"
+   VALUE "ProductVersion", "BUILD_VERSION\0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

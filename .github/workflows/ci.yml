@@ -1,0 +1,45 @@
+name: Windows checks
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Ensure MinGW resources and race compiler
+        shell: pwsh
+        run: |
+          if (!(Get-Command windres.exe -ErrorAction SilentlyContinue) -or !(Get-Command gcc.exe -ErrorAction SilentlyContinue)) {
+            choco install mingw --yes --no-progress
+            if ($LASTEXITCODE) { throw 'MinGW setup failed' }
+            'C:\tools\mingw64\bin' >> $env:GITHUB_PATH
+          }
+      - name: Check and build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          if (gofmt -l cmd internal scripts) { throw 'Run gofmt' }
+          go vet ./...
+          go test ./...
+          go test -race ./...
+          ./scripts/release.ps1
+          ./scripts/verify-build.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: CodexSwitch-Windows-x64
+          path: dist/CodexSwitch.exe
+          if-no-files-found: error
+          retention-days: 7

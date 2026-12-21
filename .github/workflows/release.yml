@@ -1,0 +1,81 @@
+name: Prepare signed draft
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        required: true
+        description: Existing protected stable tag at the main tip
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'sakithw/CodexSwitch' && github.ref_protected && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref_type == 'tag'))
+    runs-on: windows-2025
+    environment: release
+    permissions:
+      contents: write
+    env:
+      RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require approved main commit and existing version tag
+        shell: pwsh
+        run: |
+          $v=$env:RELEASE_VERSION
+          if ($v -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Stable tag required' }
+          foreach ($ref in 'HEAD','refs/remotes/origin/main',"refs/tags/$v") {
+            $id=git rev-parse --verify "$ref^{commit}"
+            if ($LASTEXITCODE -or $id -cne $env:GITHUB_SHA) { throw 'Unexpected revision' }
+          }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Ensure MinGW resources and race compiler
+        shell: pwsh
+        run: |
+          if (!(Get-Command windres.exe -ErrorAction SilentlyContinue) -or !(Get-Command gcc.exe -ErrorAction SilentlyContinue)) {
+            choco install mingw --yes --no-progress
+            if ($LASTEXITCODE) { throw 'MinGW setup failed' }
+            'C:\tools\mingw64\bin' >> $env:GITHUB_PATH
+          }
+      - name: Check and build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          if (gofmt -l cmd internal scripts) { throw 'Run gofmt' }
+          go vet ./...
+          go test ./...
+          go test -race ./...
+          ./scripts/release.ps1
+          ./scripts/verify-build.ps1
+      - name: Verify embedded version and compile reviewed offline signer
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference=$true
+          ./scripts/verify-build.ps1 -Version $env:RELEASE_VERSION
+          go build -trimpath -o "$env:RUNNER_TEMP\sign.exe" ./scripts/sign
+      - name: Sign approved files
+        shell: pwsh
+        env:
+          CODEXSWITCH_SIGNING_SEED: ${{ secrets.CODEXSWITCH_SIGNING_SEED }}
+        run: '& "$env:RUNNER_TEMP\sign.exe" sign $env:RELEASE_VERSION dist'
+      - name: Verify from disk without the signing credential
+        shell: pwsh
+        run: '& "$env:RUNNER_TEMP\sign.exe" verify $env:RELEASE_VERSION dist'
+      - name: Create a draft for maintainer review
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:RELEASE_VERSION --verify-tag --draft --generate-notes --title "CodexSwitch $env:RELEASE_VERSION" dist/CodexSwitch.exe dist/CodexSwitch.exe.sig dist/SHA256SUMS.txt dist/update-manifest.json dist/update-manifest.json.sig

@@ -173,9 +173,9 @@ func closeLauncher() {
 	exitLauncher()
 }
 func exitLauncher() { saveSession(); user32.NewProc("DestroyWindow").Call(window) }
-func saveSession() {
+func saveSession() bool {
 	if store == nil || !(prefs.RememberWindow || prefs.RememberProfile || prefs.RememberProject || prefs.RememberFilter) {
-		return
+		return true
 	}
 	last := profile.Session{Profile: current.ID, ProjectOwner: current.ID, Project: project(current), Query: query, Favorites: favorites, Window: prefs.Last.Window}
 	ic, _, _ := user32.NewProc("IsIconic").Call(window)
@@ -189,6 +189,7 @@ func saveSession() {
 	} else {
 		prefs.Last = v.Last
 	}
+	return err == nil
 }
 func placement(r [4]int32, area rect, minW, minH int32) rect {
 	w := min(area.Right-area.Left, max(minW, r[2]-r[0]))

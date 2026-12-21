@@ -1,7 +1,9 @@
 package main
 
 import (
+	"codexswitch/internal/update"
 	"errors"
+	"os"
 	"strings"
 	"unsafe"
 
@@ -36,6 +38,9 @@ func work(task func() (func(), error)) {
 		next, err := task()
 		queue <- func() {
 			if err != nil {
+				if update.IsProbe() {
+					os.Exit(2)
+				}
 				if _, ok := err.(folderError); ok && page != "" {
 					field = "folder"
 					problem = "Select an available project folder."
@@ -79,7 +84,13 @@ func reload() {
 		t := detection.Scan(path)
 		s, err := profile.Open()
 		if err != nil {
-			return func() { tools = t; notice(err.Error()) }, nil
+			return func() {
+				if update.IsProbe() {
+					os.Exit(2)
+				}
+				tools = t
+				notice(err.Error())
+			}, nil
 		}
 		lib, ps, err := s.ProjectSnapshot()
 		if err != nil {
@@ -87,6 +98,9 @@ func reload() {
 				return nil, err
 			}
 			return func() {
+				if update.IsProbe() {
+					os.Exit(2)
+				}
 				if ask("Cannot read portable metadata. Try the last validated backup? Damaged files will be preserved.") {
 					work(func() (func(), error) { e := s.Recover(); return reload, e })
 				}
@@ -106,11 +120,14 @@ func reload() {
 			applyOptions(cfg)
 			if !startupDone {
 				restoreSession()
-				if warning != nil {
+				if warning != nil && !update.IsProbe() {
 					notice(warning.Error())
 				}
 			}
 			show(current.ID)
+			if !startupDone {
+				initUpdates()
+			}
 			startup()
 		}, nil
 	})

@@ -141,6 +141,8 @@ func events(msg uint32, a, b uintptr) (uintptr, bool) {
 		case 0x205:
 			trayMenu()
 		}
+	case updateEvent:
+		updateEvents()
 	case 0x8002:
 		return uintptr(len(snapshot)), true
 	default:

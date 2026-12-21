@@ -14,7 +14,7 @@ import (
 var (
 	prefs         = profile.Settings{Version: 1}
 	section       int
-	sections      = []string{"General", "Appearance", "Profiles", "Projects", "VS Code", "Codex", "GitHub", "Keyboard shortcuts", "Backup and restore", "Diagnostics", "About"}
+	sections      = []string{"General", "Appearance", "Profiles", "Projects", "VS Code", "Codex", "GitHub", "Keyboard shortcuts", "Backup and restore", "Diagnostics", "About", "Updates"}
 	accentColors  = []int{0x5456df, 0x087563, 0x995119, 0x8545bd, 0x1266b1}
 	defaultViews  = []string{"Profiles", "Projects", "Recent projects", "Settings"}
 	sortLabels    = []string{"Favorites first", "Name", "Group", "Custom order"}
@@ -226,6 +226,8 @@ func settingsView(d canvas) {
 			note(52+i*27, s)
 		}
 		pair(appCopy, "Copy diagnostics", refresh, "Refresh", 390)
+	case 11:
+		updatesView(d, x, y, w)
 	case 10:
 		if d != 0 {
 			mark(uintptr(d), x, y+63, 58)
@@ -235,7 +237,7 @@ func settingsView(d canvas) {
 		note(160, "Portable Windows application  ·  x64")
 		note(207, "Independent, unofficial application.")
 		note(237, "Unaffiliated with OpenAI, Microsoft or GitHub.")
-		note(267, "No license has been established.")
+		note(267, "MIT License  ·  Sakith Wijesinghe")
 		pair(repositoryButton, "Repository ↗", docsButton, "Documentation", 330)
 	}
 }

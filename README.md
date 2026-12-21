@@ -6,9 +6,17 @@ CodexSwitch is an independent, unofficial, portable native Windows app for organ
 
 ## Development status
 
-The v0.9.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
+The v0.10.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
 
 **Account isolation remains unverified.** Two temporary VS Code windows received separate project folders, user data and Codex homes. See the [authentication findings](docs/AUTHENTICATION.md) and [manual test](docs/AUTHENTICATION_TEST.md).
+
+## Updates and license
+
+Sakith Wijesinghe distributes CodexSwitch under the [MIT License](LICENSE). The first stable target is v1.0.0. The [stable executable link](https://github.com/sakithw/CodexSwitch/releases/latest/download/CodexSwitch.exe) requires a public release.
+
+By default the dashboard checks public GitHub Releases at most once per 24 hours, starting on first launch. Disable this in **Settings → Updates**. No GitHub login or telemetry is involved. Downloads and installation each need approval. This development build cannot install updates. Production signing setup and live release testing remain pending.
+
+See [Updates and recovery](docs/UPDATES.md), [Signing](docs/SIGNING.md) and [Releasing](docs/RELEASING.md).
 
 ## First launch
 

@@ -23,3 +23,7 @@ The default shortcuts are Ctrl+N, Ctrl+F and Ctrl+comma. Use N, F, G, K, L, P, J
 Both persistence modes are off by default. A successful handoff exits the launcher. Keep-open leaves the window visible. With tray enabled, Close hides the window and a successful handoff hides it unless keep-open is enabled. Left-click the notification icon to show the window. Right-click opens a native menu with Open CodexSwitch, up to three favorite profiles, up to three recent projects, Settings and Exit completely. While a dialog is open or work is running, the other entries only show the window; Exit always works.
 
 Exit completely asks other launchers from the same executable path on this desktop to quit after active operations finish. It leaves VS Code running. No Windows startup entry or service is installed. If the notification icon cannot be registered the window remains accessible and Close exits.
+
+## Updates
+
+[Updates](UPDATES.md) offers stable release checks, history, skip, reminder and restore controls. The default is an anonymous check on startup when due. Disabling this leaves manual checks available. Scheduling and verified offer metadata are local to the installation in `Data/updates.json`, separate from profile transfers.

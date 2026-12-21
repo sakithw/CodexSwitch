@@ -29,3 +29,9 @@ Do not commit `.env` files, credentials, session data, local profile directories
 Transfer files use an explicit metadata schema. Project locations require a local selection. Treat free text and optional names and paths as sensitive. Local recovery checkpoints include private history and author metadata. Never distribute the Data directory as a sanitized export. See [backup boundaries](docs/BACKUP_RESTORE.md).
 
 Copy diagnostics omits names, folders, environment values and account identifiers. The editor and Codex settings pages can show local paths. Review screenshots before sharing.
+
+## Portable updates
+
+Run the launcher only from a directory controlled by you. Other users or software with write access could replace local binaries or data. The updater checks GitHub anonymously with normal Windows TLS validation and restricts redirect destinations. Release notes and timestamps are informational. A newer stable version must pass [Ed25519 verification](docs/SIGNING.md) against the built-in public key before installation. The first installation needs independent trust in its source. A checksum by itself cannot authenticate a release.
+
+Disable scheduled checks in Settings if needed. Report unexpected verification errors privately and retain the previous executable. Follow the [recovery guide](docs/UPDATES.md). Never share the signing seed, environment dumps or personal application data.

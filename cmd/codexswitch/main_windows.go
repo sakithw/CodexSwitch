@@ -1,6 +1,8 @@
 package main
 
 import (
+	"codexswitch/internal/update"
+	"os"
 	"runtime"
 	"syscall"
 	"unsafe"
@@ -83,6 +85,17 @@ func windowProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 }
 func main() {
 	runtime.LockOSThread()
+	if update.Helper() {
+		return
+	}
+	if e := update.Begin(); e != nil {
+		if update.IsProbe() {
+			os.Exit(2)
+		}
+		notice(e.Error())
+		return
+	}
+	defer update.Close()
 	aware := user32.NewProc("SetProcessDpiAwarenessContext")
 	if aware.Find() == nil {
 		aware.Call(^uintptr(3))

@@ -81,6 +81,13 @@ This milestone combines the former Phases 9, 10 and 11.
 - [x] Verify tray launch, concurrent isolated editor environments, standalone startup and exit.
 - [ ] Complete [manual two-account verification](docs/AUTHENTICATION_TEST.md) and authorized live GitHub checks.
 
+## Phase 10 · v0.10.0-dev
+
+- [x] Integrate stable update checks, signed downloads and reversible portable replacement.
+- [x] Exercise signed fixture upgrades and rollback. Configure Windows CI and draft preparation locally.
+- [ ] Provision the production public key and protected signing environment.
+- [ ] Validate hosted workflows, public discovery and signed delivery for [v1.0.0](docs/RELEASING.md).
+
 ## Next phase · stable release preparation
 - [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.
 - [ ] Validate portable operation, security boundaries, and upgrade behavior.
