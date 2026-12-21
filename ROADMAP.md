@@ -43,11 +43,6 @@ The dashboard identifies local profiles. Cross-device, accessibility and simulta
 - [x] Verify environment separation in controlled children and two live VS Code windows.
 - [ ] Complete [two-account authentication tests](docs/AUTHENTICATION_TEST.md), including persistence and approved independent sign-out.
 
-## Future GitHub work
-- [ ] Design optional multi-account GitHub integration around supported GitHub tooling and explicit user actions.
-
-Acceptance: no raw secrets enter app configuration, logs, or backups; no automatic global Git identity changes.
-
 ## Phase 6 project management
 
 Scope is limited to OpenAI Codex, VS Code and GitHub.
@@ -58,7 +53,17 @@ Scope is limited to OpenAI Codex, VS Code and GitHub.
 
 See [project management](docs/PROJECT_MANAGEMENT.md). Phase 5 account verification remains pending.
 
-## Phase 7: release validation
+## Phase 7 optional GitHub integration
+
+- [x] Add explicit CLI account checks, browser login handoff and per-profile author and login preferences.
+- [x] Add on-demand repository pages, visibility filters, search and reviewed HTTPS cloning.
+- [x] Add local status, change lists, reviewed fetch, local author updates and linked worktrees.
+- [x] Test with disposable Git repositories and mocked GitHub responses.
+- [ ] Validate live account, private repository and transport behavior with authorized test accounts.
+
+See [GitHub integration](docs/GITHUB_INTEGRATION.md). Concurrent account isolation remains unverified.
+
+## Future release validation
 - [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.
 - [ ] Validate portable operation, security boundaries, and upgrade behavior.
 

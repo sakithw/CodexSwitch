@@ -1,6 +1,7 @@
-param([switch]$Projects,[switch]$Stress,[int]$Cycles=100)
+param([switch]$GitHub,[switch]$Projects,[switch]$Stress,[int]$Cycles=100)
 $cases=@('dark','light','empty','large')
 if($Projects){$cases=@('dark','light','empty')}
+if($GitHub){$cases=@('dark','light')}
 if($Stress){$cases=@('dark')}
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -33,9 +34,10 @@ public static class Metrics {
 
 $out=Join-Path $root 'dist\screenshots\phase4'
 if($Projects){$out=Join-Path $root 'dist\screenshots\phase6'}
+if($GitHub){$out=Join-Path $root 'dist\screenshots\phase7'}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 function Capture-Window($name){
- Start-Sleep -Milliseconds 220
+ Start-Sleep -Milliseconds 350
     $rect=New-Object Metrics+Rect
     $context=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
     [void][Metrics]::GetWindowRect($hwnd,[ref]$rect)
@@ -43,6 +45,10 @@ function Capture-Window($name){
     $bitmap=New-Object Drawing.Bitmap(($rect.right-$rect.left),($rect.bottom-$rect.top))
     $graphics=[Drawing.Graphics]::FromImage($bitmap)
     $dc=$graphics.GetHdc()
+    if($GitHub){
+        [void][Metrics]::PrintWindow($hwnd,$dc,2)
+        Start-Sleep -Milliseconds 180
+    }
     $ok=[Metrics]::PrintWindow($hwnd,$dc,2)
     $graphics.ReleaseHdc($dc)
     $graphics.Dispose()
@@ -97,6 +103,33 @@ foreach ($case in $cases) {
  }
  $catalog.library=@{version=1;limit=20;items=$library;recent=$history}
  }
+ if($GitHub){
+ $fixture=Join-Path $dir 'Atlas'
+ New-Item -ItemType Directory -Path $fixture | Out-Null
+ $savedGit=@{}
+ try {
+    foreach($key in @('GIT_CONFIG_NOSYSTEM','GIT_CONFIG_GLOBAL','GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_CONFIG','GIT_TEMPLATE_DIR')){
+        $savedGit[$key]=[Environment]::GetEnvironmentVariable($key,'Process')
+        [Environment]::SetEnvironmentVariable($key,$null,'Process')
+    }
+    $env:GIT_CONFIG_NOSYSTEM='1'
+    $env:GIT_CONFIG_GLOBAL='NUL'
+    git -C $fixture init --template= -b main --quiet
+    if($LASTEXITCODE -ne 0){throw 'Temporary repository unavailable'}
+    git -C $fixture config --local user.name 'Example Author'
+    if($LASTEXITCODE -ne 0){throw 'Temporary author unavailable'}
+    git -C $fixture config --local user.email 'fixture@example.invalid'
+    if($LASTEXITCODE -ne 0){throw 'Temporary email unavailable'}
+ } finally {
+    foreach($key in $savedGit.Keys){
+        [Environment]::SetEnvironmentVariable($key,$savedGit[$key],'Process')
+    }
+ }
+ [IO.File]::WriteAllText((Join-Path $fixture 'README.md'),'Sample project')
+ $items[0].defaultProject=$fixture
+ $items[0].recent=@($fixture)
+ $catalog.library=@{version=1;limit=20;items=@(@{name='Atlas Desktop';path=$fixture;profiles=@($items[0].id);preferred=$items[0].id})}
+ }
  $utf8=New-Object Text.UTF8Encoding($false)
  [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),($catalog|ConvertTo-Json -Depth 7),$utf8)
  [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;theme=$theme}|ConvertTo-Json),$utf8)
@@ -126,6 +159,36 @@ foreach ($case in $cases) {
  "Cycle $i GDI $([Metrics]::GetGuiResources($p.Handle,0)) handles $($p.HandleCount) threads $($p.Threads.Count) responding $($p.Responding)"}
  }
  }else{
+ if($GitHub){
+ Click-Control 400
+ Capture-Window "github-$case"
+ if($case -eq 'dark'){
+ Click-Control 404
+ Capture-Window 'accounts'
+ Click-Control 401
+ Click-Control 414
+ Click-Control 600
+ Capture-Window 'preferences'
+ Click-Control 401
+ Click-Control 405
+ Capture-Window 'repositories'
+ Click-Control 406
+ Capture-Window 'clone'
+ Click-Control 401
+ Click-Control 432
+ for($i=0;$i -lt 150 -and ![Metrics]::IsWindowVisible([Metrics]::GetDlgItem($hwnd,2003));$i++){Start-Sleep -Milliseconds 50}
+ Click-Control 2003
+ Click-Control 425
+ for($i=0;$i -lt 200 -and ![Metrics]::IsWindowVisible([Metrics]::GetDlgItem($hwnd,426));$i++){Start-Sleep -Milliseconds 50}
+ Capture-Window 'local-git'
+ Click-Control 426
+ Capture-Window 'changes'
+ Click-Control 401
+ Click-Control 429
+ Capture-Window 'worktree'
+ }
+ continue
+ }
  if($Projects){
  Click-Control 300
  for($i=0;$i -lt 100 -and ![Metrics]::IsWindowVisible([Metrics]::GetDlgItem($hwnd,302));$i++){Start-Sleep -Milliseconds 50}

@@ -32,7 +32,9 @@ CodexSwitch must not collect passwords, scrape authentication state, or copy raw
 
 ## GitHub integration strategy
 
-GitHub account management is deferred. Prefer supported GitHub CLI/account tooling and explicit user actions. Do not automatically rewrite global Git identity or persist credentials in CodexSwitch settings.
+The [optional GitHub integration](GITHUB_INTEGRATION.md) uses installed executables through a Windows process boundary in `internal/github`. Tool discovery is local. Manual status checks project successful CLI account records into memory. The active CLI identity gates each REST page. Repository and account data are never polled. Git for Windows provides local status, worktrees and author configuration. HTTPS transport delegates to Git Credential Manager.
+
+The UI uses the existing single-worker gate and a posted progress message. Only recognized progress fields reach the UI. API cancellation discards in-flight results while allowing CLI credential refresh to finish. Clone requests use a Windows job for cancellation when supported. Login runs in a separate CLI console. Portable profile preferences retain only the optional GitHub login and author fields. No login selection is applied on VS Code launch.
 
 ## Performance strategy
 

@@ -374,6 +374,14 @@ func libraryCommand(id int) {
 		} else {
 			notice("Project path copied.")
 		}
+	case ghLocal:
+		ghProfile = profile.Profile{}
+		for _, v := range snapshot {
+			if v.ID == p.Preferred {
+				ghProfile = v
+			}
+		}
+		inspectGit()
 	case exploreFolder, checkFolder:
 		checkSelected(id == exploreFolder)
 	case deleteFolder:

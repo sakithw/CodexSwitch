@@ -15,6 +15,8 @@ import (
 )
 
 type Preferences struct {
+	AuthorName     string `json:"authorName,omitempty"`
+	AuthorEmail    string `json:"authorEmail,omitempty"`
 	Name           string `json:"name"`
 	Description    string `json:"description,omitempty"`
 	Color          string `json:"color"`
@@ -88,6 +90,9 @@ func validate(ps []Profile) error {
 			return errors.New("profile name already in use")
 		}
 		names[name] = true
+		if err := ValidateAuthor(p.AuthorName, p.AuthorEmail); err != nil {
+			return err
+		}
 		if !colorPattern.MatchString(p.Color) || p.GitHub != "" && (!username.MatchString(p.GitHub) || strings.Trim(p.GitHub, "-") != p.GitHub || strings.Contains(p.GitHub, "--")) {
 			return errors.New("invalid profile color or GitHub username")
 		}
@@ -315,4 +320,10 @@ func Sort(ps []Profile, favoritesFirst bool) {
 		}
 		return strings.Compare(strings.ToUpper(a.Name), strings.ToUpper(b.Name))
 	})
+}
+func ValidateAuthor(name, email string) error {
+	if strings.ContainsAny(name+email, "\x00\r\n\t<>") || len(name) > 200 || len(email) > 254 || email != "" && (strings.Count(email, "@") != 1 || strings.Contains(email, " ") || strings.HasPrefix(email, "@") || strings.HasSuffix(email, "@")) {
+		return errors.New("enter a valid Git author name and email, or leave blank")
+	}
+	return nil
 }

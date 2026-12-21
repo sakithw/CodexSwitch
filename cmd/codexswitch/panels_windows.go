@@ -13,6 +13,10 @@ func checkLabel(on bool, label string) string {
 	return "○   " + label
 }
 func dialog(d canvas) {
+	if strings.HasPrefix(page, "gh") {
+		ghPanel(d)
+		return
+	}
 	if strings.HasPrefix(page, "lib") {
 		libraryPanel(d)
 		return
@@ -77,6 +81,13 @@ func dialog(d canvas) {
 		btn(browse, "Browse…", "", w-96, 308, 96)
 		if field == "folder" {
 			d.text(x, y+344, w, 23, problem, 13, ui.danger)
+		}
+		if page == "edit" {
+			label := "GitHub & Git preferences"
+			if current.GitHub != "" {
+				label = "GitHub   ·   @" + current.GitHub
+			}
+			btn(ghPrefs, label, "", 137, 373, w-137)
 		}
 		btn(favorite, checkLabel(starred, "Favorite"), active(starred), 0, 373, 124)
 		if page == "new" {

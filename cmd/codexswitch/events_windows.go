@@ -117,6 +117,10 @@ func events(msg uint32, a, b uintptr) (uintptr, bool) {
 				}
 			}
 		}
+	case ghProgressMessage:
+		if page == "ghBusy" {
+			invalidate(window)
+		}
 	case 0x8002:
 		return uintptr(len(snapshot)), true
 	default:
@@ -195,6 +199,20 @@ func keyboard(k int) bool {
 			focus(ids[(slices.Index(ids, id)+step+len(ids))%len(ids)])
 		}
 		return true
+	}
+	if strings.HasPrefix(page, "gh") {
+		if k == 27 {
+			ghCommand(ghBack)
+			return true
+		}
+		if k == 116 && page == "ghLocal" {
+			inspectGit()
+			return true
+		}
+		if page == "ghRepos" && k == 'F' && down(17) {
+			focus(ghSearch)
+			return true
+		}
 	}
 	if strings.HasPrefix(page, "lib") {
 		if k == 27 {

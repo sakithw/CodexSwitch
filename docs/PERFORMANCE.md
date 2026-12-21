@@ -1,3 +1,16 @@
+# Phase 7 optional GitHub integration
+
+The optimized AMD64 binary measured 4,156,416 bytes, up 205,312 bytes from Phase 6. No Go modules were added. The same `./scripts/benchmark.ps1 -Counts 100 -Projects 1000` workload produced the following results.
+
+| Build | Warm startup | Idle CPU on one core | Private working set | Working set | Handles | GDI |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Phase 6 repeat | 111 ms | 0.026% | 7.15 MiB | 23.01 MiB | 249 | 29 |
+| Phase 7 | 123 ms | 0.052% | 8.19 MiB | 24.13 MiB | 243 | 29 |
+
+The launcher remained responsive over 60.04 seconds with 12 threads and exited with code 0. This run met the size, startup, private memory and idle CPU targets. It measured the local dashboard with no GitHub requests or active Git commands. It excludes external tool memory and does not imply identical results on other machines. Phase 6 recorded variability across runs.
+
+The 100-cycle UI stress test at 125% scaling remained responsive with 36 GDI objects throughout. Handles rose from 218 to 263, with all samples from cycle 50 through 100 at 263. Threads rose from 9 to 14. This short run cannot exclude slower resource growth.
+
 # Phase 6 project library
 
 The optimized Windows AMD64 binary measured 3,951,104 bytes. No module dependencies were added. Two runs of `./scripts/benchmark.ps1 -Counts 100 -Projects 1000` used the same binary, 100 synthetic profiles and 1,000 fictional projects. The timer covers the second launch through profile dashboard population, including catalog loading. The idle measurements cover the launcher dashboard alone.

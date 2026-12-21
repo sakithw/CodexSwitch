@@ -6,7 +6,7 @@ CodexSwitch is an independent, unofficial, portable native Windows app for organ
 
 ## Development status
 
-The v0.6.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
+The v0.7.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
 
 **Account isolation remains unverified.** Two temporary VS Code windows received separate project folders, user data and Codex homes. See the [authentication findings](docs/AUTHENTICATION.md) and [manual test](docs/AUTHENTICATION_TEST.md).
 
@@ -25,11 +25,14 @@ Open **Projects** to add or discover folders, search by name or path, and choose
 
 Project metadata shares the portable profile catalog. Back up that catalog before upgrading. Earlier builds may reject the extended schema. Removing a library entry preserves all project files.
 
-Scope is limited to OpenAI Codex, VS Code and GitHub. GitHub support currently covers tool detection and local preferences.
+## Optional GitHub and Git tools
+
+Scope is limited to OpenAI Codex, VS Code and GitHub. **GitHub** lets you verify CLI accounts on demand, save profile preferences, browse accessible repositories or clone by HTTPS. **Projects → … → Git repository** shows local changes, branch, upstream counts and authors. Fetch, repository-local author changes and worktree creation require explicit confirmation.
+
+Local projects work offline without Git or GitHub CLI. A preferred login never switches credentials. Read the [GitHub integration guide](docs/GITHUB_INTEGRATION.md) before connecting accounts or using private repositories.
 
 ## Planned features
 
-- Use supported authentication mechanisms and optional GitHub account workflows.
 - English/Sinhala localization and credential-free settings backups.
 - Optional system tray mode in a future release.
 

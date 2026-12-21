@@ -12,6 +12,14 @@ CodexSwitch leaves sign-in to the official extension. It neither reads authentic
 
 Diagnostics show personal names and paths locally. Use **Copy safe summary** to share fixed checks only. Avoid screenshots and manual selection of private text. If accounts overlap, stop the test without signing out. Never change global Git identity or environment settings to troubleshoot a profile.
 
+## GitHub and Git
+
+Read the [identity and storage boundaries](docs/GITHUB_INTEGRATION.md) before signing in. GitHub CLI handles its own browser flow and can fall back to plaintext storage if secure storage fails. Git Credential Manager handles GitHub HTTPS transport. Neither a profile preference nor a Git author guarantees the selected remote identity. Never paste credentials into profile fields or repository URLs.
+
+Account status and repository pages are requested explicitly and kept in memory. Portable preferences and backups can include login names, author names and email addresses. Local status and private repository listings can disclose sensitive metadata. Do not share screenshots containing private details.
+
+Use only trusted tools and working trees. Git inspection disables hooks and optional index writes. Clone and worktree destinations must be new directories. Check proposed author changes carefully because linked worktrees can share local configuration. No application workflow pushes, resets or commits.
+
 ## Safe handling
 
 Do not commit `.env` files, credentials, session data, local profile directories, logs containing private data, or machine-specific configuration. Report security findings without exposing secrets.

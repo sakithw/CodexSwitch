@@ -3,6 +3,12 @@
 All notable changes to CodexSwitch are recorded here. The project is in early development.
 
 ## Unreleased
+### Phase 7 · v0.7.0-dev
+
+- Added optional GitHub CLI account checks, official sign-in handoff, profile preferences and paginated repository browsing.
+- Added HTTPS clone, on-demand local Git status and reviewed fetch, repository author and worktree actions.
+- Added disposable Git tests and offline UI captures. Live authentication and remote transport remain unverified.
+
 ### Phase 6 · v0.6.0-dev
 
 - Added the project library, profile assignments, preferred launches, pinning, history limits and optional desktop links.

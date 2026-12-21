@@ -117,6 +117,10 @@ func spacing() int {
 	return margin
 }
 func scroll(delta int) {
+	if strings.HasPrefix(page, "gh") {
+		ghScroll(delta)
+		return
+	}
 	if page == "library" {
 		libraryTop = max(0, min(libraryTop+delta, len(matches)-projectRows()))
 		layout()
@@ -219,7 +223,8 @@ func dashboard(d canvas) {
 		mark(uintptr(d), m, 14, iconSize)
 	}
 	d.text(m+43, 10, 220, 40, "CodexSwitch", -19, ui.text)
-	d.btn(recentNav, "Recent", "flat", width-m-249, 12, 85, 36, ui.bg)
+	d.btn(recentNav, "Recent", "flat", width-m-335, 12, 80, 36, ui.bg)
+	d.btn(ghNav, "GitHub", "", width-m-248, 12, 81, 36, ui.bg)
 	d.btn(projectsNav, "Projects", "", width-m-158, 12, 101, 36, ui.bg)
 	d.btn(settings, "Settings", "gear", width-m-36, 12, 36, 36, ui.bg)
 	d.rect(box{0, 59, width, 1}, ui.line, ui.line, 0)

@@ -170,6 +170,10 @@ func openPage(target string) {
 	updating = true
 	defer func() { updating = false }()
 	layout()
+	if strings.HasPrefix(page, "gh") {
+		ghInput()
+		return
+	}
 	if strings.HasPrefix(page, "lib") {
 		libraryInput()
 		return
@@ -275,11 +279,18 @@ func saveProfile() {
 		if id == "" {
 			if page == "duplicate" {
 				v.GitHub = p.GitHub
+				v.AuthorName = p.AuthorName
+				v.AuthorEmail = p.AuthorEmail
 			}
 			added, err := store.Create(v)
 			return added.ID, err
 		}
-		return id, store.Update(id, func(pref *profile.Preferences) { v.GitHub = pref.GitHub; *pref = v })
+		return id, store.Update(id, func(pref *profile.Preferences) {
+			v.GitHub = pref.GitHub
+			v.AuthorName = pref.AuthorName
+			v.AuthorEmail = pref.AuthorEmail
+			*pref = v
+		})
 	})
 }
 
@@ -332,6 +343,10 @@ func command(id, n int) {
 	}
 	if n == 0x300 {
 		switch id {
+		case ghSearch:
+			ghQuery = get(ghSearch)
+			ghOffset = 0
+			layout()
 		case librarySearch:
 			term = get(librarySearch)
 			libraryTop = 0
@@ -354,6 +369,23 @@ func command(id, n int) {
 		return
 	}
 	info = ""
+	if id == ghNav {
+		ghProfile = current
+		openPage("ghHome")
+		return
+	}
+	if id == ghPrefs {
+		if (get(name) != current.Name || get(description) != current.Description || get(folder) != current.DefaultProject || picked != current.Color || starred != current.Favorite) && !ask("Discard unsaved profile edits and open GitHub preferences?") {
+			return
+		}
+		ghProfile = current
+		openPage("ghPreferences")
+		return
+	}
+	if strings.HasPrefix(page, "gh") {
+		ghCommand(id)
+		return
+	}
 	if strings.HasPrefix(page, "lib") {
 		libraryCommand(id)
 		return
