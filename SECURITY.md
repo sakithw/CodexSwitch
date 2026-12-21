@@ -29,3 +29,9 @@ Do not commit `.env` files, credentials, session data, local profile directories
 Transfer files use an explicit metadata schema. Project locations require a local selection. Treat free text and optional names and paths as sensitive. Local recovery checkpoints include private history and author metadata. Never distribute the Data directory as a sanitized export. See [backup boundaries](docs/BACKUP_RESTORE.md).
 
 Copy diagnostics omits names, folders, environment values and account identifiers. The editor and Codex settings pages can show local paths. Review screenshots before sharing.
+
+## Portable updates
+
+Download only from [sakithw/CodexSwitch releases](https://github.com/sakithw/CodexSwitch/releases). Investigate Windows and SmartScreen warnings. Builds are unsigned. The downloaded program is already running by the time it requests confirmation. A matching SHA-256 only indicates equal file contents. Neither resource metadata nor checksums authenticate the publisher.
+
+Use locations you control and review the entire path. Stored paths are untrusted suggestions. Keep the local instance list private because paths can identify users. No credentials are needed for release checks. See [recovery instructions](docs/UPDATES.md).

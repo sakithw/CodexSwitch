@@ -19,9 +19,12 @@ func exitMessage() uint32 {
 	if err != nil {
 		return 0
 	}
+	return pathMessage("CodexSwitch.Exit.", path)
+}
+func pathMessage(prefix, path string) uint32 {
 	sum := fnv.New64a()
 	sum.Write([]byte(strings.ToLower(path)))
-	msg, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(wide("CodexSwitch.Exit." + fmt.Sprint(sum.Sum64())))))
+	msg, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(wide(prefix + fmt.Sprint(sum.Sum64())))))
 	return uint32(msg)
 }
 func exitAll() {
@@ -173,9 +176,9 @@ func closeLauncher() {
 	exitLauncher()
 }
 func exitLauncher() { saveSession(); user32.NewProc("DestroyWindow").Call(window) }
-func saveSession() {
+func saveSession() bool {
 	if store == nil || !(prefs.RememberWindow || prefs.RememberProfile || prefs.RememberProject || prefs.RememberFilter) {
-		return
+		return true
 	}
 	last := profile.Session{Profile: current.ID, ProjectOwner: current.ID, Project: project(current), Query: query, Favorites: favorites, Window: prefs.Last.Window}
 	ic, _, _ := user32.NewProc("IsIconic").Call(window)
@@ -189,6 +192,7 @@ func saveSession() {
 	} else {
 		prefs.Last = v.Last
 	}
+	return err == nil
 }
 func placement(r [4]int32, area rect, minW, minH int32) rect {
 	w := min(area.Right-area.Left, max(minW, r[2]-r[0]))

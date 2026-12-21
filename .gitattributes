@@ -1,0 +1,2 @@
+# Match gofmt output on clean Windows CI checkouts.
+*.go text eol=lf

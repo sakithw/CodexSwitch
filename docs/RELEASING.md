@@ -1,0 +1,12 @@
+# Preparing a portable release
+
+1. Work on `develop`. Set `Version` in `internal/update/version.go` to a higher stable tag such as `v1.0.0`. Update README and add one populated `## v1.0.0` section to `CHANGELOG.md` for that exact version. Its body becomes the draft notes. Review the generated notes before publication. Keep settings backward compatible.
+2. On Windows x64 with Go and MinGW, run `gofmt -l cmd internal scripts` (expect no output), `go vet ./...`, `go test ./...` and `go test -race ./...`. Run `.\scripts\release.ps1`, `.\scripts\verify-build.ps1` and `.\scripts\release-assets.ps1 -Version v1.0.0` with the real version. Confirm icon, metadata and size.
+3. Exercise disposable desktop copies with `.\scripts\test-portable.ps1`. The Go integration tests also simulate rollback. `.\scripts\capture.ps1 -Updates` renders fictional versions, locations and release states for visual review. Keep generated files local.
+4. Review staged changes and CI. Obtain approval before pushing, merging to protected `main` or tagging its reviewed tip. Protect `v*` tags against unauthorized changes. Enable Actions and allow the built-in token to write release contents in the draft job. Ordinary CI checks pushes and pull requests to main and develop with read access.
+5. In **Actions → Prepare portable draft → Run workflow**, choose protected `main` and enter the existing version tag. Confirm the source SHA. The manual job checks the tag and main revision, tests, builds, verifies resources, extracts notes and creates a new draft with only `CodexSwitch.exe` and `SHA256SUMS.txt`. No custom credentials are required. GitHub provides source archives.
+6. Review the draft, notes and assets. Verify and test the download in isolation. Publish manually only after explicit approval. Confirm anonymous access to the [latest release](https://github.com/sakithw/CodexSwitch/releases/latest) and [permanent download](https://github.com/sakithw/CodexSwitch/releases/latest/download/CodexSwitch.exe) after publication. Public access requires an owner-approved public repository. For future releases test upgrade from the previous version and publish corrections under a higher tag.
+
+## Compare a download
+
+Before running the file, use `Get-FileHash -Algorithm SHA256 -LiteralPath '.\CodexSwitch.exe'` and compare the entire digest with the same release's `SHA256SUMS.txt`. Adjust the path for renamed downloads. Stop on mismatch. The checksum verifies integrity only. It does not independently authenticate the publisher.

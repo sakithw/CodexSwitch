@@ -13,7 +13,7 @@ import (
 )
 
 // Calls whose string arguments reach the screen.
-var screenCalls = map[string]bool{"tr": true, "text": true, "center": true, "btn": true, "note": true, "input": true, "check": true, "checkLabel": true, "notice": true, "ask": true, "submit": true, "txt": true, "pair": true, "New": true, "messageBox": true}
+var screenCalls = map[string]bool{"tr": true, "trf": true, "text": true, "center": true, "btn": true, "note": true, "input": true, "check": true, "checkLabel": true, "notice": true, "ask": true, "submit": true, "txt": true, "pair": true, "New": true, "messageBox": true}
 
 // Product names, commands and symbols that stay as written.
 var untranslated = map[string]bool{"CodexSwitch": true, "VS Code": true, "Codex": true, "GitHub": true, "Git": true, "GitHub CLI": true, "Marketplace": true, "Repository ↗": true, "CODEX_HOME  /  config.toml": true, "English  /  සිංහල": true, "Codex: Open Codex Sidebar": true,
@@ -69,5 +69,18 @@ func TestEveryScreenStringHasSinhala(t *testing.T) {
 	sort.Strings(list)
 	if len(list) > 0 {
 		t.Fatalf("%d untranslated strings:\n%s", len(list), strings.Join(list, "\n"))
+	}
+}
+func TestTranslatedMessages(t *testing.T) {
+	old := prefs.Language
+	defer func() { prefs.Language = old }()
+	prefs.Language = "si"
+	if s := trf("Clear recent projects for %s?", "Atlas"); !strings.Contains(s, "Atlas") || strings.Contains(s, "Clear") {
+		t.Fatal(s)
+	}
+	for _, raw := range []string{"invalid profile ID", "cannot save portable data: disk full", "invalid or unsafe backup metadata: profile 2 has text that looks like a secret or a local path", "GitHub unreachable. Check your connection and retry"} {
+		if got := localMessage(raw); got == raw || strings.Contains(got, "%!") {
+			t.Fatal(got)
+		}
 	}
 }

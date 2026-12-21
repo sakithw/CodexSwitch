@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
+
 	"path/filepath"
 	"strings"
 	"time"
@@ -65,7 +65,7 @@ func checkAccounts() {
 					activeLogin = a.Login
 				}
 			}
-			accountStatus = fmt.Sprintf("%d verified   ·   Last checked %s", len(rows), time.Now().Format("15:04"))
+			accountStatus = trf("%d verified   ·   Last checked %s", len(rows), time.Now().Format("15:04"))
 			openPage("ghHome")
 		}, err
 	})
@@ -77,7 +77,7 @@ func browsePage(n, filter int) {
 	}
 	c := ghClient()
 	login := activeLogin
-	ghWork("Loading repositories for @"+login+"…", func(ctx context.Context) (func(), error) {
+	ghWork(trf("Loading repositories for @%s…", login), func(ctx context.Context) (func(), error) {
 		rows, err := c.Repositories(ctx, login, n, views[filter])
 		return func() {
 			repositories = rows
@@ -105,7 +105,7 @@ func applyIdentity() {
 	}
 	st := localGit
 	c := ghClient()
-	msg := "Change repository-local Git identity?\n\n" + st.Path + "\nCurrent local: " + st.Local.String() + "\nEffective: " + st.Effective.String() + "\nProposed: " + target.String() + "\n\nThis affects other profiles and linked worktrees. It does not select GitHub credentials."
+	msg := trf("Change repository-local Git identity?\n\n%s\nCurrent local: %s\nEffective: %s\nProposed: %s\n\nThis affects other profiles and linked worktrees. It does not select GitHub credentials.", st.Path, st.Local.String(), st.Effective.String(), target.String())
 	if !ask(msg) {
 		return
 	}
@@ -159,7 +159,7 @@ func createCheckout() {
 	}
 	url := ""
 	label := "Creating worktree…"
-	proposal := "Create branch " + branch + " from HEAD of " + st.Path + " and register a linked worktree?"
+	proposal := trf("Create branch %s from HEAD of %s and register a linked worktree?", branch, st.Path)
 	if clone {
 		var err error
 		url, err = github.URL(formURL)
@@ -168,9 +168,9 @@ func createCheckout() {
 			return
 		}
 		label = "Starting clone…"
-		proposal = "Clone " + url + " over HTTPS?\nGit Credential Manager selects credentials independently of the CLI and profile."
+		proposal = trf("Clone %s over HTTPS?\nGit Credential Manager selects credentials independently of the CLI and profile.", url)
 	}
-	if !ask(proposal + "\n\nNew directory: " + path + "\nAdd to library. Profile: " + ghLabel() + "\n\nContinue only with a trusted repository.") {
+	if !ask(trf("%s\n\nNew directory: %s\nAdd to library. Profile: %s\n\nContinue only with a trusted repository.", proposal, path, ghLabel())) {
 		return
 	}
 	ghWork(label, func(ctx context.Context) (func(), error) {
@@ -241,7 +241,7 @@ func ghCommand(id int) {
 			case "ghHome":
 				openPage("ghPreferences")
 			case "ghAccounts":
-				if ask("Save @" + pickedLogin + " as the preferred GitHub account for " + ghProfile.Name + "? This does not switch credentials.") {
+				if ask(trf("Save @%s as the preferred GitHub account for %s? This does not switch credentials.", pickedLogin, ghProfile.Name)) {
 					saveGHPreferences(pickedLogin, ghProfile.AuthorName, ghProfile.AuthorEmail)
 				}
 			default:
@@ -318,9 +318,9 @@ func ghCommand(id int) {
 		openPage(ghReturn)
 	case ghBrowser:
 		ghQuery = ""
-		prompt := "Browse repositories accessible to the active CLI account @" + activeLogin + "? Private names may be visible."
+		prompt := trf("Browse repositories accessible to the active CLI account @%s? Private names may be visible.", activeLogin)
 		if github.Mismatch(ghProfile.GitHub, activeLogin) {
-			prompt = "Preferred login " + preferredLogin() + " differs from the active CLI account.\n\n" + prompt
+			prompt = trf("Preferred login %s differs from the active CLI account.\n\n%s", preferredLogin(), prompt)
 		}
 		if activeLogin == "" || ask(prompt) {
 			browsePage(1, 0)
@@ -382,7 +382,7 @@ func ghCommand(id int) {
 			notice(github.ErrURL.Error())
 			return
 		}
-		if ask("Fetch branches from " + st.Origin + "?\n\nUpdates origin tracking refs and FETCH_HEAD. Git transport uses its own credentials. No merge or push.") {
+		if ask(trf("Fetch branches from %s?\n\nUpdates origin tracking refs and FETCH_HEAD. Git transport uses its own credentials. No merge or push.", st.Origin)) {
 			work(func() (func(), error) { return inspectGit, c.Fetch(context.Background(), st) })
 		}
 	case ghSource:

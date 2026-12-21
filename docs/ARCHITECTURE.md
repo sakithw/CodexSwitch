@@ -40,6 +40,10 @@ The UI uses the existing single-worker gate and a posted progress message. Only 
 
 Use an event-driven message loop, no idle polling, and minimal dependencies. Measure release binary size, warm startup, idle private working set, and CPU over 60 seconds on Windows. Targets are under 5 MB preferred/10 MB maximum, under 25 MB idle working set, under 0.1% average idle CPU, and under one-second warm startup. No target is claimed achieved until measured. The app should exit after successful VS Code launch by default.
 
+## Windows libraries
+
+`internal/system` loads Windows DLLs that are not on the protected KnownDLLs list from the system directory only, because the executable often runs from a Downloads folder that may hold untrusted files. It also provides random IDs and SHA-256 through Windows CNG. Avoid importing Go's `crypto` packages in the application: they link a 32 MiB array, as [measured](PERFORMANCE.md#phase-11--first-launch-memory). Tests may use them.
+
 ## Risks and limitations
 
 - The [legacy launcher review](LEGACY_ANALYSIS.md) documents the launch contract. Implement it in Go without invoking or distributing the original scripts.
@@ -52,3 +56,11 @@ Use an event-driven message loop, no idle polling, and minimal dependencies. Mea
 The UI applies validated settings on its message thread. Native notification-area callbacks show the window or build a popup menu on demand. Sibling launchers cooperate on explicit exit using a Windows message scoped by executable path. No polling thread or additional service is needed. The embedded text catalog uses English keys.
 
 Portable transfer uses separate display and folder records. Restore revalidates local folders, updates both metadata files under the existing store lock and uses a flushed rollback journal. See [the recovery protocol](BACKUP_RESTORE.md).
+
+## Portable updates
+
+WinHTTP fetches up to 1 MiB of release metadata from a fixed GitHub API endpoint with Windows TLS validation. The scheduler locks per installation, reserves attempts before access and posts results to the dashboard. Download opens the official page in the system browser.
+
+Before opening portable storage the launcher checks a per-user list of paths and versions. Registration follows dashboard initialization. Separate copies retain independent data. The downloaded launcher coordinates replacement without a helper. It checks the selected local path, adjacent Data directory, PE format and Windows product resources. It rechecks identity and content after confirmation, asks matching launchers to close cooperatively, acquires the exclusive launcher lock and stages files beside the destination.
+
+SHA-256 checks cover copying consistency. A flushed receipt records the basename and old and new digests. MoveFileExW replaces the target. The coordinator checks the pinned result before starting it. The child must report its version after initializing its window and portable catalog within 25 seconds. Failure triggers one rollback attempt. Only the child launched for that attempt can be stopped. Matching temporary files are reconciled after startup. Ambiguous state is preserved for [manual recovery](UPDATES.md).

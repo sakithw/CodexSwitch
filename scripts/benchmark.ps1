@@ -1,4 +1,4 @@
-param([switch]$Tray,[int]$Projects=0, [int[]]$Counts = @(20,100,1000), [int]$Seconds = 60)
+param([switch]$CheckUpdates,[switch]$Tray,[int]$Projects=0, [int[]]$Counts = @(20,100,1000), [int]$Seconds = 60)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
@@ -65,9 +65,15 @@ foreach ($count in $Counts) {
  }
  [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),($catalog|ConvertTo-Json -Depth 7),$utf8)
  [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;tray=[bool]$Tray}|ConvertTo-Json),$utf8)
+ [IO.File]::WriteAllText((Join-Path $data 'updates.json'),'{"Disabled":true}',$utf8)
  foreach ($pass in 1..2) {
+  if($CheckUpdates -and $pass -eq 2){[IO.File]::WriteAllText((Join-Path $data 'updates.json'),'{"Disabled":false}',$utf8)}
   $start = [Diagnostics.Stopwatch]::StartNew()
-  $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  $savedLocal=$env:LOCALAPPDATA
+  try {
+   $env:LOCALAPPDATA=$dir
+   $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  } finally {$env:LOCALAPPDATA=$savedLocal}
   try {
    do {
     Start-Sleep -Milliseconds 10
@@ -76,6 +82,24 @@ foreach ($count in $Counts) {
     $hwnd=$p.MainWindowHandle
    } until ($hwnd -ne 0 -and [Metrics]::SendMessage($hwnd,0x8002,0,0) -eq $count)
    $warm=$start.ElapsedMilliseconds
+   if($CheckUpdates -and $pass -eq 2){
+    $sampleStart=$p.TotalProcessorTime
+    $peakPrivate=0
+    $check=$null
+    $record=Join-Path $data 'updates.json'
+    do {
+     Start-Sleep -Milliseconds 40
+     $p.Refresh()
+     $peakPrivate=[Math]::Max([long]$peakPrivate,[Metrics]::PrivateWS($p.Handle))
+     if(Test-Path $record){$check=Get-Content -Raw $record | ConvertFrom-Json}
+    }until($check.Status -or $start.Elapsed.TotalSeconds -gt 40)
+    [pscustomobject]@{status=$check.Status;elapsedFromStartMs=$start.ElapsedMilliseconds;sampledPeakPrivate=$peakPrivate;cpuAfterLoadMs=($p.TotalProcessorTime-$sampleStart).TotalMilliseconds} | ConvertTo-Json
+   }
+   if($pass -eq 1){
+    Start-Sleep -Seconds 10
+    $p.Refresh()
+    [pscustomobject]@{wsBytes=$p.WorkingSet64;privateCommit=$p.PrivateMemorySize64;privateTenSecondsLater=[Metrics]::PrivateWS($p.Handle)} | ConvertTo-Json
+   }
    if($Tray){
     [void][Metrics]::SendMessage($hwnd,16,0,0)
     if($p.HasExited -or [Metrics]::IsWindowVisible($hwnd)){throw 'Expected hidden window'}

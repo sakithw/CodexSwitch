@@ -73,8 +73,31 @@ See [GitHub integration](docs/GITHUB_INTEGRATION.md). Concurrent account isolati
 
 See [Settings](docs/SETTINGS.md) and [Portability](docs/PORTABILITY.md).
 
-## Future release validation
-- [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.
-- [ ] Validate portable operation, security boundaries, and upgrade behavior.
+## Final engineering and verification · v0.9.0-dev
+
+This milestone combines the former Phases 9, 10 and 11.
+
+- [x] Persist and validate the local VS Code selection, translate dynamic prompts and clarify page filtering.
+- [x] Verify tray launch, concurrent isolated editor environments, standalone startup and exit.
+- [ ] Complete [manual two-account verification](docs/AUTHENTICATION_TEST.md) and authorized live GitHub checks.
+
+## Phase 10 · v0.10.0-dev
+
+- [x] Check for stable releases and open the official download page.
+- [x] Detect portable copies and confirm the exact destination before replacement.
+- [x] Test disposable upgrades and rollback. Configure Windows CI and manual draft preparation.
+- [ ] Validate hosted workflows, anonymous delivery and the [first stable release](docs/RELEASING.md).
+
+## Phase 11 · release preparation
+
+- [x] Explain and fix first-launch memory, and measure size, startup, idle memory and CPU on Windows 11.
+- [x] Verify portable operation in new folders, and replacement and rollback with test builds.
+- [x] Prepare public documentation, screenshots and draft release notes.
+- [ ] Review the outstanding checks in [Release readiness](docs/RELEASE_READINESS.md).
+
+## Next phase · first stable release
+
+- [ ] Repeat measurements on a clean Windows 10 PC.
+- [ ] Verify public v1.0.0 downloads and checksums after publication.
 
 Acceptance: publish measured results and known limitations; release artifact remains within the 10 MB maximum.

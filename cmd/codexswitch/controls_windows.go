@@ -1,6 +1,8 @@
 package main
 
 import (
+	"codexswitch/internal/system"
+	"codexswitch/internal/update"
 	"strconv"
 	"strings"
 	"syscall"
@@ -63,7 +65,7 @@ const (
 	margin    = 28
 	iconSize  = 32
 	buttonH   = 36
-	version   = "v0.7.0-dev"
+	version   = update.Version
 )
 
 type palette struct{ bg, surface, hover, line, primary, over, text, muted, good, warn, danger, white, focus int }
@@ -83,7 +85,7 @@ var (
 	gdi                         = syscall.NewLazyDLL("gdi32.dll")
 	moveMemory                  = syscall.NewLazyDLL("kernel32.dll").NewProc("RtlMoveMemory")
 	readRegistry                = syscall.NewLazyDLL("advapi32.dll").NewProc("RegGetValueW")
-	setAttribute                = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+	setAttribute                = system.DLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
 	selectObject                = gdi.NewProc("SelectObject")
 	setMode                     = gdi.NewProc("SetBkMode")
 	setInk                      = gdi.NewProc("SetTextColor")
@@ -133,7 +135,7 @@ func messageBox(s string, mode uintptr) bool {
 	r, _, _ := user32.NewProc("MessageBoxW").Call(window, uintptr(unsafe.Pointer(wide(tr(s)))), uintptr(unsafe.Pointer(wide("CodexSwitch"))), mode)
 	return r == 6
 }
-func notice(s string)   { messageBox(s, 0x40) }
+func notice(s string)   { messageBox(localMessage(s), 0x40) }
 func ask(s string) bool { return messageBox(s, 0x124) }
 func focus(id int) {
 	if h := controls[id]; h != 0 {

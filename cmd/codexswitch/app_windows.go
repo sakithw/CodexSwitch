@@ -1,7 +1,9 @@
 package main
 
 import (
+	"codexswitch/internal/update"
 	"errors"
+	"os"
 	"strings"
 	"unsafe"
 
@@ -36,6 +38,9 @@ func work(task func() (func(), error)) {
 		next, err := task()
 		queue <- func() {
 			if err != nil {
+				if update.IsProbe() {
+					os.Exit(2)
+				}
 				if _, ok := err.(folderError); ok && page != "" {
 					field = "folder"
 					problem = "Select an available project folder."
@@ -67,16 +72,25 @@ func finish() {
 	default:
 	}
 }
-func reload(path string) {
+func chooseEditor(path string) {
+	work(func() (func(), error) {
+		return reload, detection.SaveEditor(path)
+	})
+}
+func reload() {
 	storageOK = false
 	work(func() (func(), error) {
+		path, warning := detection.SelectedEditor()
 		t := detection.Scan(path)
-		if path != "" && t.Code.State != detection.Available {
-			return nil, errors.New("select a standard Stable Code.exe without a portable data directory")
-		}
 		s, err := profile.Open()
 		if err != nil {
-			return func() { tools = t; notice(err.Error()) }, nil
+			return func() {
+				if update.IsProbe() {
+					os.Exit(2)
+				}
+				tools = t
+				notice(err.Error())
+			}, nil
 		}
 		lib, ps, err := s.ProjectSnapshot()
 		if err != nil {
@@ -84,8 +98,11 @@ func reload(path string) {
 				return nil, err
 			}
 			return func() {
+				if update.IsProbe() {
+					os.Exit(2)
+				}
 				if ask("Cannot read portable metadata. Try the last validated backup? Damaged files will be preserved.") {
-					work(func() (func(), error) { e := s.Recover(); return func() { reload(path) }, e })
+					work(func() (func(), error) { e := s.Recover(); return reload, e })
 				}
 			}, nil
 		}
@@ -103,8 +120,14 @@ func reload(path string) {
 			applyOptions(cfg)
 			if !startupDone {
 				restoreSession()
+				if warning != nil && !update.IsProbe() {
+					notice(warning.Error())
+				}
 			}
 			show(current.ID)
+			if !startupDone {
+				initUpdates()
+			}
 			startup()
 		}, nil
 	})
@@ -155,7 +178,7 @@ func runRequest(req launcher.Request, allow bool) {
 			return nil, err
 		}
 		if installing {
-			return func() { reload(override) }, nil
+			return reload, nil
 		}
 		if !stay && !trayActive {
 			return func() { chosen[req.ID] = path; closeLauncher() }, nil
@@ -204,7 +227,7 @@ func openPage(target string) {
 			p = profile.Profile{Preferences: profile.Preferences{Color: values[0]}}
 		}
 		if target == "duplicate" {
-			p.Name += " copy"
+			p.Name += tr(" copy")
 		}
 		picked = p.Color
 		starred = p.Favorite
@@ -214,7 +237,7 @@ func openPage(target string) {
 		focus(name)
 		send(name, 0xb1, 0, ^uintptr(0))
 	case "legacy":
-		set(name, "Account "+candidates[0].Number)
+		set(name, tr("Account ")+candidates[0].Number)
 		focus(itemBase)
 	case "project":
 		asDefault = false
@@ -358,6 +381,12 @@ func command(id, n int) {
 	if updating || busy {
 		return
 	}
+	if chooser.active {
+		if n == 0 {
+			chooseAction(id)
+		}
+		return
+	}
 	if n == 0x100 || n == 0x200 {
 		invalidate(window)
 		return
@@ -428,7 +457,7 @@ func command(id, n int) {
 		i := offset + id - itemBase
 		if page == "legacy" {
 			legacyIndex = i
-			set(name, "Account "+candidates[i].Number)
+			set(name, tr("Account ")+candidates[i].Number)
 		} else {
 			set(folder, current.Recent[i])
 		}
@@ -456,7 +485,7 @@ func command(id, n int) {
 	case diagnose:
 		inspectProfile()
 	case checkExtension:
-		reload(override)
+		reload()
 	case copySummary:
 		if err := copyText(report.Summary(tools.Code.State == detection.Available, tools.Extension.State == detection.Available)); err != nil {
 			notice(err.Error())
@@ -503,7 +532,7 @@ func command(id, n int) {
 	case next:
 		scroll(listRows())
 	case refresh:
-		reload(override)
+		reload()
 	case market:
 		r, _, _ := shell.NewProc("ShellExecuteW").Call(window, 0, uintptr(unsafe.Pointer(wide(detection.Marketplace))), 0, 0, 1)
 		if r <= 32 {
@@ -521,7 +550,7 @@ func command(id, n int) {
 		if id == browse {
 			choose(path)
 		} else {
-			reload(path)
+			chooseEditor(path)
 		}
 	case legacy:
 		discover()
@@ -542,7 +571,7 @@ func command(id, n int) {
 		set(folder, p.DefaultProject)
 	case forget, clearHistory:
 		path := get(folder)
-		if id == clearHistory && !ask("Clear recent projects for "+p.Name+"?") {
+		if id == clearHistory && !ask(trf("Clear recent projects for %s?", p.Name)) {
 			return
 		}
 		if id == forget && !contains(p.Recent, path) {
@@ -564,7 +593,7 @@ func command(id, n int) {
 		})
 	case reset:
 		path := strings.TrimSpace(get(folder))
-		if asDefault && p.DefaultProject != "" && !strings.EqualFold(path, p.DefaultProject) && !ask("Replace the default project for "+p.Name+"?") {
+		if asDefault && p.DefaultProject != "" && !strings.EqualFold(path, p.DefaultProject) && !ask(trf("Replace the default project for %s?", p.Name)) {
 			return
 		}
 		work(func() (func(), error) {

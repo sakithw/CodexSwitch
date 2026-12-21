@@ -41,6 +41,16 @@ func TestDiscovery(t *testing.T) {
 	if got := locate("Code.exe", paths); got.State != Available || got.CLI == "" {
 		t.Fatal(got)
 	}
+	t.Setenv("LOCALAPPDATA", t.TempDir())
+	if err := SaveEditor(path); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := SelectedEditor(); err != nil || got != path {
+		t.Fatal("lost manual choice", err)
+	}
+	if SaveEditor("Code.exe") == nil {
+		t.Fatal("accepted relative path")
+	}
 	t.Chdir(dir)
 	if locate("Code.exe", paths).State != Missing {
 		t.Fatal("current directory trusted")
@@ -50,6 +60,15 @@ func TestDiscovery(t *testing.T) {
 	}
 	if Stable(path).State != Invalid {
 		t.Fatal("portable overrides")
+	}
+	if got, err := SelectedEditor(); err == nil || got != "" {
+		t.Fatal("stale choice trusted")
+	}
+	if err := SaveEditor(""); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := SelectedEditor(); err != nil || got != "" {
+		t.Fatal("reset failed")
 	}
 }
 func TestExtension(t *testing.T) {

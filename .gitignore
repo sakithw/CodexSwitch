@@ -39,6 +39,13 @@
 *.token
 *.pem
 *.key
+*.seed
+*.private
+*.ed25519
+*.sig
+/.CodexSwitch-update/
+/release-assets/
+/assets/version.generated.rc
 *.p12
 *.pfx
 secrets.json

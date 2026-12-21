@@ -12,9 +12,15 @@ func build() {
 	_, err := os.Stat(filepath.Join(os.Getenv("WINDIR"), "Fonts", "SegUIVar.ttf"))
 	variable = err == nil
 	applyTheme()
+	if chooser.active {
+		resize()
+		set(detailText, chooser.target.Path)
+		focus(choiceCancel)
+		return
+	}
 	shell.NewProc("DragAcceptFiles").Call(window, 1)
 	resize()
-	reload("")
+	reload()
 }
 func resize() {
 	var r rect
@@ -67,6 +73,12 @@ func paint(dc uintptr) {
 	}
 }
 func events(msg uint32, a, b uintptr) (uintptr, bool) {
+	if msg == updateQuit && updateQuit != 0 {
+		if !busy && page == "" && !chooser.active && saveSession() {
+			user32.NewProc("DestroyWindow").Call(window)
+		}
+		return 0, true
+	}
 	if quitPeers != 0 && msg == quitPeers {
 		if busy {
 			exitPending = true
@@ -90,7 +102,7 @@ func events(msg uint32, a, b uintptr) (uintptr, bool) {
 	case 0x2b:
 		drawButton(b)
 		return 1, true
-	case 0x133:
+	case 0x133, 0x138:
 		gdi.NewProc("SetTextColor").Call(a, rgb(ui.text))
 		gdi.NewProc("SetBkColor").Call(a, rgb(ui.surface))
 		return brush(ui.surface), true
@@ -141,6 +153,8 @@ func events(msg uint32, a, b uintptr) (uintptr, bool) {
 		case 0x205:
 			trayMenu()
 		}
+	case updateEvent:
+		updateEvents()
 	case 0x8002:
 		return uintptr(len(snapshot)), true
 	default:
@@ -219,6 +233,17 @@ func keyboard(k int) bool {
 			focus(ids[(slices.Index(ids, id)+step+len(ids))%len(ids)])
 		}
 		return true
+	}
+	if chooser.active {
+		if k == 27 {
+			chooseAction(choiceCancel)
+			return true
+		}
+		if k == 13 && id != detailText {
+			command(id, 0)
+			return true
+		}
+		return false
 	}
 	if strings.HasPrefix(page, "gh") {
 		if k == 27 {
@@ -341,7 +366,7 @@ func keyboard(k int) bool {
 			openPage("settings")
 			return true
 		case refresh:
-			reload(override)
+			reload()
 			return true
 		case edit:
 			if current.ID != "" {

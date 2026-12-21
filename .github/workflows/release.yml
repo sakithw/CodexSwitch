@@ -1,0 +1,79 @@
+name: Prepare portable draft
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        required: true
+        description: Existing protected stable tag at the main tip
+permissions:
+  contents: read
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'sakithw/CodexSwitch' && github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require approved main commit and existing version tag
+        shell: pwsh
+        run: |
+          $v=$env:RELEASE_VERSION
+          if ($v -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Stable tag required' }
+          foreach ($ref in 'HEAD','refs/remotes/origin/main',"refs/tags/$v") {
+            $id=git rev-parse --verify "$ref^{commit}"
+            if ($LASTEXITCODE -or $id -cne $env:GITHUB_SHA) { throw 'Unexpected revision' }
+          }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Ensure MinGW resources and race compiler
+        shell: pwsh
+        run: |
+          if (!(Get-Command windres.exe -ErrorAction SilentlyContinue) -or !(Get-Command gcc.exe -ErrorAction SilentlyContinue)) {
+            choco install mingw --yes --no-progress
+            if ($LASTEXITCODE) { throw 'MinGW setup failed' }
+            $tool=Get-ChildItem C:\ProgramData\mingw64,C:\tools -Recurse -Filter windres.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (!$tool) { throw 'windres.exe not found after MinGW setup' }
+            $tool.DirectoryName >> $env:GITHUB_PATH
+          }
+      - name: Check and build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          if (gofmt -l cmd internal scripts) { throw 'Run gofmt' }
+          # Keep temporary Git fixtures off the Windows profile's short-path alias.
+          $env:TEMP=$env:RUNNER_TEMP
+          $env:TMP=$env:RUNNER_TEMP
+          go vet ./...
+          go test ./...
+          go test -race ./...
+          ./scripts/release.ps1
+          ./scripts/verify-build.ps1
+      - name: Prepare checksums and reviewed notes
+        shell: pwsh
+        run: |
+          ./scripts/verify-build.ps1 -Version $env:RELEASE_VERSION
+          ./scripts/release-assets.ps1 -Version $env:RELEASE_VERSION
+      - name: Create a new draft only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference=$true
+          $tags=gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name'
+          if ($tags -contains $env:RELEASE_VERSION) { throw 'A release already exists for this tag' }
+          $title="CodexSwitch $env:RELEASE_VERSION"
+          if ($env:RELEASE_VERSION -ceq 'v1.0.0') { $title+=' — First Stable Release' }
+          gh release create $env:RELEASE_VERSION --verify-tag --draft --notes-file dist/notes.md --title "$title" dist/CodexSwitch.exe dist/SHA256SUMS.txt
