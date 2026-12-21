@@ -1,3 +1,21 @@
+# Phase 8 settings and portable management
+
+The optimized AMD64 binary measured 4,412,416 bytes, up 256,000 bytes from Phase 7. No Go modules were added. Each row is one run of `./scripts/benchmark.ps1` (`-Tray` for tray rows, with the window hidden) on one Windows host at 125% scaling. CPU is relative to one core over at least 60 seconds. Memory is in MiB.
+
+| Mode | Profiles | Projects | Warm start | Idle CPU | Private WS | Working set | Threads | Handles | GDI |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Window | 20 | 0 | 148 ms | 0.052% | 4.56 | 20.45 | 8 | 220 | 30 |
+| Window | 100 | 0 | 151 ms | 0.052% | 4.90 | 20.83 | 8 | 220 | 30 |
+| Window | 1,000 | 0 | 186 ms | 0.026% | 8.58 | 24.84 | 13 | 251 | 30 |
+| Window | 100 | 1,000 | 148 ms | 0.026% | 8.21 | 24.37 | 14 | 256 | 30 |
+| Tray | 20 | 0 | 137 ms | 0% recorded | 4.84 | 21.43 | 8 | 237 | 28 |
+| Tray | 100 | 0 | 142 ms | 0.026% | 4.88 | 21.48 | 8 | 237 | 28 |
+| Tray | 1,000 | 0 | 135 ms | 0% recorded | 8.58 | 25.48 | 13 | 268 | 28 |
+
+All runs met the size, startup, private memory and idle CPU targets, and every instance exited with code 0. Total working set, which includes shared pages, reached 25.48 MiB in the largest tray case; the 25 MiB target applies to the private figure. Tray runs end through the native menu's **Exit completely** entry.
+
+`./scripts/capture.ps1 -Stress -Cycles 400` held 39 GDI objects throughout. Handles rose from 221 to 281 by cycle 100, stayed there through cycle 300 and ended at 279. Threads peaked at 18 and ended at 13.
+
 # Phase 7 optional GitHub integration
 
 The optimized AMD64 binary measured 4,156,416 bytes, up 205,312 bytes from Phase 6. No Go modules were added. The same `./scripts/benchmark.ps1 -Counts 100 -Projects 1000` workload produced the following results.

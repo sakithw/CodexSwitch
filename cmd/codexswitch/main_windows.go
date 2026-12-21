@@ -66,11 +66,13 @@ func windowProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 		finish()
 		return 0
 	case 0x10:
-		if busy {
-			return 0
+		if !busy {
+			closeLauncher()
 		}
+		return 0
 	}
 	if msg == wmDestroy {
+		setTray(false)
 		window = 0
 		releaseObjects()
 		postQuitMessage.Call(0)

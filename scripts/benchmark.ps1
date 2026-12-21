@@ -1,4 +1,4 @@
-param([int]$Projects=0, [int[]]$Counts = @(20,100,1000), [int]$Seconds = 60)
+param([switch]$Tray,[int]$Projects=0, [int[]]$Counts = @(20,100,1000), [int]$Seconds = 60)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
@@ -6,6 +6,11 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public static class Metrics {
+ [DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr menu);
+ [DllImport("user32.dll",EntryPoint="SendMessageW")] public static extern IntPtr SendMessagePtr(IntPtr window,int msg,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window,int msg,IntPtr w,IntPtr l);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
  [DllImport("user32.dll")] public static extern int GetGuiResources(IntPtr process,int flag);
  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr value);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window,int id);
@@ -23,6 +28,24 @@ public static class Metrics {
  }
 }
 '@
+# Opens the notification menu and waits for the native popup window.
+function Open-TrayMenu {
+ [void][Metrics]::PostMessage($hwnd,0x8010,[IntPtr]1,[IntPtr]0x205)
+ for($i=0;$i -lt 100;$i++){
+  $menu=[Metrics]::FindWindow('#32768',$null)
+  if($menu -ne [IntPtr]::Zero -and [Metrics]::IsWindowVisible($menu)){ return $menu }
+  Start-Sleep -Milliseconds 20
+ }
+ throw 'Tray menu did not open'
+}
+# Exit completely is the last item. Select it by position, because arrow keys are
+# relative to whatever item the real mouse pointer happens to hover.
+function Select-TrayExit {
+ $popup=[Metrics]::FindWindow('#32768',$null)
+ $items=[Metrics]::GetMenuItemCount([Metrics]::SendMessagePtr($popup,0x1E1,[IntPtr]::Zero,[IntPtr]::Zero))
+ [void][Metrics]::SendMessage($popup,0x1E5,$items-1,0)
+ [void][Metrics]::PostMessage($hwnd,0x100,[IntPtr]0x0D,[IntPtr]::Zero)
+}
 foreach ($count in $Counts) {
  $dir = Join-Path $root ('.cache\bench-' + [guid]::NewGuid())
  $data = Join-Path $dir Data
@@ -41,7 +64,7 @@ foreach ($count in $Counts) {
  })}
  }
  [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),($catalog|ConvertTo-Json -Depth 7),$utf8)
- [IO.File]::WriteAllText((Join-Path $data 'settings.json'),'{"version":1}',$utf8)
+ [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;tray=[bool]$Tray}|ConvertTo-Json),$utf8)
  foreach ($pass in 1..2) {
   $start = [Diagnostics.Stopwatch]::StartNew()
   $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
@@ -53,6 +76,10 @@ foreach ($count in $Counts) {
     $hwnd=$p.MainWindowHandle
    } until ($hwnd -ne 0 -and [Metrics]::SendMessage($hwnd,0x8002,0,0) -eq $count)
    $warm=$start.ElapsedMilliseconds
+   if($Tray){
+    [void][Metrics]::SendMessage($hwnd,16,0,0)
+    if($p.HasExited -or [Metrics]::IsWindowVisible($hwnd)){throw 'Expected hidden window'}
+   }
    if ($pass -eq 2) {
     $p.Refresh()
     $cpu=$p.TotalProcessorTime
@@ -66,7 +93,7 @@ foreach ($count in $Counts) {
      $private+=[Metrics]::PrivateWS($p.Handle)
     }
     $secondsActual=$clock.Elapsed.TotalSeconds
-    $result=[ordered]@{projects=$Projects;profiles=$count;warmMs=$warm;duration=$secondsActual;cpuOneCore=100*($p.TotalProcessorTime-$cpu).TotalSeconds/$secondsActual;averageWS=($ws|Measure-Object -Average).Average;peakWS=($ws|Measure-Object -Maximum).Maximum;privateWS=($private|Measure-Object -Average).Average;threads=$p.Threads.Count;handles=$p.HandleCount;responding=$p.Responding}
+    $result=[ordered]@{tray=[bool]$Tray;bytes=(Get-Item $exe).Length;projects=$Projects;profiles=$count;warmMs=$warm;duration=$secondsActual;cpuOneCore=100*($p.TotalProcessorTime-$cpu).TotalSeconds/$secondsActual;averageWS=($ws|Measure-Object -Average).Average;peakWS=($ws|Measure-Object -Maximum).Maximum;privateWS=($private|Measure-Object -Average).Average;threads=$p.Threads.Count;handles=$p.HandleCount;responding=$p.Responding}
     $result.gdi=[Metrics]::GetGuiResources($p.Handle,0)
     $rect=New-Object Metrics+Rect
     $context=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
@@ -78,10 +105,14 @@ foreach ($count in $Counts) {
     $ok=[Metrics]::PrintWindow($hwnd,$dc,2)
     $graphics.ReleaseHdc($dc)
     $graphics.Dispose()
-    if ($ok) { $bitmap.Save((Join-Path $root "dist\launcher-$count.png"),[Drawing.Imaging.ImageFormat]::Png) }
+    if ($ok -and !$Tray) { $bitmap.Save((Join-Path $root "dist\launcher-$count.png"),[Drawing.Imaging.ImageFormat]::Png) }
     $bitmap.Dispose()
    }
-   if (!$p.CloseMainWindow() -or !$p.WaitForExit(5000)) { throw 'Close failed' }
+   if ($Tray) {
+    [void](Open-TrayMenu)
+    Select-TrayExit
+    if (!$p.WaitForExit(5000) -or $p.ExitCode -ne 0){ throw 'Tray exit failed' }
+   } elseif (!$p.CloseMainWindow() -or !$p.WaitForExit(5000)) { throw 'Close failed' }
    if ($pass -eq 2) {
     $result.exit=$p.ExitCode
     [pscustomobject]$result | ConvertTo-Json

@@ -5,6 +5,7 @@ import (
 	"codexswitch/internal/profile"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -92,6 +93,17 @@ func indexOf(ps []profile.Profile, id string) int {
 }
 func show(id string) {
 	shown = filter(snapshot, query, favorites)
+	if prefs.Sort != 0 {
+		slices.SortStableFunc(shown, func(a, b profile.Profile) int {
+			if prefs.Sort == 3 && a.Order != b.Order {
+				return a.Order - b.Order
+			}
+			if prefs.Sort == 2 && !strings.EqualFold(a.Group, b.Group) {
+				return strings.Compare(strings.ToLower(a.Group), strings.ToLower(b.Group))
+			}
+			return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
+		})
+	}
 	i := indexOf(shown, id)
 	current = profile.Profile{}
 	if i >= 0 {
@@ -107,6 +119,9 @@ func rows() int { return max(1, (height-226)/pitch()) }
 func pitch() int {
 	if width < 710 {
 		return 116
+	}
+	if prefs.Compact {
+		return 83
 	}
 	return 102
 }
@@ -165,10 +180,10 @@ func ago(t time.Time) string {
 		return "Just now"
 	}
 	if d < time.Hour {
-		return fmt.Sprintf("%d min ago", int(d.Minutes()))
+		return fmt.Sprintf(tr("%d min ago"), int(d.Minutes()))
 	}
 	if d < 24*time.Hour {
-		return fmt.Sprintf("%d hr ago", int(d.Hours()))
+		return fmt.Sprintf(tr("%d hr ago"), int(d.Hours()))
 	}
 	return t.Local().Format("2 Jan 2006")
 }
@@ -181,14 +196,19 @@ func state(t detection.Tool) string {
 
 type canvas uintptr
 
-func (d canvas) text(x, y, w, h int, s string, size, c int) {
+func (d canvas) rawText(x, y, w, h int, s string, size, c int) {
 	if d != 0 {
 		label(uintptr(d), box{x, y, w, h}, s, size, c, 0)
 	}
 }
+func (d canvas) text(x, y, w, h int, s string, size, c int) {
+	if d != 0 {
+		label(uintptr(d), box{x, y, w, h}, tr(s), size, c, 0)
+	}
+}
 func (d canvas) center(x, y, w, h int, s string, size, c int) {
 	if d != 0 {
-		label(uintptr(d), box{x, y, w, h}, s, size, c, 1)
+		label(uintptr(d), box{x, y, w, h}, tr(s), size, c, 1)
 	}
 }
 func (d canvas) rect(b box, c, l, r int) {
@@ -198,7 +218,7 @@ func (d canvas) rect(b box, c, l, r int) {
 }
 func (d canvas) btn(id int, s, k string, x, y, w, h, bg int) {
 	if d == 0 {
-		widgets[id] = widget{box{x, y, w, h}, s, k, bg}
+		widgets[id] = widget{box{x, y, w, h}, tr(s), k, bg}
 	}
 }
 func (d canvas) input(id int, title string, x, y, w int) {
@@ -258,6 +278,9 @@ func dashboard(d canvas) {
 			d.rect(box{width - m/2 - 2, 182 + (track-h)*top/(len(shown)-rows()), 4, h}, ui.muted, ui.muted, 2)
 		}
 	}
+	if prefs.HideStatus && !busy && info == "" {
+		return
+	}
 	d.rect(box{0, height - 44, width, 1}, ui.line, ui.line, 0)
 	if busy || info != "" {
 		s := info
@@ -278,7 +301,7 @@ func dashboard(d canvas) {
 				value = "Files found"
 			}
 			span := min(166, (w-74)/3)
-			d.text(x+14, height-43, span-16, 42, []string{"VS Code", "Codex", "Git"}[i]+"  "+value, 12, ui.muted)
+			d.text(x+14, height-43, span-16, 42, []string{"VS Code", "Codex", "Git"}[i]+"  "+tr(value), 12, ui.muted)
 			x += span
 		}
 	}
@@ -301,7 +324,11 @@ func card(d canvas, i int) {
 	}
 	d.rect(box{m, y, right - m, pitch() - 10}, ui.surface, stroke, radius)
 	if d != 0 {
-		avatar(uintptr(d), m+17, y+22, 44, p.Name, p.Color)
+		av := p.Name
+		if p.Symbol != "" {
+			av = p.Symbol
+		}
+		avatar(uintptr(d), m+17, y+(pitch()-54)/2, 44, av, p.Color)
 	}
 	x := m + 75
 	id := rowBase + 4*(i-top)
@@ -311,10 +338,16 @@ func card(d canvas, i int) {
 		actions = right - 54
 	}
 	s := p.Name
-	if p.Type == "legacy" {
-		s = "Legacy  ·  " + s
+	if p.Group != "" {
+		s += " · " + p.Group
 	}
-	d.text(x, y+13, actions-x-51, 28, truncate(s, 80), -17, ui.text)
+	if p.Type == "legacy" {
+		s = tr("Legacy") + "  ·  " + s
+	}
+	if pitch() == 83 {
+		y -= 8
+	}
+	d.rawText(x, y+13, actions-x-51, 28, truncate(s, 80), -17, ui.text)
 	star := "emptyStar"
 	if p.Favorite {
 		star = "star"
@@ -323,15 +356,18 @@ func card(d canvas, i int) {
 	if compact {
 		starY = y + 10
 	}
-	d.btn(id+1, checkLabel(p.Favorite, "Favorite "+p.Name), star, actions-46, starY, 32, 32, ui.surface)
+	d.btn(id+1, checkLabel(p.Favorite, tr("Favorite ")+p.Name), star, actions-46, starY, 32, 32, ui.surface)
 	path := project(p)
 	projectName := filepath.Base(path)
 	if path == "" {
-		projectName = "No project selected"
+		projectName = tr("No project selected")
 	}
 	d.rect(box{x, y + 50, 8, 4}, ui.muted, ui.muted, 1)
 	d.rect(box{x, y + 52, 15, 10}, ui.surface, ui.muted, 2)
-	d.text(x+22, y+44, actions-x-36, 24, projectName, 14, ui.muted)
+	if pitch() == 83 && prefs.Descriptions && p.Description != "" {
+		projectName += " · " + p.Description
+	}
+	d.rawText(x+22, y+44, actions-x-36, 24, projectName, 14, ui.muted)
 	by := y + 28
 	if compact {
 		by = y + 68
@@ -343,11 +379,21 @@ func card(d canvas, i int) {
 		title = "Select folder"
 	}
 	d.btn(id, title, "primary", actions+143, by, 132, 32, ui.surface)
-	d.btn(id+3, "More options for "+p.Name, "more", right-42, starY, 32, 32, ui.surface)
+	d.btn(id+3, tr("More options for ")+p.Name, "more", right-42, starY, 32, 32, ui.surface)
+	detail := ago(p.LastLaunched)
+	if prefs.HideRecent {
+		detail = ""
+	}
+	if prefs.Descriptions && p.Description != "" {
+		detail = p.Description
+	}
+	if pitch() == 83 {
+		return
+	}
 	if compact {
-		d.text(m+18, by, actions-m-24, 32, ago(p.LastLaunched), 12, ui.muted)
+		d.text(m+18, by, actions-m-24, 32, detail, 12, ui.muted)
 	} else {
-		d.text(x, y+66, actions-x-45, 18, ago(p.LastLaunched), 12, ui.muted)
+		d.text(x, y+66, actions-x-45, 18, detail, 12, ui.muted)
 	}
 }
 func layout() {
@@ -388,19 +434,23 @@ func layout() {
 				panic(err)
 			}
 			controls[id] = h
-			if w.style == "input" {
-				sendMessage.Call(h, 0x1501, 1, uintptr(unsafe.Pointer(wide(w.label))))
-			}
+
+		}
+		if w.style == "input" && previousWidgets[id].label != w.label {
+			sendMessage.Call(h, 0x1501, 1, uintptr(unsafe.Pointer(wide(w.label))))
 		}
 		if w.style != "input" && previousWidgets[id].label != w.label {
 			set(id, w.label)
+			if w.style == "gear" || w.style == "more" || w.style == "emptyStar" || w.style == "star" || w.style == "accent" || w.style == "swatch" {
+				tooltip(h, w.label)
+			}
 		}
 		if previousWidgets[id].box != w.box || layoutDPI != dpi {
 			send(id, 0x30, font(15), 0)
 			user32.NewProc("SetWindowPos").Call(h, 0, px(w.x), px(w.y), px(w.w), px(w.h), 0x54)
 		}
 		enabled := !busy || id == stopScan
-		if store == nil && id != refresh && id != settings && id != cancel && id != locate {
+		if store == nil && id != refresh && id != settings && id != cancel && id != locate && (id < sectionBase || id >= sectionBase+len(sections)) && id != appCopy {
 			enabled = false
 		}
 		if id == install {

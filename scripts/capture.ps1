@@ -1,8 +1,8 @@
-param([switch]$GitHub,[switch]$Projects,[switch]$Stress,[int]$Cycles=100)
+param([switch]$Settings,[switch]$GitHub,[switch]$Projects,[switch]$Stress,[int]$Cycles=100)
 $cases=@('dark','light','empty','large')
 if($Projects){$cases=@('dark','light','empty')}
 if($GitHub){$cases=@('dark','light')}
-if($Stress){$cases=@('dark')}
+if($Settings -or $Stress){$cases=@('dark')}
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
@@ -10,6 +10,11 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public static class Metrics {
+ [DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr menu);
+ [DllImport("user32.dll",EntryPoint="SendMessageW")] public static extern IntPtr SendMessagePtr(IntPtr window,int msg,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window,int msg,IntPtr w,IntPtr l);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h,int m,IntPtr w,string text);
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w,IntPtr z,int x,int y,int width,int height,int flags);
  [DllImport("user32.dll")] public static extern int GetDpiForWindow(IntPtr w);
  [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr w);
@@ -35,6 +40,7 @@ public static class Metrics {
 $out=Join-Path $root 'dist\screenshots\phase4'
 if($Projects){$out=Join-Path $root 'dist\screenshots\phase6'}
 if($GitHub){$out=Join-Path $root 'dist\screenshots\phase7'}
+if($Settings){$out=Join-Path $root 'dist\screenshots\phase8'}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 function Capture-Window($name){
  Start-Sleep -Milliseconds 350
@@ -45,7 +51,7 @@ function Capture-Window($name){
     $bitmap=New-Object Drawing.Bitmap(($rect.right-$rect.left),($rect.bottom-$rect.top))
     $graphics=[Drawing.Graphics]::FromImage($bitmap)
     $dc=$graphics.GetHdc()
-    if($GitHub){
+    if($Settings -or $GitHub){
         [void][Metrics]::PrintWindow($hwnd,$dc,2)
         Start-Sleep -Milliseconds 180
     }
@@ -61,6 +67,38 @@ function Click-Control([int]$id){
  if (!$h -or ![Metrics]::IsWindowVisible($h)){throw "Missing button $id"}
  for($i=0; $i -lt 100 -and ![Metrics]::IsWindowEnabled($h);$i++){Start-Sleep -Milliseconds 25}
  [void][Metrics]::SendMessage($h,245,0,0)
+}
+# Opens the notification menu and waits for the native popup window.
+function Open-TrayMenu {
+ [void][Metrics]::PostMessage($hwnd,0x8010,[IntPtr]1,[IntPtr]0x205)
+ for($i=0;$i -lt 100;$i++){
+  $menu=[Metrics]::FindWindow('#32768',$null)
+  if($menu -ne [IntPtr]::Zero -and [Metrics]::IsWindowVisible($menu)){ return $menu }
+  Start-Sleep -Milliseconds 20
+ }
+ throw 'Tray menu did not open'
+}
+# Exit completely is the last item. Select it by position, because arrow keys are
+# relative to whatever item the real mouse pointer happens to hover.
+function Select-TrayExit {
+ $popup=[Metrics]::FindWindow('#32768',$null)
+ $items=[Metrics]::GetMenuItemCount([Metrics]::SendMessagePtr($popup,0x1E1,[IntPtr]::Zero,[IntPtr]::Zero))
+ [void][Metrics]::SendMessage($popup,0x1E5,$items-1,0)
+ [void][Metrics]::PostMessage($hwnd,0x100,[IntPtr]0x0D,[IntPtr]::Zero)
+}
+function Capture-Menu($name){
+ $menu=Open-TrayMenu
+ Start-Sleep -Milliseconds 350
+ $rect=New-Object Metrics+Rect
+ $context=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
+ [void][Metrics]::GetWindowRect($menu,[ref]$rect)
+ $bitmap=New-Object Drawing.Bitmap(($rect.right-$rect.left),($rect.bottom-$rect.top))
+ $graphics=[Drawing.Graphics]::FromImage($bitmap)
+ $graphics.CopyFromScreen($rect.left,$rect.top,0,0,$bitmap.Size)
+ [void][Metrics]::SetThreadDpiAwarenessContext($context)
+ $bitmap.Save((Join-Path $out "$name.png"),[Drawing.Imaging.ImageFormat]::Png)
+ $graphics.Dispose()
+ $bitmap.Dispose()
 }
 function Resize-Probe([int]$w,[int]$h){
  $old=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))
@@ -92,7 +130,7 @@ foreach ($case in $cases) {
  $items+=$item
  }
  $catalog=@{version=1;profiles=$items}
- if($Projects){
+ if($Projects -or $Settings){
  $library=@()
  $history=@()
  for($i=0;$i -lt $count;$i++){
@@ -146,9 +184,75 @@ foreach ($case in $cases) {
  Start-Sleep -Milliseconds 350
  $scale=[Metrics]::GetDpiForWindow($hwnd)/96
  "DPI $scale $case"
+ if($Settings){
+ Click-Control 127
+ Capture-Window 'general'
+ Click-Control 701
+ Capture-Window 'appearance'
+ Click-Control 726
+ Click-Control 128
+ Capture-Window 'compact'
+ Click-Control 127
+ Click-Control 770
+ Click-Control 128
+ Capture-Window 'sinhala'
+ Click-Control 127
+ Resize-Probe 600 590
+ Capture-Window 'small-si'
+ Resize-Probe 920 700
+ Click-Control 770
+ Click-Control 702
+ Capture-Window 'profiles'
+ Click-Control 774
+ Capture-Window 'personalize'
+ Click-Control 128
+ Click-Control 704
+ Capture-Window 'vscode'
+ Click-Control 705
+ Capture-Window 'codex'
+ Click-Control 707
+ Capture-Window 'shortcuts'
+ Click-Control 706
+ Capture-Window 'github'
+ Click-Control 708
+ Click-Control 791
+ Capture-Window 'export'
+ Click-Control 128
+ $sample=Join-Path $dir 'sample.json'
+ [IO.File]::WriteAllText($sample,'{"Format":"CodexSwitch metadata","Version":1,"Include":{"Projects":true,"Profiles":true},"People":[{"Name":"Atlas Studio"},{"Name":"Research"}],"Folders":[{"Name":"Field Notes"}]}',$utf8)
+ [void][Metrics]::SendMessage([Metrics]::GetDlgItem($hwnd,804),12,[IntPtr]::Zero,$sample)
+ Click-Control 793
+ Capture-Window 'restore'
+ Click-Control 128
+ Click-Control 709
+ Capture-Window 'diagnostics'
+ Click-Control 710
+ Capture-Window 'about'
+ Click-Control 700
+ Click-Control 725
+ Click-Control 128
+ [void][Metrics]::SendMessage($hwnd,16,0,0)
+ if($p.HasExited -or [Metrics]::IsWindowVisible($hwnd)){throw 'Tray hide failed'}
+ Capture-Menu 'tray-menu'
+ [void][Metrics]::PostMessage($hwnd,0x1F,[IntPtr]::Zero,[IntPtr]::Zero)
+ Start-Sleep -Milliseconds 300
+ $peer=Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+ try {
+  if(!$peer.WaitForInputIdle(5000)){throw 'Second launcher did not initialize'}
+  Start-Sleep -Milliseconds 500
+  if($peer.HasExited){throw 'Second launcher exited early'}
+  [void](Open-TrayMenu)
+  Select-TrayExit
+  if(!$peer.WaitForExit(5000) -or $peer.ExitCode -ne 0){throw 'Peer shutdown failed'}
+ }finally{if(!$peer.HasExited){$peer.Kill()}}
+ if(!$p.WaitForExit(5000) -or $p.ExitCode -ne 0){throw 'Tray exit failed'}
+ 'Tray shutdown verified'
+ continue
+ }
  if($Stress){
  foreach($i in 0..$Cycles){
  Click-Control 127
+ Click-Control 701
  Click-Control (161+$i%2)
  Click-Control 128
  Click-Control 111

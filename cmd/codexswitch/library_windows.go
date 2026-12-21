@@ -179,12 +179,16 @@ func libraryPage(d canvas) {
 		if p.Opened.IsZero() {
 			opened = "No launch time"
 		}
-		d.text(x, y+52, span, 21, profileName(p.Preferred)+"   ·   "+opened, 13, ui.muted)
+		line := profileName(p.Preferred)
+		if !prefs.HideRecent {
+			line += "   ·   " + tr(opened)
+		}
+		d.text(x, y+52, span, 21, line, 13, ui.muted)
 		style := "emptyStar"
 		if p.Favorite {
 			style = "star"
 		}
-		d.btn(id+1, checkLabel(p.Favorite, "Favorite "+p.Name), style, right-228, y+24, 33, 33, ui.surface)
+		d.btn(id+1, checkLabel(p.Favorite, tr("Favorite ")+p.Name), style, right-228, y+24, 33, 33, ui.surface)
 		action := "Open VS Code"
 		if p.Preferred == "" {
 			action = "Select profile"
@@ -193,7 +197,7 @@ func libraryPage(d canvas) {
 			action = "Use project"
 		}
 		d.btn(id, action, "primary", right-187, y+23, 135, 36, ui.surface)
-		d.btn(id+3, "More options for "+p.Name, "more", right-44, y+24, 32, 32, ui.surface)
+		d.btn(id+3, tr("More options for ")+p.Name, "more", right-44, y+24, 32, 32, ui.surface)
 	}
 	d.rect(box{0, height - 44, width, 1}, ui.line, ui.line, 0)
 	label := fmt.Sprintf("%d projects   ·   Drop a folder here to add it", len(matches))

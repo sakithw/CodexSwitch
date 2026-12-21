@@ -67,6 +67,19 @@ func paint(dc uintptr) {
 	}
 }
 func events(msg uint32, a, b uintptr) (uintptr, bool) {
+	if quitPeers != 0 && msg == quitPeers {
+		if busy {
+			exitPending = true
+		} else {
+			exitLauncher()
+		}
+		return 0, true
+	}
+	if taskbarCreated != 0 && uintptr(msg) == taskbarCreated && trayActive {
+		trayActive = false
+		setTray(true)
+		return 0, true
+	}
 	switch msg {
 	case 0xf:
 		paint(0)
@@ -121,6 +134,13 @@ func events(msg uint32, a, b uintptr) (uintptr, bool) {
 		if page == "ghBusy" {
 			invalidate(window)
 		}
+	case trayMessage:
+		switch b {
+		case 0x202:
+			showLauncher()
+		case 0x205:
+			trayMenu()
+		}
 	case 0x8002:
 		return uintptr(len(snapshot)), true
 	default:
@@ -141,13 +161,13 @@ func cardAt(y int) int {
 func down(k uintptr) bool { v, _, _ := user32.NewProc("GetKeyState").Call(k); return v&0x8000 != 0 }
 func shortcut(k int, ctrl, typing bool) int {
 	if ctrl {
-		switch k {
-		case 'N':
-			return add
-		case 'F':
-			return search
-		case 188:
-			return settings
+		if k == 188 {
+			k = ','
+		}
+		for i, key := range prefs.Shortcuts() {
+			if k == int(key[0]) {
+				return []int{add, search, settings}[i]
+			}
 		}
 		return 0
 	}
@@ -209,7 +229,7 @@ func keyboard(k int) bool {
 			inspectGit()
 			return true
 		}
-		if page == "ghRepos" && k == 'F' && down(17) {
+		if page == "ghRepos" && shortcut(k, down(17), typing) == search {
 			focus(ghSearch)
 			return true
 		}

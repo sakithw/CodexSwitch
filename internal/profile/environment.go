@@ -34,11 +34,15 @@ func (s *Store) Resolve(id string) (Environment, error) {
 	if err != nil {
 		return Environment{}, err
 	}
+	return s.EnvironmentFor(p), nil
+}
+func (s *Store) EnvironmentFor(p Profile) Environment {
+	id := p.ID
 	if p.Type == "legacy" {
-		return s.legacyPaths(p.LegacyNumber), nil
+		return s.legacyPaths(p.LegacyNumber)
 	}
 	root := filepath.Join(s.local, "CodexSwitch", "Profiles", id)
-	return Environment{root, filepath.Join(root, "codex-home"), filepath.Join(root, "vscode-data"), filepath.Join(s.user, ".vscode", "extensions")}, nil
+	return Environment{root, filepath.Join(root, "codex-home"), filepath.Join(root, "vscode-data"), filepath.Join(s.user, ".vscode", "extensions")}
 }
 
 func directory(path string) bool {

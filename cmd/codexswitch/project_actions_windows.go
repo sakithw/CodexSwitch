@@ -123,6 +123,13 @@ func startup() {
 	}
 	startupDone = true
 	if len(os.Args) <= 1 {
+		switch prefs.Startup {
+		case 1, 2:
+			openLibrary(false)
+			recentOnly = prefs.Startup == 2
+		case 3:
+			openPage("settings")
+		}
 		return
 	}
 	id, path, err := launchArgs(os.Args[1:])
@@ -385,7 +392,7 @@ func libraryCommand(id int) {
 	case exploreFolder, checkFolder:
 		checkSelected(id == exploreFolder)
 	case deleteFolder:
-		if !ask("Remove this reference, matching defaults and history? All project files stay in place.") {
+		if !prefs.SkipProjectPrompt && !ask("Remove this reference, matching defaults and history? All project files stay in place.") {
 			return
 		}
 		loadLibrary(func() error { return store.RemoveProject(p.Path) }, func() {

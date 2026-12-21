@@ -130,7 +130,7 @@ func get(id int) string {
 	return syscall.UTF16ToString(buf)
 }
 func messageBox(s string, mode uintptr) bool {
-	r, _, _ := user32.NewProc("MessageBoxW").Call(window, uintptr(unsafe.Pointer(wide(s))), uintptr(unsafe.Pointer(wide("CodexSwitch"))), mode)
+	r, _, _ := user32.NewProc("MessageBoxW").Call(window, uintptr(unsafe.Pointer(wide(tr(s)))), uintptr(unsafe.Pointer(wide("CodexSwitch"))), mode)
 	return r == 6
 }
 func notice(s string)   { messageBox(s, 0x40) }
@@ -164,6 +164,10 @@ func applyTheme() {
 	ui = light
 	if night {
 		ui = dark
+	}
+	if prefs.Accent > 0 {
+		ui.primary = accentColors[prefs.Accent]
+		ui.over = ui.primary
 	}
 	if highContrast {
 		sys := func(i uintptr) int { r, _, _ := user32.NewProc("GetSysColor").Call(i); return int(rgb(int(r))) }
@@ -232,6 +236,21 @@ func label(dc uintptr, b box, s string, size, c int, align uintptr) {
 	}
 	r := rect{int32(px(b.x)), int32(px(b.y)), int32(px(b.x + b.w)), int32(px(b.y + b.h))}
 	old := selectObj(dc, font(size))
+	if prefs.Language == "si" && size != 99 && strings.ContainsFunc(s, func(r rune) bool { return r >= 0xd80 && r <= 0xdff }) {
+		for size > 11 || size < -11 {
+			var calc rect
+			drawText.Call(dc, uintptr(unsafe.Pointer(wide(s))), ^uintptr(0), uintptr(unsafe.Pointer(&calc)), 0xc20)
+			if calc.Right <= r.Right-r.Left-2 && calc.Bottom <= r.Bottom-r.Top {
+				break
+			}
+			if size > 0 {
+				size--
+			} else {
+				size++
+			}
+			selectObj(dc, font(size))
+		}
+	}
 	setMode.Call(dc, 1)
 	setInk.Call(dc, rgb(c))
 	drawText.Call(dc, uintptr(unsafe.Pointer(wide(s))), ^uintptr(0), uintptr(unsafe.Pointer(&r)), 0x8824|align)
@@ -308,6 +327,23 @@ func drawButton(ptr uintptr) {
 			ink = ui.warn
 		case "emptyStar":
 			s = "\ue734"
+		}
+	case "current":
+		fill, line, ink = ui.hover, ui.focus, ui.focus
+		align, size = 0, 14
+	case "accent":
+		i := int(d.ID) - accentBase
+		fill = accentColors[i]
+		ink = ui.white
+		line = fill
+		s = ""
+		if highContrast {
+			fill = ui.primary
+			line = ui.text
+			s = strconv.Itoa(i + 1)
+		}
+		if i == prefs.Accent {
+			s = "✓"
 		}
 	case "swatch":
 		fill = tint(values[int(d.ID)-swatch])

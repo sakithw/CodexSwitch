@@ -23,3 +23,9 @@ Use only trusted tools and working trees. Git inspection disables hooks and opti
 ## Safe handling
 
 Do not commit `.env` files, credentials, session data, local profile directories, logs containing private data, or machine-specific configuration. Report security findings without exposing secrets.
+
+## Phase 8 data handling
+
+Transfer files use an explicit metadata schema. Project locations require a local selection. Treat free text and optional names and paths as sensitive. Local recovery checkpoints include private history and author metadata. Never distribute the Data directory as a sanitized export. See [backup boundaries](docs/BACKUP_RESTORE.md).
+
+Copy diagnostics omits names, folders, environment values and account identifiers. The editor and Codex settings pages can show local paths. Review screenshots before sharing.

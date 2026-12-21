@@ -47,3 +47,7 @@ The UI blocks duplicate requests during handoff. By default it exits after savin
 - If saving fails, check write access beside the executable. See [recovery](PROFILE_ENGINE.md#recovery) before touching the data files.
 - The desktop smoke check used a temporary launcher copy, redirected Windows profile paths, an empty project and an empty extension directory. It exercised creation, restart, picker cancellation, a real isolated Stable window, saved history, keep-open and automatic exit. Exact argument and environment assertions used a controlled child executable.
 - Still verify Explorer drag/drop, picker acceptance, extension installation, disabled extensions, simultaneous signed-in profiles, different monitor scaling and long paths on target machines. No authentication was performed.
+
+## Optional profile identification
+
+Settings → VS Code can create a new User/settings.json inside the selected native profile after confirmation. Choose the title, active title bar color or both together. The title uses the profile name, active editor and project. The color uses the current profile color. Later profile edits do not rewrite this file. Existing files including JSONC are preserved. Customize those in VS Code. Legacy and default editor settings are never targeted.

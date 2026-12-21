@@ -56,3 +56,7 @@ Native buttons carry text names even when the visual is an icon. Selection uses 
 The Go generator in `scripts/icon` rasterizes two opposing arrows over an indigo-violet tile. PNG-compressed ICO entries are 16, 20, 24, 32, 40, 48, 64, 128 and 256 pixels. The build scripts run the generator and GNU windres to produce a Windows AMD64 resource object. The application uses the embedded icon for its window class and header.
 
 Run `./scripts/capture.ps1` after a release build to collect window-only screenshots in `dist/screenshots/phase4`. The script uses disposable copies with fictional data under .cache. Run `./scripts/capture.ps1 -Stress` in a fresh PowerShell session for repeated theme, editor and size changes. The high-DPI capture reflects the actual host scale. The harness never changes Windows display settings.
+
+## Phase 8 verification
+
+The shortcut table lists defaults. See [Settings](SETTINGS.md) for remapping, compact cards and tray behavior. Run `./scripts/capture.ps1 -Settings` to capture the settings and tray views in dist/screenshots/phase8 and test cooperative exit. Use a fresh PowerShell process for each capture run.

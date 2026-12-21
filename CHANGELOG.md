@@ -3,6 +3,13 @@
 All notable changes to CodexSwitch are recorded here. The project is in early development.
 
 ## Unreleased
+### Phase 8
+
+- Added organized settings, Sinhala UI, profile styling, local shortcut preferences and optional tray behavior.
+- Added selective metadata export, validated restore with local recovery, dependency diagnostics and create-only editor customization.
+- Added a native tray menu, window placement on the nearest monitor, partial merge of backups and a Sinhala coverage test.
+- Fixed backup export rejecting ordinary names such as "task-scheduler".
+
 ### Phase 7 · v0.7.0-dev
 
 - Added optional GitHub CLI account checks, official sign-in handoff, profile preferences and paginated repository browsing.

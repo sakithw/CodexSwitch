@@ -46,3 +46,9 @@ Use an event-driven message loop, no idle polling, and minimal dependencies. Mea
 - [Measurements](PERFORMANCE.md) cover the integrated launcher on one Windows host.
 - Authentication storage and isolation depend on external Codex/VS Code behavior and need verification.
 - Windows syscall APIs are platform-specific; this initial command is intentionally Windows-only.
+
+## Phase 8
+
+The UI applies validated settings on its message thread. Native notification-area callbacks show the window or build a popup menu on demand. Sibling launchers cooperate on explicit exit using a Windows message scoped by executable path. No polling thread or additional service is needed. The embedded text catalog uses English keys.
+
+Portable transfer uses separate display and folder records. Restore revalidates local folders, updates both metadata files under the existing store lock and uses a flushed rollback journal. See [the recovery protocol](BACKUP_RESTORE.md).

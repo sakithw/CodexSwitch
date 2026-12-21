@@ -1,0 +1,395 @@
+General|සාමාන්‍ය
+Appearance|පෙනුම
+Profiles|පැතිකඩ
+Projects|ව්‍යාපෘති
+Keyboard shortcuts|යතුරු කෙටිමං
+Backup and restore|පිටපත් හා ප්‍රතිසාධනය
+Diagnostics|දෝෂ පරීක්ෂාව
+About|යෙදුම ගැන
+Settings|සැකසුම්
+Close|වසන්න
+Back|ආපසු
+Start|ආරම්භය
+Keep open after launch|VS Code විවෘත කළ පසු මෙය විවෘතව තබන්න
+Remember selected profile|තෝරාගත් පැතිකඩ මතක තබාගන්න
+Remember selected project|තෝරාගත් ව්‍යාපෘතිය මතක තබාගන්න
+Remember window size and position|කවුළුවේ ප්‍රමාණය හා පිහිටීම මතක තබාගන්න
+Restore dashboard filter|අවසන් පෙරහන යළි යොදන්න
+Use system tray when closed|වැසූ විට පද්ධති තැටියේ තබන්න
+Tray off and keep-open off exits after launch.|විකල්ප දෙකම අක්‍රිය නම් VS Code ඇරුණු පසු මෙය වැසේ.
+Tray on keeps the launcher available until Exit.|තැටිය සක්‍රිය නම් ඉවත් වන තෙක් මෙය ක්‍රියා කරයි.
+Reset preferences…|මුල් සැකසුම් යොදන්න…
+System|පද්ධතිය
+Light|ලා පැහැය
+Dark|අඳුරු
+Accent color|ප්‍රධාන වර්ණය
+Compact profile layout|සංක්ෂිප්ත පැතිකඩ පෙන්වන්න
+Show profile descriptions|පැතිකඩ විස්තර පෙන්වන්න
+Hide recent project information|මෑත ව්‍යාපෘති තොරතුරු සඟවන්න
+Hide dependency bar|මෘදුකාංග තත්ත්ව තීරුව සඟවන්න
+Sort|පිළිවෙළ
+Profile preview|පැතිකඩ පෙරදසුන
+Confirm profile removal|පැතිකඩ ඉවත් කිරීමට පෙර විමසන්න
+Edit profile and default project|පැතිකඩ හා පෙරනිමි ව්‍යාපෘතිය වෙනස් කරන්න
+Import legacy profiles|පැරණි පැතිකඩ ගෙන්වන්න
+Confirm project removal|ව්‍යාපෘතිය ඉවත් කිරීමට පෙර විමසන්න
+Project library|ව්‍යාපෘති එකතුව
+Use Recent → History settings to change limits.|සීමා වෙනස් කිරීමට මෑත → ඉතිහාස සැකසුම් යන්න.
+Use Locate to reconnect a moved project.|මාරු කළ ව්‍යාපෘතිය යළි සබැඳීමට ෆෝල්ඩරය සොයන්න.
+Removing a reference keeps project files.|සබැඳිය ඉවත් කළත් ව්‍යාපෘති ගොනු සුරැකේ.
+Locate VS Code…|VS Code සොයන්න…
+Automatic|ස්වයංක්‍රීය
+Shared extensions folder|පොදු දිගු ෆෝල්ඩරය
+New profile settings files only. Existing files stay unchanged.|නව සැකසුම් ගොනු සඳහා පමණි. ඇති ගොනු වෙනස් නොවේ.
+Set title…|මාතෘකාව සකසන්න…
+Set color…|වර්ණය සකසන්න…
+Set title and color…|මාතෘකාව හා වර්ණය සකසන්න…
+Refresh dependencies|මෘදුකාංග යළි පරීක්ෂා කරන්න
+Sign in inside the official VS Code extension.|නිල VS Code දිගුවෙන් පිවිසෙන්න.
+Sign-in may be required again on another PC.|වෙනත් පරිගණකයකදී යළි පිවිසීමට සිදු විය හැක.
+Documentation|උපදෙස්
+Install Codex|Codex ස්ථාපනය කරන්න
+Preferred account|ප්‍රියතම ගිණුම
+Preferences do not select Git credentials.|මෙයින් Git පිවිසුම් දත්ත තෝරා නොගනී.
+New profile or project|නව පැතිකඩ හෝ ව්‍යාපෘතිය
+Key|යතුර
+Save keys|යතුරු සුරකින්න
+Restore defaults|මුල් අගයන් යොදන්න
+F2   ·   Edit selection|F2   ·   තේරීම සකසන්න
+F5   ·   Refresh|F5   ·   යාවත්කාලීන කරන්න
+Enter   ·   Activate     /     Esc   ·   Back|Enter   ·   සක්‍රිය කරන්න    /    Esc   ·   ආපසු
+Tab / Shift+Tab   ·   Move focus|Tab / Shift+Tab   ·   තේරීම මාරු කරන්න
+Export metadata…|පාරදත්ත පිටපත් කරන්න…
+Preview a backup…|පිටපත බලන්න…
+Copy diagnostics|වාර්තාව පිටපත් කරන්න
+Refresh|යාවත්කාලීන කරන්න
+Never opened|තවම විවෘත කර නැත
+Just now|දැන්
+Checking|පරීක්ෂා කරමින්
+Available|ඇත
+Missing|නැත
+Search|සොයන්න
+Recent|මෑත
+Welcome to CodexSwitch|CodexSwitch වෙත සාදරයෙන් පිළිගනිමු
+Manage profiles and open projects in separate VS Code environments.|වෙන වෙනම VS Code පරිසරවල ව්‍යාපෘති විවෘත කරන්න.
+Create first profile|මුල් පැතිකඩ සාදන්න
+Import existing profiles|ඇති පැතිකඩ ගෙන්වන්න
+Search profiles|පැතිකඩ සොයන්න
+All profiles|සියල්ල
+Favorites|ප්‍රියතම
+No matching profiles|ගැළපෙන පැතිකඩ නැත
+Working…|ක්‍රියාත්මකයි…
+Files found|ගොනු ඇත
+Favorite |ප්‍රියතම
+More options for |තවත් විකල්ප
+No project selected|ව්‍යාපෘතියක් තෝරා නැත
+Change project|මාරු කරන්න
+Open VS Code|VS Code අරින්න
+Select folder|ෆෝල්ඩරය තෝරන්න
+＋  New profile|＋  නව පැතිකඩ
+New profile|නව පැතිකඩ
+Edit profile|පැතිකඩ සකසන්න
+Duplicate preferences|සැකසුම් පිටපත් කරන්න
+Choose project|ව්‍යාපෘතිය තෝරන්න
+Set up Codex|Codex සකසන්න
+Profile diagnostics|පැතිකඩ පරීක්ෂාව
+Check extension|දිගුව පරීක්ෂා කරන්න
+Dependency settings|මෘදුකාංග සැකසුම්
+Local profile details|දේශීය පැතිකඩ විස්තර
+Setup guide|සැකසුම් උපදෙස්
+Copy safe summary|සාරාංශය පිටපත් කරන්න
+Profile name|පැතිකඩ නම
+Profile color|පැතිකඩ වර්ණය
+Default project folder|පෙරනිමි ව්‍යාපෘති ෆෝල්ඩරය
+Optional folder path|ෆෝල්ඩර මාර්ගය (අත්‍යවශ්‍ය නැත)
+Favorite|ප්‍රියතම
+Create profile|පැතිකඩ සාදන්න
+Duplicate profile|පැතිකඩ පිටපත් කරන්න
+Current project|වත්මන් ව්‍යාපෘතිය
+Add to favorites|ප්‍රියතම ලැයිස්තුවට එක් කරන්න
+Remove from favorites|ප්‍රියතම ලැයිස්තුවෙන් ඉවත් කරන්න
+Open recent project…|මෑත ව්‍යාපෘතියක් අරින්න…
+Change project…|ව්‍යාපෘතිය මාරු කරන්න…
+Codex setup guide|Codex සැකසුම් උපදෙස්
+Remove profile…|පැතිකඩ ඉවත් කරන්න…
+Current project  ·  Select or paste a folder|වත්මන් ව්‍යාපෘතිය සඳහා ෆෝල්ඩරයක් තෝරන්න
+Library…|එකතුව…
+Set as default|පෙරනිමි කරන්න
+Use default|පෙරනිමිය
+Forget selected|තේරීම ඉවත් කරන්න
+Clear history|ඉතිහාසය මකන්න
+Link folders in place|ෆෝල්ඩර සබඳන්න
+Ready|සූදානම්
+Incomplete|අසම්පූර්ණයි
+Already imported|ගෙන්වා ඇත
+Saved backup|පිටපත සුරකින ලදී
+Personalize profile|පැතිකඩ හැඩගස්වන්න
+Export metadata|පාරදත්ත පිටපත් කරන්න
+Restore preview|ප්‍රතිසාධන පෙරදසුන
+Group|කණ්ඩායම
+Custom order|අභිරුචි පිළිවෙළ
+Initials|මුලකුරු
+Avatar|සංකේතය
+Save|සුරකින්න
+Preferences|අභිරුචි
+Colors|වර්ණ
+Groups|කණ්ඩායම්
+Associations|සබැඳි
+GitHub usernames|GitHub පරිශීලක නම්
+Project paths|ව්‍යාපෘති මාර්ග
+Choose destination…|ස්ථානය තෝරන්න…
+Matches|ගැළපීම්
+Merge|එක් කරන්න
+Replace|ප්‍රතිස්ථාපනය කරන්න
+Hint|ඉඟිය
+Local folder|දේශීය ෆෝල්ඩරය
+Reconnect folder…|යළි සබඳන්න…
+Confirm restore…|ප්‍රතිසාධනය තහවුරු කරන්න…
+Open CodexSwitch|CodexSwitch අරින්න
+Exit completely|සම්පූර්ණයෙන් ඉවත් වන්න
+No profile selected|පැතිකඩක් තෝරා නැත
+None|නැත
+Choose a profile|පැතිකඩක් තෝරන්න
+Verified CLI accounts|තහවුරු කළ CLI ගිණුම්
+GitHub & Git preferences|GitHub හා Git අභිරුචි
+Repositories|Repositories
+Clone repository|repository පිටපතක් ගන්න
+Git repository|Git repository
+Working tree changes|දේශීය වෙනස්කම්
+Create worktree|worktree සාදන්න
+Cancel|අවලංගු කරන්න
+Accounts not checked|ගිණුම් පරීක්ෂා කර නැත
+No verified active CLI account|තහවුරු කළ සක්‍රිය CLI ගිණුමක් නැත
+Install GitHub CLI for accounts and browsing|ගිණුම් බැලීමට GitHub CLI ස්ථාපනය කරන්න
+Refresh status|යළි පරීක්ෂා කරන්න
+Accounts|ගිණුම්
+Connect account|ගිණුම සබඳන්න
+Browse repositories|Repositories බලන්න
+Profile preferences|පැතිකඩ අභිරුචි
+GitHub login|GitHub පරිශීලක නම
+Git author name|Git කර්තෘ නම
+Name|නම
+Git author email|Git කර්තෘ ඊමේල් ලිපිනය
+Email|ඊමේල්
+Clear association|සබැඳිය ඉවත් කරන්න
+Save preferences|අභිරුචි සුරකින්න
+No preferred profile|ප්‍රියතම පැතිකඩක් නැත
+Personal and organization repositories|පෞද්ගලික හා ආයතනික repositories
+Verify your CLI account first|පළමුව CLI ගිණුම තහවුරු කරන්න
+Browse local projects|දේශීය ව්‍යාපෘති බලන්න
+Search this page|පිටුවේ සොයන්න
+Previous page|පෙර පිටුව
+Next page|ඊළඟ පිටුව
+Description|විස්තරය
+Description (optional)|විස්තරය (අත්‍යවශ්‍ය නැත)
+Review clone|පිටපත පරීක්ෂා කරන්න
+Review worktree|worktree පරීක්ෂා කරන්න
+New destination|නව ස්ථානය
+Browse…|සොයන්න…
+Unavailable or hidden|නොමැත හෝ සඟවා ඇත
+Apply local author…|දේශීය කර්තෘ යොදන්න…
+View changes|වෙනස්කම් බලන්න
+Fetch origin…|origin වෙතින් ගන්න…
+Create worktree…|worktree සාදන්න…
+Changed paths|වෙනස් වූ මාර්ග
+Choose profile|පැතිකඩ තෝරන්න
+Recent projects|මෑත ව්‍යාපෘති
+Select project|ව්‍යාපෘතිය තෝරන්න
+Discover|සොයන්න
+Search projects|ව්‍යාපෘති සොයන්න
+History settings|ඉතිහාස සැකසුම්
+Sort by name|නම අනුව
+Last opened|අවසන් වරට ඇරූ
+Favorites first|ප්‍රියතම මුලින්
+Build your project library|ව්‍යාපෘති එකතුව සාදන්න
+No recent projects|මෑත ව්‍යාපෘති නැත
+No matching projects|ගැළපෙන ව්‍යාපෘති නැත
+Choose folder…|ෆෝල්ඩරය තෝරන්න…
+No launch time|විවෘත කර නැත
+Select profile|පැතිකඩ තෝරන්න
+Use project|ව්‍යාපෘතිය යොදන්න
+Add project|ව්‍යාපෘතිය එක් කරන්න
+Project details|ව්‍යාපෘති විස්තර
+Project unavailable|ව්‍යාපෘතිය සොයාගත නොහැක
+Possible editing conflict|සංස්කරණ ගැටුමක් ඇති විය හැක
+Discovering projects|ව්‍යාපෘති සොයමින්
+Review projects|ව්‍යාපෘති පරීක්ෂා කරන්න
+Looking for project files up to three levels deep…|මට්ටම් තුනක් දක්වා ව්‍යාපෘති ගොනු සොයමින්…
+Cancel discovery|සෙවීම නවතන්න
+Project folder|ව්‍යාපෘති ෆෝල්ඩරය
+Absolute folder path|සම්පූර්ණ ෆෝල්ඩර මාර්ගය
+Display name|පෙන්වන නම
+Use the folder name if blank|හිස් නම් ෆෝල්ඩරයේ නම යොදාගන්න
+Save changes|වෙනස්කම් සුරකින්න
+Edit name or folder…|නම හෝ ෆෝල්ඩරය වෙනස් කරන්න…
+Pin to recent projects|මෑත ව්‍යාපෘති අතර රඳවන්න
+Open folder in Explorer|Explorer තුළ ෆෝල්ඩරය අරින්න
+Copy full path|සම්පූර්ණ මාර්ගය පිටපත් කරන්න
+Check availability|තිබේදැයි බලන්න
+Forget from global history|පොදු ඉතිහාසයෙන් ඉවත් කරන්න
+Remove from library…|එකතුවෙන් ඉවත් කරන්න…
+Number of projects|ව්‍යාපෘති ගණන
+Apply limit|සීමාව යොදන්න
+Clear global history…|පොදු ඉතිහාසය මකන්න…
+Toggle all|සියල්ල මාරු කරන්න
+Import selected|තේරීම ගෙන්වන්න
+Assigned to this project|ව්‍යාපෘතියට අදාළ පැතිකඩ
+Preferred profile|ප්‍රියතම පැතිකඩ
+Default project for this profile|පැතිකඩේ පෙරනිමි ව්‍යාපෘතිය
+Create desktop shortcut|ඩෙස්ක්ටොප් කෙටිමඟ සාදන්න
+Retry|යළි උත්සාහ කරන්න
+Locate folder…|ෆෝල්ඩරය සොයන්න…
+Continue with launch|විවෘත කරන්න
+Cancel launch|නවතන්න
+Enter a profile name.|පැතිකඩ නමක් ඇතුළත් කරන්න.
+This name is already in use.|මෙම නම දැනට භාවිතයේ ඇත.
+Select an available project folder.|තිබෙන ව්‍යාපෘති ෆෝල්ඩරයක් තෝරන්න.
+Remove |ඉවත් කරන්න
+? Project files and authentication directories will be preserved.|? ව්‍යාපෘති ගොනු හා පිවිසුම් ෆෝල්ඩර සුරැකේ.
+Remove this reference, matching defaults and history? All project files stay in place.|සබැඳිය, අදාළ පෙරනිමි හා ඉතිහාසය ඉවත් කරන්නද? ව්‍යාපෘති ගොනු සුරැකේ.
+Replace the saved default project?|සුරැකි පෙරනිමි ව්‍යාපෘතිය වෙනස් කරන්නද?
+Reset application preferences and shortcuts? Profiles and projects will stay.|යෙදුමේ මුල් සැකසුම් හා කෙටිමං යොදන්නද? පැතිකඩ හා ව්‍යාපෘති සුරැකේ.
+choose distinct shortcut keys|එකිනෙකට වෙනස් කෙටිමං යතුරු තෝරන්න
+invalid or unsafe backup metadata|පිටපතේ පාරදත්ත වලංගු හෝ ආරක්ෂිත නැත
+reconnect every project before restoring|ප්‍රතිසාධනයට පෙර සියලු ව්‍යාපෘති යළි සබඳන්න
+folder already assigned|ෆෝල්ඩරය දැනටමත් තෝරා ඇත
+Choose an order from 0 to 99999.|0 සිට 99999 දක්වා අංකයක් තෝරන්න.
+Export portable metadata only.|පාරදත්ත පමණක් පිටපත් කරන්න.
+Names and paths may contain personal information.|නම් හා මාර්ගවල පෞද්ගලික තොරතුරු තිබිය හැක.
+Credentials and sessions are excluded.|පිවිසුම් දත්ත හා සැසි ඇතුළත් නොවේ.
+Review and reconnect folders before restoring.|ප්‍රතිසාධනයට පෙර ෆෝල්ඩර පරීක්ෂා කර යළි සබඳන්න.
+A local recovery copy is saved before import.|ගෙන්වීමට පෙර දේශීය ප්‍රතිසාධන පිටපතක් සුරැකේ.
+Review free text before sharing. Never include secrets.|බෙදාගැනීමට පෙර විස්තර බලන්න. රහස් එක් නොකරන්න.
+Associations require both profiles and projects.|සබැඳි සඳහා පැතිකඩ හා ව්‍යාපෘති දෙකම අවශ්‍යයි.
+Matching profiles keep local preferences.|ගැළපෙන පැතිකඩවල දේශීය අභිරුචි සුරැකේ.
+Only included sections will be replaced.|ඇතුළත් කොටස් පමණක් ප්‍රතිස්ථාපනය වේ.
+Merge this backup into your local metadata?|පිටපතේ දත්ත දේශීය දත්තවලට එක් කරන්නද?
+Replace the included metadata? Local entries absent from the backup may be removed.|පාරදත්ත ප්‍රතිස්ථාපනය කරන්නද? පිටපතේ නැති දේශීය දත්ත ඉවත් විය හැක.
+Portable storage accessible|දත්ත ගබඩාවට ප්‍රවේශය
+Metadata schema|පාරදත්ත ආකෘතිය
+Refresh after reconnecting your drive.|ධාවකය යළි සබඳා යාවත්කාලීන කරන්න.
+Portable Windows application  ·  x64|ගෙන යා හැකි Windows යෙදුමක්  ·  x64
+Independent, unofficial application.|ස්වාධීන, නිල නොවන යෙදුමකි.
+Unaffiliated with OpenAI, Microsoft or GitHub.|OpenAI, Microsoft හෝ GitHub සමඟ සම්බන්ධ නැත.
+No license has been established.|බලපත්‍රයක් තවම තීරණය කර නැත.
+Open VS Code and sign in through the official Codex extension.|VS Code විවෘත කර නිල Codex දිගුවෙන් පිවිසෙන්න.
+Your profile settings will be kept separately.|පැතිකඩ සැකසුම් වෙන වෙනම සුරැකේ.
+Sign-in status available in VS Code. Account isolation unverified.|පිවිසුම VS Code තුළ බලන්න. ගිණුම් වෙන්වීම තහවුරු නැත.
+Local details include personal paths. Share only the safe summary.|පෞද්ගලික මාර්ග ඇත. ආරක්ෂිත සාරාංශය පමණක් බෙදාගන්න.
+%d min ago|මිනිත්තු %d කට පෙර
+%d hr ago|පැය %d කට පෙර
+Legacy|පැරණි
+Indigo|ඉන්ඩිගෝ
+Purple|දම්
+Pink|රෝස
+Red|රතු
+Orange|තැඹිලි
+Green|කොළ
+Teal|නිල් කොළ
+Blue|නිල්
+Amber|කහ
+Violet|දම්
+Cannot read portable metadata. Try the last validated backup? Damaged files will be preserved.|පාරදත්ත කියවිය නොහැක. අවසන් වලංගු පිටපත භාවිත කරන්නද? හානි වූ ගොනු සුරැකේ.
+Create VS Code settings for |VS Code සැකසුම් සාදන්නද
+Profile settings created.|පැතිකඩ සැකසුම් සාදන ලදී.
+Unable to open the browser.|බ්‍රවුසරය විවෘත කළ නොහැක.
+Copied a summary without personal details or paths.|පුද්ගලික තොරතුරු හෝ මාර්ග නැති සාරාංශය පිටපත් කළා.
+System tray unavailable. Closing will exit.|පද්ධති තැටිය නැත. වැසූ විට යෙදුම නවතී.
+Unable to save window and selection preferences.|කවුළුව හා තේරීම් සුරැකිය නොහැක.
+Optional local backup file (.json)|දේශීය පිටපත (.json)
+Local shortcuts  ·  Ctrl + one key from N F G K L P J M U ,|කෙටිමං  ·  Ctrl + එක් යතුරක් N F G K L P J M U ,
+↑ ↓   ·   Navigate     /     Home, End, PgUp, PgDn|↑ ↓   ·   මාරු වන්න     /     Home, End, PgUp, PgDn
+Repository ↗|Repository ↗
+Sign in through the official Codex extension after opening VS Code.|VS Code විවෘත කර නිල Codex දිගුවෙන් පිවිසෙන්න.
+Choose the Codex icon or press Ctrl+Shift+P in VS Code and run|Codex සලකුණ හෝ VS Code තුළ Ctrl+Shift+P ඔබා මෙය ධාවනය කරන්න
+Choose Locate VS Code and select Stable Code.exe.|VS Code සොයන්න තෝරා Stable Code.exe තෝරන්න.
+Install openai.chatgpt using VS Code’s CLI in the shared extensions directory?|VS Code CLI මගින් පොදු දිගු ෆෝල්ඩරයට openai.chatgpt ස්ථාපනය කරන්නද?
+Codex files were not verified. Open VS Code to install the official extension manually?|Codex ගොනු තහවුරු නැත. නිල දිගුව ස්ථාපනයට VS Code විවෘත කරන්නද?
+Launch request sent to VS Code.|විවෘත කිරීමේ ඉල්ලීම VS Code වෙත යැවීය.
+Select a recent folder to forget.|ඉවත් කිරීමට මෑත ෆෝල්ඩරයක් තෝරන්න.
+No numbered legacy folders found.|අංක සහිත පැරණි ෆෝල්ඩර නැත.
+Discard unsaved profile edits and open GitHub preferences?|සුරැකී නැති වෙනස්කම් ඉවත දමා GitHub සැකසුම් විවෘත කරන්නද?
+Try a different name or folder path.|වෙනත් නමක් හෝ ෆෝල්ඩර මාර්ගයක් යොදන්න.
+invalid profile color or GitHub username|පැතිකඩ වර්ණය හෝ GitHub නම වැරදියි
+invalid profile style|පැතිකඩ හැඩය වලංගු නැත
+enter a valid profile name|වලංගු පැතිකඩ නමක් යොදන්න
+profile name already in use|පැතිකඩ නම භාවිතයේ ඇත
+choose an absolute Windows folder without traversal|සම්පූර්ණ Windows ෆෝල්ඩර මාර්ගයක් තෝරන්න
+project must be a directory|ව්‍යාපෘතිය සඳහා ෆෝල්ඩරයක් අවශ්‍යයි
+Checking GitHub CLI accounts…|GitHub CLI ගිණුම් පරීක්ෂා කරමින්…
+Reading local Git metadata…|දේශීය Git දත්ත කියවමින්…
+Creating worktree…|worktree සාදමින්…
+Starting clone…|පිටපත් කිරීම අරඹමින්…
+existing VS Code settings preserved. Edit them in VS Code to keep comments and unrelated keys|දැනට ඇති VS Code සැකසුම් සුරැකේ. අදහස් හා වෙනත් සැකසුම් රැකීමට VS Code තුළ සකසන්න.
+A different profile launched this folder and its editor is still running.|වෙනත් පැතිකඩකින් මෙම ෆෝල්ඩරය විවෘත කර ඇති අතර එහි සංස්කාරකය තවමත් ක්‍රියාත්මකයි.
+A profile preference cannot guarantee private repository access.|පැතිකඩ අභිරුචියකින් පෞද්ගලික repository ප්‍රවේශය සහතික නොවේ.
+Apply an author separately from a project's Git repository view.|ව්‍යාපෘතියේ Git repository පිටුවෙන් කර්තෘ වෙනම යොදන්න.
+Cannot copy the summary. Try again.|සාරාංශය පිටපත් කළ නොහැක. නැවත උත්සාහ කරන්න.
+Check the drive, network connection or folder permissions.|ධාවකය, ජාල සම්බන්ධතාව හෝ ෆෝල්ඩර අවසර පරීක්ෂා කරන්න.
+Choose a complete pair that has not been imported.|තවම ගෙන්වා නැති සම්පූර්ණ යුගලයක් තෝරන්න.
+Choose a profile for this repository first.|මුලින්ම මෙම repository සඳහා පැතිකඩක් තෝරන්න.
+Choose a profile to launch or manage its assignment.|විවෘත කිරීමට හෝ සබැඳිය වෙනස් කිරීමට පැතිකඩක් තෝරන්න.
+Choose a profile with a saved author name and email in GitHub preferences.|GitHub අභිරුචිවල කර්තෘ නම හා ඊමේල් සුරැකි පැතිකඩක් තෝරන්න.
+Clear global history? Pinned projects stay visible.|පොදු ඉතිහාසය මකන්නද? රඳවා ඇති ව්‍යාපෘති පෙනෙයි.
+Clone by URL|URL මගින් පිටපත් කරන්න
+Copy URL|URL පිටපත් කරන්න
+Copy repository URL|repository URL පිටපත් කරන්න
+Create a profile from the Profiles dashboard first.|මුලින්ම පැතිකඩ පිටුවෙන් පැතිකඩක් සාදන්න.
+Creates a new branch and linked working directory.|නව branch එකක් හා සබැඳි ක්‍රියාකාරී ෆෝල්ඩරයක් සාදයි.
+Desktop shortcut created.|ඩෙස්ක්ටොප් කෙටිමඟ සාදන ලදී.
+Drop one project folder at a time.|වරකට එක් ව්‍යාපෘති ෆෝල්ඩරයක් පමණක් දමන්න.
+Enter a number from 1 to 1000.|1 සිට 1000 දක්වා අංකයක් යොදන්න.
+Folder is available.|ෆෝල්ඩරය තිබේ.
+Git author, CLI login, VS Code session and Git transport can differ.|Git කර්තෘ, CLI පිවිසුම, VS Code සැසිය හා Git transport වෙනස් විය හැක.
+Git completed but the library could not be updated. The new folder was preserved. Check Projects before retrying|Git අවසන් විය, නමුත් එකතුව යාවත්කාලීන කළ නොහැකි විය. නව ෆෝල්ඩරය සුරැකිණි. නැවත උත්සාහයට පෙර ව්‍යාපෘති පරීක්ෂා කරන්න
+Git repository…|Git repository…
+GitHub settings ↗|GitHub සැකසුම් ↗
+HTTPS uses Git Credential Manager. Verify the transport account.|HTTPS සඳහා Git Credential Manager භාවිත වේ. transport ගිණුම තහවුරු කරන්න.
+History limit for global and profile lists (1–1000)|පොදු හා පැතිකඩ ඉතිහාස සීමාව (1–1000)
+Index and working tree status   ·   local files only|Index හා working tree තත්ත්වය   ·   දේශීය ගොනු පමණි
+Install Git for Windows for local status, clone and worktrees.|දේශීය තත්ත්වය, clone හා worktree සඳහා Git for Windows ස්ථාපනය කරන්න.
+Locate a moved folder to update its saved references.|සුරැකි සබැඳි යාවත්කාලීන කිරීමට මාරු කළ ෆෝල්ඩරය සොයන්න.
+New local folder  ·  browse for the parent or enter the full path|නව දේශීය ෆෝල්ඩරය  ·  මාපිය ෆෝල්ඩරය තෝරන්න හෝ සම්පූර්ණ මාර්ගය යොදන්න
+No project markers found in the selected folders.|තෝරාගත් ෆෝල්ඩරවල ව්‍යාපෘති ලකුණු හමු නොවීය.
+No recent projects yet.|තවම මෑත ව්‍යාපෘති නැත.
+No repository data has been requested.|repository දත්ත තවම ඉල්ලා නැත.
+No supported credential-free GitHub URL.|පිවිසුම් දත්ත රහිත සහාය දක්වන GitHub URL එකක් නැත.
+Only the reference is saved. Your files stay in place.|සබැඳිය පමණක් සුරැකේ. ඔබේ ගොනු එලෙසම පවතී.
+Open VS Code    ·    Ctrl+Shift+G for Source Control|VS Code අරින්න    ·    Source Control සඳහා Ctrl+Shift+G
+Open on GitHub ↗|GitHub හි අරින්න ↗
+Open the official GitHub CLI web login in a separate console?\n\nThis can change the active CLI account and host protocol. Decline Git setup. GitHub CLI can fall back to a plain-text file if OS storage is unavailable. Continue only with a working credential store. Refresh afterward.|නිල GitHub CLI වෙබ් පිවිසුම වෙනම console එකක විවෘත කරන්නද?\n\nමෙයින් සක්‍රිය CLI ගිණුම හා host protocol වෙනස් විය හැක. Git setup ප්‍රතික්ෂේප කරන්න. පද්ධති ගබඩාව නොමැති නම් GitHub CLI සරල පෙළ ගොනුවක් භාවිත කළ හැක. ක්‍රියා කරන credential store එකක් ඇත්නම් පමණක් ඉදිරියට යන්න. පසුව යාවත්කාලීන කරන්න.
+Partial scan. Some folders were inaccessible or the limit was reached.|අර්ධ පරීක්ෂාවකි. සමහර ෆෝල්ඩරවලට ප්‍රවේශ විය නොහැකි විය හෝ සීමාවට ළඟා විය.
+Preferences never switch accounts or select Git credentials.|අභිරුචිවලින් ගිණුම් මාරු කිරීමක් හෝ Git පිවිසුම් තේරීමක් නොවේ.
+Preferred Codex profile  ·  optional|ප්‍රියතම Codex පැතිකඩ  ·  අත්‍යවශ්‍ය නැත
+Preferred GitHub login  ·  optional, without @|ප්‍රියතම GitHub පරිශීලක නම  ·  අත්‍යවශ්‍ය නැත, @ රහිතව
+Project path copied.|ව්‍යාපෘති මාර්ගය පිටපත් කළා.
+Projects  →  More options  →  Git repository|ව්‍යාපෘති  →  තවත් විකල්ප  →  Git repository
+Projects can be shared by several local profiles.|දේශීය පැතිකඩ කිහිපයකට ව්‍යාපෘති බෙදාගත හැක.
+Projects without a local folder will be skipped: %d|දේශීය ෆෝල්ඩරයක් නැති ව්‍යාපෘති මඟ හරිනු ලැබේ: %d
+Reconnect every project before replacing.|ප්‍රතිස්ථාපනයට පෙර සියලු ව්‍යාපෘති යළි සබඳන්න.
+Reducing the limit trims existing history. Pins stay visible.|සීමාව අඩු කළ විට පවතින ඉතිහාසය කෙටි වේ. රඳවා ඇති ඒවා පෙනෙයි.
+Repository URL copied.|repository URL පිටපත් කළා.
+Search VS Code Extensions for openai.chatgpt.|VS Code Extensions තුළ openai.chatgpt සොයන්න.
+Select a profile for this action.|මෙම ක්‍රියාව සඳහා පැතිකඩක් තෝරන්න.
+Select a verified login to save it as a profile preference.|පැතිකඩ අභිරුචියක් ලෙස සුරැකීමට තහවුරු කළ පිවිසුමක් තෝරන්න.
+Select at least one folder.|අවම වශයෙන් එක් ෆෝල්ඩරයක් තෝරන්න.
+Select folders to import. Existing entries are preserved.|ගෙන්වීමට ෆෝල්ඩර තෝරන්න. ඇති ඇතුළත් කිරීම් සුරැකේ.
+Stored locally in portable metadata. These fields do not sign you in.|දේශීය පාරදත්තවල සුරැකේ. මෙම ක්ෂේත්‍රවලින් පිවිසීමක් නොවේ.
+Switch accounts. Keep coding.|ගිණුම් මාරු කරන්න. කේත ලිවීම දිගටම කරගෙන යන්න.
+The folder may have closed. Simultaneous edits can conflict.|ෆෝල්ඩරය වසා තිබිය හැක. එකවර සංස්කරණ ගැටිය හැක.
+This profile is unavailable. Refresh and choose another.|මෙම පැතිකඩ නොමැත. යාවත්කාලීන කර වෙනත් එකක් තෝරන්න.
+Trim global and profile histories to the new limit?|පොදු හා පැතිකඩ ඉතිහාස නව සීමාවට කෙටි කරන්නද?
+Use Refresh status in GitHub to choose how to proceed.|ඉදිරියට යන ආකාරය තෝරීමට GitHub හි යළි පරීක්ෂා කරන්න.
+Use only a login and author details. Keep credentials out of preferences.|පරිශීලක නම හා කර්තෘ විස්තර පමණක් යොදන්න. පිවිසුම් රහස් අභිරුචිවලට එක් නොකරන්න.
+Windows could not create the shortcut|Windows හට කෙටිමඟ සෑදිය නොහැකි විය
+Windows could not open your browser.|Windows හට බ්‍රවුසරය විවෘත කළ නොහැකි විය.
+Worktrees share repository configuration and Git objects.|Worktree අතර repository සැකසුම් හා Git objects බෙදාගැනේ.
+You can cancel this operation. Partial files may remain.|මෙම ක්‍රියාව අවලංගු කළ හැක. අර්ධ ගොනු ඉතිරි විය හැක.
+choose a valid absolute folder|වලංගු සම්පූර්ණ ෆෝල්ඩර මාර්ගයක් තෝරන්න
+could not open Explorer|Explorer විවෘත කළ නොහැකි විය
+desktop unavailable|ඩෙස්ක්ටොප් නොමැත
+expected a folder or --profile ID and folder|ෆෝල්ඩරයක් හෝ --profile ID සහ ෆෝල්ඩරයක් අපේක්ෂිතයි
+select a standard Stable Code.exe without a portable data directory|portable data ෆෝල්ඩරයක් නැති සම්මත Stable Code.exe තෝරන්න
+Yes|ඔව්
+No|නැත
+＋  Add project|＋  ව්‍යාපෘතිය එක් කරන්න

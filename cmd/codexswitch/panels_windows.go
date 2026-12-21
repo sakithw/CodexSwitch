@@ -1,18 +1,26 @@
 package main
 
 import (
-	"codexswitch/internal/detection"
 	"fmt"
 	"strings"
 )
 
 func checkLabel(on bool, label string) string {
+	label = tr(label)
 	if on {
 		return "✓   " + label
 	}
 	return "○   " + label
 }
 func dialog(d canvas) {
+	switch page {
+	case "settings":
+		settingsView(d)
+		return
+	case "personal", "export", "restore":
+		extraPanel(d)
+		return
+	}
 	if strings.HasPrefix(page, "gh") {
 		ghPanel(d)
 		return
@@ -94,26 +102,6 @@ func dialog(d canvas) {
 			d.text(x, y+420, w, 22, "Sign in through the official Codex extension after opening VS Code.", 13, ui.muted)
 		}
 		submit(save, map[string]string{"new": "Create profile", "edit": "Save changes", "duplicate": "Duplicate profile"}[page])
-	case "settings":
-		txt("Appearance", 46)
-		for i, s := range []string{"System", "Light", "Dark"} {
-			btn(themeBase+i, s, active(theme == []string{"system", "light", "dark"}[i]), i*112, 73, 104)
-		}
-		btn(keep, checkLabel(stay, "Keep CodexSwitch open after launch"), active(stay), 0, 122, 306)
-		d.text(x, y+171, w, 23, "Dependencies", -16, ui.text)
-		for i, t := range []detection.Tool{tools.Code, tools.Extension, tools.Git, tools.GH, tools.Codex} {
-			a := i % 2 * (w / 2)
-			d.text(x+a, y+199+i/2*25, w/2, 24, []string{"VS Code", "Codex files", "Git", "GitHub CLI", "Codex CLI"}[i]+"   ·   "+state(t), 14, ui.muted)
-		}
-		d.text(x+w/2, y+249, w/2, 24, "Authentication unknown", 13, ui.muted)
-		btn(refresh, "Refresh", "", 0, 284, 95)
-		btn(locate, "Locate VS Code…", "", 104, 284, 158)
-		btn(market, "Marketplace", "", 271, 284, 121)
-		btn(install, "Install Codex", "", 401, 284, w-401)
-		d.text(x, y+339, w, 23, "Profiles", -16, ui.text)
-		btn(legacy, "Import legacy profiles", "", 0, 369, 188)
-		d.text(x, bottom-18, w, 24, "CodexSwitch  "+version, -15, ui.text)
-		d.text(x, bottom+9, w, 22, "Independent, unofficial app. Not affiliated with OpenAI or Microsoft.", 13, ui.muted)
 	case "menu":
 		txt("Current project", 46)
 		d.text(x, y+73, w, 24, project(current), 14, ui.text)

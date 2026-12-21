@@ -15,7 +15,7 @@ The v0.7.0-dev dashboard lets you search profiles, filter favorites and launch V
 1. Put CodexSwitch.exe in a writable folder. It creates a portable Data directory beside itself.
 2. Choose **Create first profile**. Enter a name, choose a color and optionally browse for a default project. Alternatively, choose **Import existing profiles** and select a complete pair.
 3. Use **Change project** or drop one folder onto its profile card. Select **Set as default** if desired and confirm with **Use project**.
-4. Choose **Open VS Code**. Sign in through the official extension in the editor. To start additional profiles, turn on **Keep CodexSwitch open after launch** in Settings.
+4. Choose **Open VS Code**. Sign in through the official extension in the editor. To start additional profiles, turn on **Keep open after launch** in Settings → General.
 
 See the [VS Code guide](docs/VSCODE_INTEGRATION.md) and [profile storage guide](docs/PROFILE_ENGINE.md). A local label does not verify a signed-in account.
 
@@ -31,10 +31,11 @@ Scope is limited to OpenAI Codex, VS Code and GitHub. **GitHub** lets you verify
 
 Local projects work offline without Git or GitHub CLI. A preferred login never switches credentials. Read the [GitHub integration guide](docs/GITHUB_INTEGRATION.md) before connecting accounts or using private repositories.
 
-## Planned features
+## Personalization and portability
 
-- English/Sinhala localization and credential-free settings backups.
-- Optional system tray mode in a future release.
+Open [Settings](docs/SETTINGS.md) to customize profile cards, shortcuts, themes, startup and optional tray behavior. [English and Sinhala](docs/LOCALIZATION.md) are built in. Some technical messages remain in English.
+
+Use [Backup and restore](docs/BACKUP_RESTORE.md) to transfer selected metadata. Review free text before sharing and reconnect project folders locally. Read [Moving CodexSwitch](docs/PORTABILITY.md) before changing PCs. Sign-in may be required again.
 
 ## System requirements
 

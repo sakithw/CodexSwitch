@@ -63,6 +63,16 @@ See [project management](docs/PROJECT_MANAGEMENT.md). Phase 5 account verificati
 
 See [GitHub integration](docs/GITHUB_INTEGRATION.md). Concurrent account isolation remains unverified.
 
+## Phase 8 settings and portable management
+
+- [x] Add section navigation, appearance, profile styles, shortcuts and optional tray mode.
+- [x] Embed English and Sinhala UI text with English fallback.
+- [x] Add allowlisted transfer, local reconnection, rollback and sanitized diagnostics.
+- [x] Exercise settings, tray shutdown and performance using temporary catalogs.
+- [ ] Review remaining English messages with Sinhala speakers and validate additional display scales.
+
+See [Settings](docs/SETTINGS.md) and [Portability](docs/PORTABILITY.md).
+
 ## Future release validation
 - [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.
 - [ ] Validate portable operation, security boundaries, and upgrade behavior.

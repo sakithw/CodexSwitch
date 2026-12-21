@@ -15,6 +15,9 @@ import (
 )
 
 type Preferences struct {
+	Group          string `json:"group,omitempty"`
+	Symbol         string `json:"symbol,omitempty"`
+	Order          int    `json:"order,omitempty"`
 	AuthorName     string `json:"authorName,omitempty"`
 	AuthorEmail    string `json:"authorEmail,omitempty"`
 	Name           string `json:"name"`
@@ -92,6 +95,9 @@ func validate(ps []Profile) error {
 		names[name] = true
 		if err := ValidateAuthor(p.AuthorName, p.AuthorEmail); err != nil {
 			return err
+		}
+		if !validStyle(p.Preferences) {
+			return errors.New("invalid profile style")
 		}
 		if !colorPattern.MatchString(p.Color) || p.GitHub != "" && (!username.MatchString(p.GitHub) || strings.Trim(p.GitHub, "-") != p.GitHub || strings.Contains(p.GitHub, "--")) {
 			return errors.New("invalid profile color or GitHub username")
@@ -303,7 +309,7 @@ func Search(ps []Profile, query string) []Profile {
 	q := strings.ToUpper(strings.TrimSpace(query))
 	var out []Profile
 	for _, p := range ps {
-		if strings.Contains(strings.ToUpper(p.Name+" "+p.Description+" "+p.GitHub), q) {
+		if strings.Contains(strings.ToUpper(p.Name+" "+p.Description+" "+p.Group+" "+p.GitHub), q) {
 			out = append(out, p)
 		}
 	}

@@ -57,6 +57,10 @@ func finish() {
 	case done := <-queue:
 		busy = false
 		done()
+		if exitPending && !busy && window != 0 {
+			exitLauncher()
+			return
+		}
 		if window != 0 {
 			layout()
 		}
@@ -64,6 +68,7 @@ func finish() {
 	}
 }
 func reload(path string) {
+	storageOK = false
 	work(func() (func(), error) {
 		t := detection.Scan(path)
 		if path != "" && t.Code.State != detection.Available {
@@ -71,17 +76,20 @@ func reload(path string) {
 		}
 		s, err := profile.Open()
 		if err != nil {
-			return nil, err
+			return func() { tools = t; notice(err.Error()) }, nil
 		}
-		ps, err := s.List()
+		lib, ps, err := s.ProjectSnapshot()
 		if err != nil {
-			return nil, err
+			if errors.Is(err, profile.ErrVersion) {
+				return nil, err
+			}
+			return func() {
+				if ask("Cannot read portable metadata. Try the last validated backup? Damaged files will be preserved.") {
+					work(func() (func(), error) { e := s.Recover(); return func() { reload(path) }, e })
+				}
+			}, nil
 		}
-		on, err := s.KeepOpen()
-		if err != nil {
-			return nil, err
-		}
-		mode, err := s.Theme()
+		cfg, err := s.Settings()
 		if err != nil {
 			return nil, err
 		}
@@ -89,10 +97,13 @@ func reload(path string) {
 			store = s
 			override = path
 			tools = t
-			stay = on
-			theme = mode
-			applyTheme()
+			library = lib
+			storageOK = true
 			snapshot = ps
+			applyOptions(cfg)
+			if !startupDone {
+				restoreSession()
+			}
 			show(current.ID)
 			startup()
 		}, nil
@@ -106,6 +117,7 @@ func start(installing bool) {
 		return
 	}
 	if tools.Code.State != detection.Available {
+		section = 4
 		openPage("settings")
 		notice("Choose Locate VS Code and select Stable Code.exe.")
 		return
@@ -145,16 +157,21 @@ func runRequest(req launcher.Request, allow bool) {
 		if installing {
 			return func() { reload(override) }, nil
 		}
-		if !stay {
-			return func() { user32.NewProc("DestroyWindow").Call(window) }, nil
+		if !stay && !trayActive {
+			return func() { chosen[req.ID] = path; closeLauncher() }, nil
 		}
-		ps, err := store.List()
+		lib, ps, err := store.ProjectSnapshot()
 		if err != nil {
 			return nil, err
 		}
 		return func() {
+			library = lib
 			snapshot = ps
 			show(req.ID)
+			if !stay {
+				closeLauncher()
+				return
+			}
 			info = "Launch request sent to VS Code."
 			layout()
 		}, nil
@@ -179,6 +196,8 @@ func openPage(target string) {
 		return
 	}
 	switch target {
+	case "settings", "personal":
+		settingInputs()
 	case "new", "edit", "duplicate":
 		p := current
 		if target == "new" {
@@ -278,6 +297,7 @@ func saveProfile() {
 		}
 		if id == "" {
 			if page == "duplicate" {
+				v.Group, v.Symbol, v.Order = p.Group, p.Symbol, p.Order
 				v.GitHub = p.GitHub
 				v.AuthorName = p.AuthorName
 				v.AuthorEmail = p.AuthorEmail
@@ -286,6 +306,7 @@ func saveProfile() {
 			return added.ID, err
 		}
 		return id, store.Update(id, func(pref *profile.Preferences) {
+			v.Group, v.Symbol, v.Order = pref.Group, pref.Symbol, pref.Order
 			v.GitHub = pref.GitHub
 			v.AuthorName = pref.AuthorName
 			v.AuthorEmail = pref.AuthorEmail
@@ -369,13 +390,17 @@ func command(id, n int) {
 		return
 	}
 	info = ""
+	if id >= sectionBase && id < 900 && !strings.HasPrefix(page, "gh") {
+		settingAction(id)
+		return
+	}
 	if id == ghNav {
 		ghProfile = current
 		openPage("ghHome")
 		return
 	}
 	if id == ghPrefs {
-		if (get(name) != current.Name || get(description) != current.Description || get(folder) != current.DefaultProject || picked != current.Color || starred != current.Favorite) && !ask("Discard unsaved profile edits and open GitHub preferences?") {
+		if page == "edit" && (get(name) != current.Name || get(description) != current.Description || get(folder) != current.DefaultProject || picked != current.Color || starred != current.Favorite) && !ask("Discard unsaved profile edits and open GitHub preferences?") {
 			return
 		}
 		ghProfile = current
@@ -422,7 +447,7 @@ func command(id, n int) {
 		return
 	case id >= themeBase && id < themeBase+3:
 		t := []string{"system", "light", "dark"}[id-themeBase]
-		work(func() (func(), error) { err := store.SetTheme(t); return func() { theme = t; applyTheme() }, err })
+		changeOptions(func(v *profile.Settings) { v.Theme = t })
 		return
 	}
 	switch id {
@@ -439,8 +464,16 @@ func command(id, n int) {
 			notice("Copied a summary without personal details or paths.")
 		}
 	case settings:
+		section = 0
+		if page == "setup" {
+			section = 4
+		}
 		openPage("settings")
 	case cancel:
+		if page == "personal" || page == "export" || page == "restore" {
+			openPage("settings")
+			return
+		}
 		openPage("")
 	case add:
 		openPage("new")
@@ -458,7 +491,7 @@ func command(id, n int) {
 	case save:
 		saveProfile()
 	case remove:
-		if ask("Remove " + p.Name + "? Project files and authentication directories will be preserved.") {
+		if prefs.SkipProfilePrompt || ask(tr("Remove ")+p.Name+tr("? Project files and authentication directories will be preserved.")) {
 			change(func() (string, error) { return "", store.Remove(p.ID) })
 		}
 	case all, stars:

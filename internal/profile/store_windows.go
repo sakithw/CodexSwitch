@@ -14,11 +14,6 @@ import (
 )
 
 type Store struct{ data, local, user, roaming string }
-type settings struct {
-	Version  int    `json:"version"`
-	KeepOpen bool   `json:"keepOpen,omitempty"`
-	Theme    string `json:"theme,omitempty"`
-}
 type catalog struct {
 	Library  *Library  `json:"library,omitempty"`
 	Version  int       `json:"version"`
@@ -128,6 +123,9 @@ func (s *Store) locked(f func() error) error {
 	if ok, _, e := lockFileEx.Call(file.Fd(), 2, 0, 1, 0, uintptr(unsafe.Pointer(&offset))); ok == 0 {
 		return fmt.Errorf("cannot lock portable data: %w", e)
 	}
+	if err := s.rollbackPending(); err != nil {
+		return err
+	}
 	return f()
 }
 
@@ -136,7 +134,7 @@ func read(path string, dst any) error {
 	if err != nil {
 		return fmt.Errorf("cannot read %s: %w", filepath.Base(path), err)
 	}
-	var head settings
+	var head struct{ Version int }
 	if !utf8.Valid(b) || json.Unmarshal(b, &head) != nil || head.Version == 0 {
 		return fmt.Errorf("damaged %s; check the backup", filepath.Base(path))
 	}
@@ -147,6 +145,9 @@ func read(path string, dst any) error {
 	dec.DisallowUnknownFields()
 	if dec.Decode(dst) != nil || dec.Decode(new(any)) != io.EOF {
 		return fmt.Errorf("invalid fields in %s", filepath.Base(path))
+	}
+	if cfg, ok := dst.(*settings); ok {
+		return cfg.Validate()
 	}
 	if c, ok := dst.(*catalog); ok {
 		if c.Profiles == nil {
@@ -234,6 +235,9 @@ func (s *Store) updateSettings(edit func(*settings)) error {
 			return err
 		}
 		edit(&cfg)
+		if err := cfg.Validate(); err != nil {
+			return err
+		}
 		return atomicWrite(path, cfg)
 	})
 }
