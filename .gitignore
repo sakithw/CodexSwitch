@@ -2,6 +2,7 @@
 /legacy/
 
 # Build artifacts
+/assets/CodexSwitch.ico
 /.cache/
 /dist/
 /build/

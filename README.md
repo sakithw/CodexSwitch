@@ -2,34 +2,53 @@
 
 **Switch accounts. Keep coding.**
 
-CodexSwitch is an independent, unofficial, free and open-source project planned as a portable native Windows app for organizing Codex profiles and launching separate VS Code environments. It is not affiliated with or endorsed by OpenAI, GitHub, or Microsoft.
+CodexSwitch is an independent, unofficial, portable native Windows app for organizing Codex profiles and launching separate VS Code environments. It is not affiliated with or endorsed by OpenAI, GitHub, or Microsoft.
 
 ## Development status
 
-Early development. The current code is only a basic native window skeleton. Profile management, account authentication, VS Code launching, GitHub integration, localization, and all other planned features are not implemented yet.
+The v0.7.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
 
-## Planned features
+**Account isolation remains unverified.** Two temporary VS Code windows received separate project folders, user data and Codex homes. See the [authentication findings](docs/AUTHENTICATION.md) and [manual test](docs/AUTHENTICATION_TEST.md).
 
-- Manage multiple Codex profiles with separate `CODEX_HOME` and VS Code user-data directories.
-- Share VS Code extensions and run multiple instances.
-- Select projects and remember recent folders.
-- Detect dependencies and import safe settings from legacy launchers.
-- Use supported authentication mechanisms and optional GitHub account workflows.
-- Profile colors, themes, English/Sinhala localization, shortcuts, and credential-free settings backups.
-- Optional system tray mode in a future release.
+## First launch
+
+1. Put CodexSwitch.exe in a writable folder. It creates a portable Data directory beside itself.
+2. Choose **Create first profile**. Enter a name, choose a color and optionally browse for a default project. Alternatively, choose **Import existing profiles** and select a complete pair.
+3. Use **Change project** or drop one folder onto its profile card. Select **Set as default** if desired and confirm with **Use project**.
+4. Choose **Open VS Code**. Sign in through the official extension in the editor. To start additional profiles, turn on **Keep open after launch** in Settings → General.
+
+See the [VS Code guide](docs/VSCODE_INTEGRATION.md) and [profile storage guide](docs/PROFILE_ENGINE.md). A local label does not verify a signed-in account.
+
+## Project library
+
+Open **Projects** to add or discover folders, search by name or path, and choose a preferred profile for one-click launch. Use **Recent** to pin projects or manage global history. From a profile, choose **Change project → Library**. The [project guide](docs/PROJECT_MANAGEMENT.md) covers keyboard navigation, shortcuts, simultaneous editing warnings and missing folders.
+
+Project metadata shares the portable profile catalog. Back up that catalog before upgrading. Earlier builds may reject the extended schema. Removing a library entry preserves all project files.
+
+## Optional GitHub and Git tools
+
+Scope is limited to OpenAI Codex, VS Code and GitHub. **GitHub** lets you verify CLI accounts on demand, save profile preferences, browse accessible repositories or clone by HTTPS. **Projects → … → Git repository** shows local changes, branch, upstream counts and authors. Fetch, repository-local author changes and worktree creation require explicit confirmation.
+
+Local projects work offline without Git or GitHub CLI. A preferred login never switches credentials. Read the [GitHub integration guide](docs/GITHUB_INTEGRATION.md) before connecting accounts or using private repositories.
+
+## Personalization and portability
+
+Open [Settings](docs/SETTINGS.md) to customize profile cards, shortcuts, themes, startup and optional tray behavior. [English and Sinhala](docs/LOCALIZATION.md) are built in. Some technical messages remain in English.
+
+Use [Backup and restore](docs/BACKUP_RESTORE.md) to transfer selected metadata. Review free text before sharing and reconnect project folders locally. Read [Moving CodexSwitch](docs/PORTABILITY.md) before changing PCs. Sign-in may be required again.
 
 ## System requirements
 
 - Windows 10 or 11, x64.
-- Developers: current stable Go for Windows x64. Go is not required by users of a future standalone release.
-- VS Code and Git will be needed for planned launch and integration features, but are not required by the present skeleton.
+- Developers need Go 1.26 or later and MinGW GNU windres.exe on PATH for the build scripts. The standalone executable needs neither tool.
+- Standard VS Code Stable for launching. Install the official OpenAI extension for Codex. Git, GitHub CLI and standalone Codex CLI are optional.
 
 ## Development and build
 
 Clone the project, install Go, then from PowerShell run:
 
 ```powershell
-. scripts\build.ps1
+.\scripts\build.ps1
 ```
 
 The command builds `dist\CodexSwitch.exe`. For an optimized release-style binary:
@@ -38,7 +57,7 @@ The command builds `dist\CodexSwitch.exe`. For an optimized release-style binary
 .\scripts\release.ps1
 ```
 
-The release script strips symbols and uses the Windows GUI subsystem. Do not treat size or performance targets as achieved until measured. This project currently has no tests for implemented behavior; the native skeleton has not been built in environments without Go.
+Both scripts regenerate the original multi-resolution icon and embed it in the Windows binary. The release script strips symbols and uses the GUI subsystem. Run `go test ./...` for the regression suite. See [performance measurements](docs/PERFORMANCE.md) for benchmark commands and limitations.
 
 ## Security
 

@@ -7,45 +7,73 @@ This roadmap lists planned work; unchecked items are not available features.
 - [x] Add native Win32 window skeleton.
 - [x] Add repeatable development and release scripts.
 - [x] Document architecture, scope, and security boundaries.
-- [ ] Build and verify executable after installing Go.
+- [x] Build and verify the native window opens and closes.
 - [x] [Review the legacy launchers](docs/LEGACY_ANALYSIS.md) through static inspection.
 
 Acceptance: Windows x64 build opens a basic window titled `CodexSwitch`; source and build steps are documented; no credentials or legacy files are altered.
 
 ## Phase 2: configuration and profiles
-- [ ] Define versioned JSON settings and portable storage location.
-- [ ] Implement profile CRUD, favorites, colors, and safe validation.
-- [ ] Add migration/import preview for legacy launcher metadata without executing scripts or copying credentials.
+- [x] Store versioned portable JSON with locking, atomic replacement and explicit recovery.
+- [x] Implement profile CRUD, duplication, favorites, colors, projects, search, sorting and validation.
+- [x] Resolve host state and child environments independently of the GUI.
+- [x] Preview and reference selected legacy folders without executing scripts or copying credentials.
+- [x] Test the [profile engine](docs/PROFILE_ENGINE.md) and [benchmark its operations](docs/PERFORMANCE.md).
 
 Acceptance: profiles persist across restart; malformed config is recoverable; profile removal never removes project folders or authentication material.
 
-## Phase 3: project selection and dependency detection
-- [ ] Add folder picker, recent projects, and drag/drop.
-- [ ] Detect Codex, VS Code, Git, and supported installation variants.
+## Phase 3: functional launcher
+- [x] Add native profile controls, folder picker, recent projects and drag/drop.
+- [x] Detect Codex extension files, VS Code Stable and optional command-line tools.
+- [x] Launch with separate profile paths, shared extensions and filtered process environments.
+- [x] Check handoff, save history and support automatic exit or persistent keep-open mode.
+- [x] Measure the integrated launcher and exercise a temporary VS Code environment.
 
-Acceptance: selection and detection are read-only, with clear explanations for missing tools.
+A user can create a profile, choose a project and open VS Code from the native window. See [verification limits](docs/VSCODE_INTEGRATION.md).
 
-## Phase 4: VS Code launch isolation
-- [ ] Launch with profile-specific `CODEX_HOME` and user-data directory.
-- [ ] Share extensions through supported VS Code CLI options.
-- [ ] Support concurrent instances and profile/window identification.
+## Phase 4: dashboard
+- [x] Add a resizable dashboard, visible profile cards, favorites, search, project selection and dedicated editing and settings views.
+- [x] Add system, light, dark and Windows high-contrast handling, keyboard navigation and the original embedded icon.
+- [x] Capture the interface and measure startup, idle resources and repeated UI interactions.
+- [ ] Exercise keyboard, DPI, drag/drop and concurrent editor workflows on supported Windows versions.
 
-Acceptance: test simultaneous profiles and verify data-directory behavior; document observed credential boundaries and limitations.
+The dashboard identifies local profiles. Cross-device, accessibility and simultaneous authenticated editor checks remain part of release validation. See [UI design](docs/UI_DESIGN.md).
 
-## Phase 5: authentication and GitHub
-- [ ] Integrate official Codex authentication entry points without handling passwords/tokens.
-- [ ] Design optional multi-account GitHub integration around supported GitHub tooling and explicit user actions.
+## Phase 5 authentication and environment verification
+- [x] Guide manual sign-in through the official Codex extension and add on-demand diagnostics with a safe summary.
+- [x] Verify environment separation in controlled children and two live VS Code windows.
+- [ ] Complete [two-account authentication tests](docs/AUTHENTICATION_TEST.md), including persistence and approved independent sign-out.
 
-Acceptance: no raw secrets enter app configuration, logs, or backups; no automatic global Git identity changes.
+## Phase 6 project management
 
-## Phase 6: usability and portability
-- [ ] Add light/dark themes and English/Sinhala localization.
-- [ ] Add credential-free settings backup/restore and optional desktop shortcuts.
-- [ ] Consider optional tray mode.
+Scope is limited to OpenAI Codex, VS Code and GitHub.
 
-Acceptance: backup inspection confirms credentials are absent; UI is usable by non-technical users and supports both locales.
+- [x] Add a searchable project library, profile associations, preferences and recent projects.
+- [x] Support explicit discovery, offline recovery, launch warnings, folder arguments and optional Windows shortcuts.
+- [x] Preserve earlier profile history and store library changes atomically.
 
-## Phase 7: release validation
+See [project management](docs/PROJECT_MANAGEMENT.md). Phase 5 account verification remains pending.
+
+## Phase 7 optional GitHub integration
+
+- [x] Add explicit CLI account checks, browser login handoff and per-profile author and login preferences.
+- [x] Add on-demand repository pages, visibility filters, search and reviewed HTTPS cloning.
+- [x] Add local status, change lists, reviewed fetch, local author updates and linked worktrees.
+- [x] Test with disposable Git repositories and mocked GitHub responses.
+- [ ] Validate live account, private repository and transport behavior with authorized test accounts.
+
+See [GitHub integration](docs/GITHUB_INTEGRATION.md). Concurrent account isolation remains unverified.
+
+## Phase 8 settings and portable management
+
+- [x] Add section navigation, appearance, profile styles, shortcuts and optional tray mode.
+- [x] Embed English and Sinhala UI text with English fallback.
+- [x] Add allowlisted transfer, local reconnection, rollback and sanitized diagnostics.
+- [x] Exercise settings, tray shutdown and performance using temporary catalogs.
+- [ ] Review remaining English messages with Sinhala speakers and validate additional display scales.
+
+See [Settings](docs/SETTINGS.md) and [Portability](docs/PORTABILITY.md).
+
+## Future release validation
 - [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.
 - [ ] Validate portable operation, security boundaries, and upgrade behavior.
 

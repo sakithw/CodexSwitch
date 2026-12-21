@@ -1,12 +1,14 @@
 # CodexSwitch development rules
 
 ## Git workflow
-- Use conventional commit messages. Review changes before committing.
-- Keep `main` stable and use `develop` for active development.
-- Never commit credentials or authentication/session data.
-- Never force push or publish a release without explicit approval.
-- Codex may perform local Git operations and commit completed, verified development phases.
-- Codex may push to the authorized repository when requested.
+- Continue development on `develop` and keep `main` stable.
+- Use milestone-based commits. Automatically create a local commit after completing and verifying each significant feature or development phase.
+- Group related minor changes into meaningful commits and avoid unnecessary micro-commits.
+- Review the staged diff before every commit. Never commit broken builds, credentials, authentication or session data, generated binaries, runtime data, or unrelated files.
+- Use conventional commit messages.
+- Push to the authorized GitHub repository only when explicitly requested. Never force push.
+- Never merge into `main` or publish a release without explicit approval.
+- Include the milestone commit hash in completion reports. If no commit was created, say so and identify the current HEAD.
 - Never modify global Git configuration. Use a per-command `safe.directory` exception only for this trusted project path when required.
 - Request execution or network approval when necessary.
 - Never disable sandbox security or change filesystem ownership/permissions without explicit permission.

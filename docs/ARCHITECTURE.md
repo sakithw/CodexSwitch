@@ -2,25 +2,39 @@
 
 ## Application architecture
 
-The initial entry point is `cmd/codexswitch`; it owns the Win32 message loop and creates a standard native window using Windows system calls. Platform-specific code uses Go filename suffixes. Planned responsibilities are configuration persistence (`internal/config`), profile rules (`internal/profile`), process launch (`internal/launcher`), dependency discovery (`internal/detection`), GitHub integration (`internal/github`), UI orchestration (`internal/app`, `internal/ui`), and OS helpers (`internal/platform`). These directories remain empty until their behavior is needed.
+`cmd/codexswitch` owns the Win32 message loop on a locked OS thread. It creates native controls and an STA for the Windows file picker. The [profile engine](PROFILE_ENGINE.md) in `internal/profile` groups validation, storage and environment resolution. Windows file operations live in `store_windows.go`.
 
-The initial GUI uses only Win32 APIs through Go's standard library syscall facilities. There is no UI framework or background service.
+The UI filters a memory snapshot. It disables actions while a worker performs storage, detection or launch work. A buffered channel and posted window message dispatch the result back to the UI thread. No timer monitors applications. `internal/detection` inspects installation metadata and `internal/launcher` handles [process handoff](VSCODE_INTEGRATION.md).
+
+The [dashboard](UI_DESIGN.md) uses standard-library Win32 bindings. The main window dispatches events, the dashboard calculates geometry and visible row slots, and panels share native edit fields and owner-drawn buttons. Fonts and brushes belong to the UI thread. Theme preferences use the existing schema and locked settings update. The resource build uses Go and GNU windres at build time only.
 
 ## Profile isolation
 
-Each profile will have a distinct `CODEX_HOME` path and VS Code user-data directory. The launcher should pass the environment only to the child process and use VS Code's supported `--user-data-dir` and `--extensions-dir` options. A separate `CODEX_HOME` does not establish credential isolation by itself: this must be verified against actual Codex CLI/extension behavior and documented before making security claims.
+Each profile resolves a distinct `CODEX_HOME` and VS Code user-data directory. The launcher sets the environment only on its child and passes `--user-data-dir` and `--extensions-dir` explicitly. Shared extensions and Windows credential services still require account-level verification.
 
 ## Portable storage
 
-Configuration will be versioned JSON, with a future documented policy for writable portable storage and fallback when the executable directory is read-only. Runtime data and credentials must never be committed or included in settings backups. Authentication state belongs to the supported host-side authentication mechanism, not portable configuration.
+The store uses schema 1 under `Data` beside the executable. An unavailable or read-only location produces an error without fallback. Only metadata enters recovery backups. Native state is prepared under the Windows user's local application data. Linked legacy profiles retain their original directories.
+
+## Project management
+
+The [library](PROJECT_MANAGEMENT.md) lives in the same catalog as profiles. A versioned library section stores folder references, profile IDs, optional preferences, history and process identity hints. A single lock protects a consistent snapshot and atomic updates to matching defaults and history. Legacy catalogs migrate in memory and persist on a successful edit.
+
+A Windows directory argument or drop enters the same selection flow as the dashboard. Native Shell links use validated profile IDs and escaped paths. Discovery reads directory entries on a cancellable worker. Launch warnings require a live matching PID and creation time for a different profile. Process reuse limits coverage. Future Git worktrees can each be referenced by their distinct working directories.
 
 ## Authentication boundaries
+
+The launcher filters editor IPC, Node, Git and GitHub overrides in `editorEnvironment`. The profile's `ChildEnv` handles Codex and OpenAI overrides and assigns one resolved home. Product scope is limited to OpenAI Codex, VS Code and GitHub.
+
+`Store.Inspect` resolves metadata and checks directory handles and config file type on demand. The UI combines this snapshot with installation detection. The clipboard formatter takes only boolean observations from the snapshot and fixed labels. No polling, authentication subprocess or persistent diagnostics store is involved. See [authentication evidence](AUTHENTICATION.md).
 
 CodexSwitch must not collect passwords, scrape authentication state, or copy raw tokens. Authentication should be initiated through official supported mechanisms. Profile separation is an organizational and process-launch boundary until testing demonstrates more; the app must not imply otherwise.
 
 ## GitHub integration strategy
 
-GitHub support is deferred. Prefer supported GitHub CLI/account tooling and explicit user actions. Do not automatically rewrite global Git identity or persist credentials in CodexSwitch settings.
+The [optional GitHub integration](GITHUB_INTEGRATION.md) uses installed executables through a Windows process boundary in `internal/github`. Tool discovery is local. Manual status checks project successful CLI account records into memory. The active CLI identity gates each REST page. Repository and account data are never polled. Git for Windows provides local status, worktrees and author configuration. HTTPS transport delegates to Git Credential Manager.
+
+The UI uses the existing single-worker gate and a posted progress message. Only recognized progress fields reach the UI. API cancellation discards in-flight results while allowing CLI credential refresh to finish. Clone requests use a Windows job for cancellation when supported. Login runs in a separate CLI console. Portable profile preferences retain only the optional GitHub login and author fields. No login selection is applied on VS Code launch.
 
 ## Performance strategy
 
@@ -29,6 +43,12 @@ Use an event-driven message loop, no idle polling, and minimal dependencies. Mea
 ## Risks and limitations
 
 - The [legacy launcher review](LEGACY_ANALYSIS.md) documents the launch contract. Implement it in Go without invoking or distributing the original scripts.
-- Go was not installed; this skeleton could not be compiled or measured in this environment.
+- [Measurements](PERFORMANCE.md) cover the integrated launcher on one Windows host.
 - Authentication storage and isolation depend on external Codex/VS Code behavior and need verification.
 - Windows syscall APIs are platform-specific; this initial command is intentionally Windows-only.
+
+## Phase 8
+
+The UI applies validated settings on its message thread. Native notification-area callbacks show the window or build a popup menu on demand. Sibling launchers cooperate on explicit exit using a Windows message scoped by executable path. No polling thread or additional service is needed. The embedded text catalog uses English keys.
+
+Portable transfer uses separate display and folder records. Restore revalidates local folders, updates both metadata files under the existing store lock and uses a flushed rollback journal. See [the recovery protocol](BACKUP_RESTORE.md).
