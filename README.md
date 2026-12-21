@@ -6,7 +6,7 @@ CodexSwitch is an independent, unofficial, free and open-source project planned 
 
 ## Development status
 
-Early development. The current code is only a basic native window skeleton. Profile management, account authentication, VS Code launching, GitHub integration, localization, and all other planned features are not implemented yet.
+The Windows app opens a basic native window. The [profile engine](docs/PROFILE_ENGINE.md) is implemented and tested separately. The window has no profile controls yet. VS Code launching, authentication, GitHub integration and localization remain planned.
 
 ## Planned features
 
@@ -29,7 +29,7 @@ Early development. The current code is only a basic native window skeleton. Prof
 Clone the project, install Go, then from PowerShell run:
 
 ```powershell
-. scripts\build.ps1
+.\scripts\build.ps1
 ```
 
 The command builds `dist\CodexSwitch.exe`. For an optimized release-style binary:
@@ -38,7 +38,7 @@ The command builds `dist\CodexSwitch.exe`. For an optimized release-style binary
 .\scripts\release.ps1
 ```
 
-The release script strips symbols and uses the Windows GUI subsystem. Do not treat size or performance targets as achieved until measured. This project currently has no tests for implemented behavior; the native skeleton has not been built in environments without Go.
+The release script strips symbols and uses the Windows GUI subsystem. Run `go test ./...` for the backend tests. See [performance measurements](docs/PERFORMANCE.md) for benchmark commands and limitations.
 
 ## Security
 

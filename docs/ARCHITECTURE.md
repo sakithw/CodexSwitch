@@ -2,7 +2,7 @@
 
 ## Application architecture
 
-The initial entry point is `cmd/codexswitch`; it owns the Win32 message loop and creates a standard native window using Windows system calls. Platform-specific code uses Go filename suffixes. Planned responsibilities are configuration persistence (`internal/config`), profile rules (`internal/profile`), process launch (`internal/launcher`), dependency discovery (`internal/detection`), GitHub integration (`internal/github`), UI orchestration (`internal/app`, `internal/ui`), and OS helpers (`internal/platform`). These directories remain empty until their behavior is needed.
+`cmd/codexswitch` owns the Win32 message loop. The independent [profile engine](PROFILE_ENGINE.md) in `internal/profile` groups validation, storage and environment resolution so all mutations use the same locked transaction. Its Windows file operations live in `store_windows.go`. The command does not yet import the engine.
 
 The initial GUI uses only Win32 APIs through Go's standard library syscall facilities. There is no UI framework or background service.
 
@@ -12,7 +12,7 @@ Each profile will have a distinct `CODEX_HOME` path and VS Code user-data direct
 
 ## Portable storage
 
-Configuration will be versioned JSON, with a future documented policy for writable portable storage and fallback when the executable directory is read-only. Runtime data and credentials must never be committed or included in settings backups. Authentication state belongs to the supported host-side authentication mechanism, not portable configuration.
+The store uses schema 1 under `Data` beside the executable. An unavailable or read-only location produces an error without fallback. Only metadata enters recovery backups. Native state is prepared under the Windows user's local application data. Linked legacy profiles retain their original directories.
 
 ## Authentication boundaries
 
@@ -29,6 +29,6 @@ Use an event-driven message loop, no idle polling, and minimal dependencies. Mea
 ## Risks and limitations
 
 - The [legacy launcher review](LEGACY_ANALYSIS.md) documents the launch contract. Implement it in Go without invoking or distributing the original scripts.
-- Go was not installed; this skeleton could not be compiled or measured in this environment.
+- [Measurements](PERFORMANCE.md) cover the window binary and separate backend benchmarks. Integrated costs remain unknown.
 - Authentication storage and isolation depend on external Codex/VS Code behavior and need verification.
 - Windows syscall APIs are platform-specific; this initial command is intentionally Windows-only.

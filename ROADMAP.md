@@ -7,15 +7,17 @@ This roadmap lists planned work; unchecked items are not available features.
 - [x] Add native Win32 window skeleton.
 - [x] Add repeatable development and release scripts.
 - [x] Document architecture, scope, and security boundaries.
-- [ ] Build and verify executable after installing Go.
+- [x] Build and verify the native window opens and closes.
 - [x] [Review the legacy launchers](docs/LEGACY_ANALYSIS.md) through static inspection.
 
 Acceptance: Windows x64 build opens a basic window titled `CodexSwitch`; source and build steps are documented; no credentials or legacy files are altered.
 
 ## Phase 2: configuration and profiles
-- [ ] Define versioned JSON settings and portable storage location.
-- [ ] Implement profile CRUD, favorites, colors, and safe validation.
-- [ ] Add migration/import preview for legacy launcher metadata without executing scripts or copying credentials.
+- [x] Store versioned portable JSON with locking, atomic replacement and explicit recovery.
+- [x] Implement profile CRUD, duplication, favorites, colors, projects, search, sorting and validation.
+- [x] Resolve host state and child environments independently of the GUI.
+- [x] Preview and reference selected legacy folders without executing scripts or copying credentials.
+- [x] Test the [profile engine](docs/PROFILE_ENGINE.md) and [benchmark its operations](docs/PERFORMANCE.md).
 
 Acceptance: profiles persist across restart; malformed config is recoverable; profile removal never removes project folders or authentication material.
 
