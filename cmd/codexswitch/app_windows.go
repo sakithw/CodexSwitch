@@ -94,6 +94,7 @@ func reload(path string) {
 			applyTheme()
 			snapshot = ps
 			show(current.ID)
+			startup()
 		}, nil
 	})
 }
@@ -121,13 +122,24 @@ func start(installing bool) {
 	}
 	req := launcher.Request{ID: p.ID, Code: tools.Code.Path, Project: path, PreviousDefault: p.DefaultProject, Install: installing}
 
+	runRequest(req, false)
+}
+
+var pendingLaunch launcher.Request
+
+func runRequest(req launcher.Request, allow bool) {
+	req.AllowConflict = allow
+	installing, path := req.Install, req.Project
 	work(func() (func(), error) {
 		if !installing {
 			if err := profile.CheckProject(path); err != nil {
-				return func() { openPage("project"); problem = "Folder unavailable. Browse to another folder."; layout() }, nil
+				return func() { missingFolder(path, req.ID) }, nil
 			}
 		}
 		if err := runner.Run(store, req); err != nil {
+			if errors.Is(err, launcher.ErrConflict) {
+				return func() { pendingLaunch = req; selected = profile.Project{Path: path}; openPage("libConflict") }, nil
+			}
 			return nil, err
 		}
 		if installing {
@@ -142,7 +154,7 @@ func start(installing bool) {
 		}
 		return func() {
 			snapshot = ps
-			show(p.ID)
+			show(req.ID)
 			info = "Launch request sent to VS Code."
 			layout()
 		}, nil
@@ -158,6 +170,10 @@ func openPage(target string) {
 	updating = true
 	defer func() { updating = false }()
 	layout()
+	if strings.HasPrefix(page, "lib") {
+		libraryInput()
+		return
+	}
 	switch target {
 	case "new", "edit", "duplicate":
 		p := current
@@ -316,6 +332,11 @@ func command(id, n int) {
 	}
 	if n == 0x300 {
 		switch id {
+		case librarySearch:
+			term = get(librarySearch)
+			libraryTop = 0
+			updateMatches()
+			layout()
 		case search:
 			query = get(search)
 			top = 0
@@ -333,6 +354,19 @@ func command(id, n int) {
 		return
 	}
 	info = ""
+	if strings.HasPrefix(page, "lib") {
+		libraryCommand(id)
+		return
+	}
+	if id == recentNav {
+		openLibrary(false)
+		recentOnly = true
+		return
+	}
+	if id == projectsNav || id == libraryPicker {
+		openLibrary(id == libraryPicker)
+		return
+	}
 	if id >= itemBase {
 		i := offset + id - itemBase
 		if page == "legacy" {

@@ -17,8 +17,8 @@ import (
 )
 
 type Request struct {
-	Code, ID, Project, PreviousDefault string
-	MakeDefault, Install               bool
+	Code, ID, Project, PreviousDefault  string
+	AllowConflict, MakeDefault, Install bool
 }
 
 type Launcher struct {
@@ -64,6 +64,15 @@ func (l *Launcher) Run(s *profile.Store, r Request) error {
 	} else if code.CLI == "" {
 		return errors.New("VS Code CLI unavailable; install Codex from the Marketplace")
 	}
+	if !r.Install && !r.AllowConflict {
+		l, err := s.Projects()
+		if err != nil {
+			return err
+		}
+		if p := l.Find(r.Project); p != nil && conflict(p.Editors, r.ID) {
+			return ErrConflict
+		}
+	}
 	e, err := s.Prepare(r.ID)
 	if err != nil {
 		return err
@@ -90,6 +99,8 @@ func (l *Launcher) Run(s *profile.Store, r Request) error {
 		return fmt.Errorf("cannot start VS Code: %w", err)
 	}
 	// A reused instance may return immediately. Never tie the editor to a context.
+	pid := uint32(cmd.Process.Pid)
+	created := processStamp(pid)
 	handle, err := syscall.OpenProcess(syscall.SYNCHRONIZE, false, uint32(cmd.Process.Pid))
 	if err != nil {
 		cmd.Process.Release()
@@ -98,6 +109,7 @@ func (l *Launcher) Run(s *profile.Store, r Request) error {
 	status, err := syscall.WaitForSingleObject(handle, 1200)
 	syscall.CloseHandle(handle)
 	if status == syscall.WAIT_OBJECT_0 && err == nil {
+		created = 0
 		if err := cmd.Wait(); err != nil {
 			return fmt.Errorf("VS Code exited early: %w", err)
 		}
@@ -107,8 +119,34 @@ func (l *Launcher) Run(s *profile.Store, r Request) error {
 			return fmt.Errorf("could not verify handoff: %w", err)
 		}
 	}
-	if err := s.RecordLaunch(r.ID, r.Project, r.MakeDefault, r.PreviousDefault); err != nil {
+	if err := s.RecordEditor(r.ID, r.Project, r.MakeDefault, r.PreviousDefault, profile.Editor{PID: pid, Created: created}); err != nil {
 		return fmt.Errorf("VS Code was started but history could not be saved: %w", err)
 	}
 	return nil
+}
+
+var ErrConflict = errors.New("another profile launched this folder and its editor process is still running")
+
+func processStamp(pid uint32) int64 {
+	h, err := syscall.OpenProcess(0x1000|syscall.SYNCHRONIZE, false, pid)
+	if err != nil {
+		return 0
+	}
+	defer syscall.CloseHandle(h)
+	var created, exit, kernel, user syscall.Filetime
+	if syscall.GetProcessTimes(h, &created, &exit, &kernel, &user) != nil {
+		return 0
+	}
+	if state, err := syscall.WaitForSingleObject(h, 0); err != nil || state != syscall.WAIT_TIMEOUT {
+		return 0
+	}
+	return created.Nanoseconds()
+}
+func conflict(editors []profile.Editor, id string) bool {
+	for _, e := range editors {
+		if e.Profile != id && e.Created != 0 && processStamp(e.PID) == e.Created {
+			return true
+		}
+	}
+	return false
 }

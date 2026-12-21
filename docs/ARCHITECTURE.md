@@ -16,9 +16,15 @@ Each profile resolves a distinct `CODEX_HOME` and VS Code user-data directory. T
 
 The store uses schema 1 under `Data` beside the executable. An unavailable or read-only location produces an error without fallback. Only metadata enters recovery backups. Native state is prepared under the Windows user's local application data. Linked legacy profiles retain their original directories.
 
+## Project management
+
+The [library](PROJECT_MANAGEMENT.md) lives in the same catalog as profiles. A versioned library section stores folder references, profile IDs, optional preferences, history and process identity hints. A single lock protects a consistent snapshot and atomic updates to matching defaults and history. Legacy catalogs migrate in memory and persist on a successful edit.
+
+A Windows directory argument or drop enters the same selection flow as the dashboard. Native Shell links use validated profile IDs and escaped paths. Discovery reads directory entries on a cancellable worker. Launch warnings require a live matching PID and creation time for a different profile. Process reuse limits coverage. Future Git worktrees can each be referenced by their distinct working directories.
+
 ## Authentication boundaries
 
-The launcher filters editor IPC, Node, Git and GitHub overrides in `editorEnvironment`. The profile's `ChildEnv` handles Codex and OpenAI overrides and assigns one resolved home. Future providers can reuse profile identity, editor arguments and process handoff. Each provider needs its own configuration, credential-store evidence and validation before support can be claimed.
+The launcher filters editor IPC, Node, Git and GitHub overrides in `editorEnvironment`. The profile's `ChildEnv` handles Codex and OpenAI overrides and assigns one resolved home. Product scope is limited to OpenAI Codex, VS Code and GitHub.
 
 `Store.Inspect` resolves metadata and checks directory handles and config file type on demand. The UI combines this snapshot with installation detection. The clipboard formatter takes only boolean observations from the snapshot and fixed labels. No polling, authentication subprocess or persistent diagnostics store is involved. See [authentication evidence](AUTHENTICATION.md).
 
@@ -26,7 +32,7 @@ CodexSwitch must not collect passwords, scrape authentication state, or copy raw
 
 ## GitHub integration strategy
 
-GitHub support is deferred. Prefer supported GitHub CLI/account tooling and explicit user actions. Do not automatically rewrite global Git identity or persist credentials in CodexSwitch settings.
+GitHub account management is deferred. Prefer supported GitHub CLI/account tooling and explicit user actions. Do not automatically rewrite global Git identity or persist credentials in CodexSwitch settings.
 
 ## Performance strategy
 

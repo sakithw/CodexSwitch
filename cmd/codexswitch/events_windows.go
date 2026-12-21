@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"unsafe"
 )
 
@@ -163,6 +164,10 @@ func shortcut(k int, ctrl, typing bool) int {
 	return 0
 }
 func keyboard(k int) bool {
+	if k == 27 && cancelScan != nil {
+		cancelScan()
+		return true
+	}
 	if busy {
 		return false
 	}
@@ -190,6 +195,60 @@ func keyboard(k int) bool {
 			focus(ids[(slices.Index(ids, id)+step+len(ids))%len(ids)])
 		}
 		return true
+	}
+	if strings.HasPrefix(page, "lib") {
+		if k == 27 {
+			libraryCommand(libraryBack)
+			return true
+		}
+		if page == "library" {
+			switch shortcut(k, down(17), typing) {
+			case add:
+				addPath("")
+				return true
+			case search:
+				focus(librarySearch)
+				send(librarySearch, 0xb1, 0, ^uintptr(0))
+				return true
+			case settings:
+				openPage("settings")
+				return true
+			case refresh:
+				loadLibrary(nil, nil)
+				return true
+			case edit:
+				if id >= projectRow {
+					selected = matches[libraryTop+(id-projectRow)/4]
+					openPage("libEdit")
+				}
+				return true
+			}
+			if !typing && len(matches) > 0 && (k == 38 || k == 40 || k >= 33 && k <= 36) {
+				i := libraryTop
+				if id >= projectRow {
+					i += (id - projectRow) / 4
+				}
+				switch k {
+				case 38:
+					i--
+				case 40:
+					i++
+				case 33:
+					i -= projectRows()
+				case 34:
+					i += projectRows()
+				case 35:
+					i = len(matches) - 1
+				case 36:
+					i = 0
+				}
+				i = max(0, min(i, len(matches)-1))
+				libraryTop = max(0, min(i, max(libraryTop, i-projectRows()+1)))
+				layout()
+				focus(projectRow + 4*(i-libraryTop))
+				return true
+			}
+		}
 	}
 	if k == 27 {
 		if page != "" {

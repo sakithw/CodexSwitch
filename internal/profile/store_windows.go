@@ -20,6 +20,7 @@ type settings struct {
 	Theme    string `json:"theme,omitempty"`
 }
 type catalog struct {
+	Library  *Library  `json:"library,omitempty"`
 	Version  int       `json:"version"`
 	Profiles []Profile `json:"profiles"`
 }
@@ -80,7 +81,7 @@ func open(dir, local, user, roaming string) (*Store, error) {
 		// Only initialize a new store. A missing catalog after setup needs explicit recovery.
 		path := s.path("profiles.json")
 		if missing(path) && missing(s.path("settings.json")) && missing(s.backup("profiles.json")) && missing(s.backup("settings.json")) {
-			if err := atomicWrite(path, catalog{1, []Profile{}}); err != nil {
+			if err := atomicWrite(path, catalog{Version: 1, Profiles: []Profile{}}); err != nil {
 				return err
 			}
 		}
@@ -151,7 +152,12 @@ func read(path string, dst any) error {
 		if c.Profiles == nil {
 			return errors.New("missing profiles array")
 		}
-		return validate(c.Profiles)
+		if err := validate(c.Profiles); err != nil {
+			return err
+		}
+		if c.Library != nil {
+			return c.validateLibrary()
+		}
 	}
 	return nil
 }
@@ -187,6 +193,9 @@ func (s *Store) load() (catalog, error) {
 		return c, err
 	}
 	err := read(s.path("profiles.json"), &c)
+	if err == nil && c.Library == nil {
+		c.migrate()
+	}
 	return c, err
 }
 
@@ -243,22 +252,30 @@ func (s *Store) List() ([]Profile, error) {
 }
 
 func (s *Store) change(f func(*[]Profile) error) error {
+	return s.transaction(func(c *catalog) error { return f(&c.Profiles) })
+}
+
+func (s *Store) transaction(f func(*catalog) error) error {
 	return s.locked(func() error {
 		c, err := s.load()
 		if err != nil {
 			return err
 		}
-		old := catalog{1, append([]Profile{}, c.Profiles...)}
-		for i := range old.Profiles {
-			old.Profiles[i].Recent = append([]string(nil), old.Profiles[i].Recent...)
+		old, err := json.Marshal(c)
+		if err != nil {
+			return err
 		}
-		if err = f(&c.Profiles); err != nil {
+		if err = f(&c); err != nil {
 			return err
 		}
 		if err = validate(c.Profiles); err != nil {
 			return err
 		}
-		if err = atomicWrite(s.backup("profiles.json"), old); err != nil {
+		c.syncDefaults()
+		if err = c.validateLibrary(); err != nil {
+			return err
+		}
+		if err = atomicWrite(s.backup("profiles.json"), json.RawMessage(old)); err != nil {
 			return err
 		}
 		return atomicWrite(s.path("profiles.json"), c)

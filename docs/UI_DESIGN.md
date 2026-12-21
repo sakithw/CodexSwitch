@@ -10,6 +10,10 @@ Choose **Open VS Code** on a configured card or **Select folder** on one without
 
 The three-dot menu collects launch, recent folders, project changes, editing, duplication, favorite and removal actions. Removing a profile leaves projects and host state intact. Settings includes appearance, keep-open behavior, dependency actions and legacy import. A file presence indicator cannot verify sign-in.
 
+## Project navigation
+
+**Recent** and **Projects** open the [project library](PROJECT_MANAGEMENT.md) from the profile dashboard. The library reuses native search fields, themes and action buttons with compact rows. Use `./scripts/capture.ps1 -Projects` to capture the Phase 6 screens into `dist/screenshots/phase6`.
+
 ## Layout and rendering
 
 The native window uses a 900 × 650 logical client area initially and retains Windows resizing, snap, minimize and maximize. The header and footer stay in place. The card viewport starts at 182 logical pixels. Wide rows use a 102-pixel pitch. Below 710 pixels, the 116-pixel rows place project actions below the name. The minimum outer window is 580 × 575 logical pixels. Larger collections use the mouse wheel, position strip, arrows or page keys.

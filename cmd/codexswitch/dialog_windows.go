@@ -68,13 +68,23 @@ func dropped(h uintptr) {
 	n, _, _ := query.Call(h, 0, 0, 0)
 	buf := make([]uint16, n+1)
 	query.Call(h, 0, uintptr(unsafe.Pointer(&buf[0])), n+1)
+	if page == "library" {
+		addPath(syscall.UTF16ToString(buf))
+		return
+	}
+	if page == "libAdd" || page == "libEdit" {
+		set(folder, syscall.UTF16ToString(buf))
+		return
+	}
 	if page == "" {
 		var pt point
 		shell.NewProc("DragQueryPoint").Call(h, uintptr(unsafe.Pointer(&pt)))
 		if i := cardAt(logical(int(pt.Y))); i >= 0 {
 			current = shown[i]
 		} else {
-			notice("Drop the folder onto a profile card.")
+			if store != nil {
+				incoming(syscall.UTF16ToString(buf), "")
+			}
 			return
 		}
 	} else if page != "new" && page != "edit" && page != "duplicate" && page != "project" {

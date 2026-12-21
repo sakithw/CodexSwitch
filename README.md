@@ -2,11 +2,11 @@
 
 **Switch accounts. Keep coding.**
 
-CodexSwitch is an independent, unofficial, free and open-source project planned as a portable native Windows app for organizing Codex profiles and launching separate VS Code environments. It is not affiliated with or endorsed by OpenAI, GitHub, or Microsoft.
+CodexSwitch is an independent, unofficial, portable native Windows app for organizing Codex profiles and launching separate VS Code environments. It is not affiliated with or endorsed by OpenAI, GitHub, or Microsoft.
 
 ## Development status
 
-The v0.5.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
+The v0.6.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
 
 **Account isolation remains unverified.** Two temporary VS Code windows received separate project folders, user data and Codex homes. See the [authentication findings](docs/AUTHENTICATION.md) and [manual test](docs/AUTHENTICATION_TEST.md).
 
@@ -19,10 +19,18 @@ The v0.5.0-dev dashboard lets you search profiles, filter favorites and launch V
 
 See the [VS Code guide](docs/VSCODE_INTEGRATION.md) and [profile storage guide](docs/PROFILE_ENGINE.md). A local label does not verify a signed-in account.
 
+## Project library
+
+Open **Projects** to add or discover folders, search by name or path, and choose a preferred profile for one-click launch. Use **Recent** to pin projects or manage global history. From a profile, choose **Change project → Library**. The [project guide](docs/PROJECT_MANAGEMENT.md) covers keyboard navigation, shortcuts, simultaneous editing warnings and missing folders.
+
+Project metadata shares the portable profile catalog. Back up that catalog before upgrading. Earlier builds may reject the extended schema. Removing a library entry preserves all project files.
+
+Scope is limited to OpenAI Codex, VS Code and GitHub. GitHub support currently covers tool detection and local preferences.
+
 ## Planned features
 
 - Use supported authentication mechanisms and optional GitHub account workflows.
-- English/Sinhala localization, desktop shortcuts and credential-free settings backups.
+- English/Sinhala localization and credential-free settings backups.
 - Optional system tray mode in a future release.
 
 ## System requirements

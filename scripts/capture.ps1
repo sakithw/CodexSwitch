@@ -1,5 +1,6 @@
-param([switch]$Stress,[int]$Cycles=100)
+param([switch]$Projects,[switch]$Stress,[int]$Cycles=100)
 $cases=@('dark','light','empty','large')
+if($Projects){$cases=@('dark','light','empty')}
 if($Stress){$cases=@('dark')}
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -31,6 +32,7 @@ public static class Metrics {
 '@
 
 $out=Join-Path $root 'dist\screenshots\phase4'
+if($Projects){$out=Join-Path $root 'dist\screenshots\phase6'}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 function Capture-Window($name){
  Start-Sleep -Milliseconds 220
@@ -73,18 +75,30 @@ foreach ($case in $cases) {
  if ($case -eq 'large'){$count=100}
  $items=@()
  $names=@('Atlas Studio','Personal','Client Portal','Design Tools','Sandbox')
- $projects=@('atlas-desktop','notes','client-portal','vector-kit','playground')
+ $folders=@('atlas-desktop','notes','client-portal','vector-kit','playground')
  $colors=@('#5355DB','#138361','#CE434B','#8051CD','#087E99')
  for($i=0;$i -lt $count;$i++){
  $n=$i%5
  $label=$names[$n]
  if ($count -gt 5){$label=('Workspace {0:D3}' -f ($i+1))}
- $item=@{id=[guid]::NewGuid().ToString('N');type='native';name=$label;created='2026-01-01T00:00:00Z';updated='2026-01-01T00:00:00Z';color=$colors[$n];favorite=($i -lt 2);lastLaunched=[DateTime]::UtcNow.AddMinutes(-16-$i*102).ToString('o');defaultProject=('D:\Projects\'+$projects[$n]);recent=@(('D:\Projects\'+$projects[$n]),'D:\Projects\website','D:\Projects\utilities')}
+ $item=@{id=[guid]::NewGuid().ToString('N');type='native';name=$label;created='2026-01-01T00:00:00Z';updated='2026-01-01T00:00:00Z';color=$colors[$n];favorite=($i -lt 2);lastLaunched=[DateTime]::UtcNow.AddMinutes(-16-$i*102).ToString('o');defaultProject=('D:\Projects\'+$folders[$n]);recent=@(('D:\Projects\'+$folders[$n]),'D:\Projects\website','D:\Projects\utilities')}
  if($i -eq 2){$item.type='legacy';$item.legacyNumber='2'}
  $items+=$item
  }
+ $catalog=@{version=1;profiles=$items}
+ if($Projects){
+ $library=@()
+ $history=@()
+ for($i=0;$i -lt $count;$i++){
+ $path=$items[$i].defaultProject
+ $history+=$path
+ $items[$i].recent=@($path)
+ $library+=@{name=@('Atlas Desktop','Field Notes','Client Portal','Vector Kit','Utilities')[$i];path=$path;profiles=@($items[$i].id);preferred=$items[$i].id;favorite=($i -eq 0 -or $i -eq 2);pinned=($i -eq 1);opened=$items[$i].lastLaunched}
+ }
+ $catalog.library=@{version=1;limit=20;items=$library;recent=$history}
+ }
  $utf8=New-Object Text.UTF8Encoding($false)
- [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),(@{version=1;profiles=$items}|ConvertTo-Json -Depth 4),$utf8)
+ [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),($catalog|ConvertTo-Json -Depth 7),$utf8)
  [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;theme=$theme}|ConvertTo-Json),$utf8)
   $start = [Diagnostics.Stopwatch]::StartNew()
   $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
@@ -112,6 +126,33 @@ foreach ($case in $cases) {
  "Cycle $i GDI $([Metrics]::GetGuiResources($p.Handle,0)) handles $($p.HandleCount) threads $($p.Threads.Count) responding $($p.Responding)"}
  }
  }else{
+ if($Projects){
+ Click-Control 300
+ for($i=0;$i -lt 100 -and ![Metrics]::IsWindowVisible([Metrics]::GetDlgItem($hwnd,302));$i++){Start-Sleep -Milliseconds 50}
+ Capture-Window "projects-$case"
+ if($case -eq 'dark'){
+ Click-Control 302
+ Capture-Window 'add-project'
+ Click-Control 331
+ Click-Control 304
+ Capture-Window 'recent-projects'
+ Click-Control 304
+ Click-Control 2003
+ Click-Control 311
+ Capture-Window 'profile-selection'
+ Click-Control 331
+ Click-Control 330
+ Start-Sleep -Milliseconds 400
+ Capture-Window 'missing-project'
+ Click-Control 331
+ Click-Control 301
+ Click-Control 1002
+ Click-Control 308
+ Start-Sleep -Milliseconds 400
+ Capture-Window 'project-selection'
+ }
+ continue
+ }
  Capture-Window $case
  if($case -eq 'dark'){
  Click-Control 111

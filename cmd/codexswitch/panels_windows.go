@@ -3,6 +3,7 @@ package main
 import (
 	"codexswitch/internal/detection"
 	"fmt"
+	"strings"
 )
 
 func checkLabel(on bool, label string) string {
@@ -12,6 +13,10 @@ func checkLabel(on bool, label string) string {
 	return "○   " + label
 }
 func dialog(d canvas) {
+	if strings.HasPrefix(page, "lib") {
+		libraryPanel(d)
+		return
+	}
 	b := panel()
 	x, y, w := b.x+24, b.y+18, b.w-48
 	bottom := b.y + b.h - 58
@@ -117,6 +122,7 @@ func dialog(d canvas) {
 			txt("Current project  ·  Select or paste a folder", 43)
 			d.input(folder, "Project folder", x, y+72, w-106)
 			btn(browse, "Browse…", "", w-96, 72, 96)
+			btn(libraryPicker, "Library…", "", 285, 118, 112)
 			btn(makeDefault, checkLabel(asDefault, "Set as default"), active(asDefault), 0, 118, 150)
 			if current.DefaultProject != "" {
 				btn(useDefault, "Use default", "", 160, 118, 115)

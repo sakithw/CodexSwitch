@@ -48,13 +48,13 @@ func validID(id string) error {
 	return nil
 }
 
-func validPath(path string) bool {
-	return utf8.ValidString(path) && filepath.IsAbs(path) && len(filepath.VolumeName(path)) == 2 && filepath.Clean(path) == path && !strings.ContainsAny(path[2:], "\x00:*?\"<>|")
+func ValidPath(path string) bool {
+	return utf8.ValidString(path) && filepath.IsAbs(path) && normalVolume(path) && filepath.Clean(path) == path && !strings.ContainsAny(path[2:], "\x00:*?\"<>|")
 }
 
 func CheckProject(path string) error {
-	if !validPath(path) {
-		return errors.New("choose an absolute local folder without traversal")
+	if !ValidPath(path) {
+		return errors.New("choose an absolute Windows folder without traversal")
 	}
 	info, err := os.Stat(path)
 	if err != nil {
@@ -63,7 +63,11 @@ func CheckProject(path string) error {
 	if !info.IsDir() {
 		return errors.New("project must be a directory")
 	}
-	return nil
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	return f.Close()
 }
 
 func validate(ps []Profile) error {
@@ -98,13 +102,13 @@ func validate(ps []Profile) error {
 		} else if p.Type != "native" || p.LegacyNumber != "" {
 			return errors.New("invalid profile type or legacy number")
 		}
-		if p.DefaultProject != "" && !validPath(p.DefaultProject) {
+		if p.DefaultProject != "" && !ValidPath(p.DefaultProject) {
 			return errors.New("invalid default folder path")
 		}
 		seen := map[string]bool{}
 		for _, path := range p.Recent {
 			k := strings.ToUpper(path)
-			if !validPath(path) || seen[k] {
+			if !ValidPath(path) || seen[k] {
 				return errors.New("invalid or repeated recent folder")
 			}
 			seen[k] = true
@@ -242,7 +246,15 @@ func (s *Store) MarkLaunched(id string) error {
 
 // RecordLaunch commits history and the optional default together after handoff.
 func (s *Store) RecordLaunch(id, path string, makeDefault bool, previous string) error {
-	return s.edit(id, func(p *Profile) error {
+	return s.RecordEditor(id, path, makeDefault, previous, Editor{})
+}
+func (s *Store) RecordEditor(id, path string, makeDefault bool, previous string, editor Editor) error {
+	return s.transaction(func(c *catalog) error {
+		p, err := find(c.Profiles, id)
+		if err != nil {
+			return err
+		}
+		path = filepath.Clean(path)
 		if makeDefault && p.DefaultProject != previous {
 			return errors.New("default changed elsewhere; refresh before replacing it")
 		}
@@ -251,6 +263,8 @@ func (s *Store) RecordLaunch(id, path string, makeDefault bool, previous string)
 		}
 		p.Recent = append([]string{path}, without(p.Recent, path)...)
 		p.LastLaunched = time.Now().UTC()
+		p.Updated = p.LastLaunched
+		c.record(p, path, editor)
 		return nil
 	})
 }
@@ -258,10 +272,20 @@ func without(paths []string, path string) []string {
 	return slices.DeleteFunc(paths, func(v string) bool { return strings.EqualFold(v, path) })
 }
 func (s *Store) AddRecent(id, path string) error {
+	path = filepath.Clean(path)
 	if err := CheckProject(path); err != nil {
 		return err
 	}
-	return s.edit(id, func(p *Profile) error { p.Recent = append([]string{path}, without(p.Recent, path)...); return nil })
+	return s.transaction(func(c *catalog) error {
+		p, err := find(c.Profiles, id)
+		if err != nil {
+			return err
+		}
+		p.Recent = append([]string{path}, without(p.Recent, path)...)
+		p.Updated = time.Now().UTC()
+		c.addRecent(p, path)
+		return nil
+	})
 }
 func (s *Store) RemoveRecent(id, path string) error {
 	return s.edit(id, func(p *Profile) error { p.Recent = without(p.Recent, path); return nil })

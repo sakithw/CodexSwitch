@@ -48,12 +48,15 @@ The dashboard identifies local profiles. Cross-device, accessibility and simulta
 
 Acceptance: no raw secrets enter app configuration, logs, or backups; no automatic global Git identity changes.
 
-## Phase 6: usability and portability
-- [ ] Add English/Sinhala localization.
-- [ ] Add credential-free settings backup/restore and optional desktop shortcuts.
-- [ ] Consider optional tray mode.
+## Phase 6 project management
 
-Acceptance: backup inspection confirms credentials are absent; UI is usable by non-technical users and supports both locales.
+Scope is limited to OpenAI Codex, VS Code and GitHub.
+
+- [x] Add a searchable project library, profile associations, preferences and recent projects.
+- [x] Support explicit discovery, offline recovery, launch warnings, folder arguments and optional Windows shortcuts.
+- [x] Preserve earlier profile history and store library changes atomically.
+
+See [project management](docs/PROJECT_MANAGEMENT.md). Phase 5 account verification remains pending.
 
 ## Phase 7: release validation
 - [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.

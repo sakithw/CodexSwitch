@@ -52,9 +52,11 @@ IDs are immutable 128-bit random values in lowercase hexadecimal. Names are trim
 
 1. Open the store and call `List` or `Get`. Use `Search` on a snapshot and `Sort` in place by name, optionally grouping favorites first. Run disk operations away from the Win32 message loop. Refresh after changes.
 2. Use `Create` or transactional `CreateMany`. Edit only preferences through `Update`, `Rename`, `Favorite` and `SetDefault`. The update callback runs under lock and must not reenter the store. Renaming preserves all paths.
-3. Use absolute, clean Windows drive paths. Use `CheckProject` before opening a folder. Offline folders survive loading. `AddRecent` moves a folder to the front without duplicates. `RemoveRecent` and `ClearRecent` work offline. Pass an empty default to unset it.
+3. Use absolute, clean Windows drive or UNC paths. Use `CheckProject` before opening a folder. Offline folders survive loading. `AddRecent` moves a folder to the front without duplicates. `RemoveRecent` and `ClearRecent` work offline. Pass an empty default to unset it.
 4. `Duplicate` copies preferences to a new native ID, omitting history, state and legacy linkage. `Remove` forgets only metadata. State and project files survive. A previous backup may still list the removed profile.
 5. `Resolve` calculates paths. `Prepare` creates native directories and installs a complete, flushed config only if absent. Existing configuration is never rewritten. The launcher uses `ChildEnv` and separate directory flags. After handoff, `RecordLaunch` writes history, timestamp and any confirmed default together. A concurrent default change blocks replacement.
+
+See [project management](PROJECT_MANAGEMENT.md) for the optional versioned library section, shared defaults, history migration and removal semantics.
 
 ## Legacy preview
 

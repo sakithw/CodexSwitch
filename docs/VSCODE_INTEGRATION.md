@@ -16,7 +16,7 @@ If missing, open the listing, approve opening VS Code for manual installation, o
 
 ## Launch and history
 
-Choose **Change project** on a card, or drop one directory onto it. Browse, enter an absolute drive path, use the saved default or choose a recent project. Confirm with **Use project**. Checking **Set as default** saves the preference at selection time and prompts before replacing a different default. Session choices take precedence over the saved default and latest history entry. Forget removes one entry. Clearing history leaves the default intact.
+Choose **Change project** on a card, or drop one directory onto it. Browse, enter an absolute drive or UNC path, use the saved default or choose a recent project. Confirm with **Use project**. Checking **Set as default** saves the preference at selection time and prompts before replacing a different default. Session choices take precedence over the saved default and latest history entry. Forget removes one entry. Clearing history leaves the default intact.
 
 The launcher validates the editor and folder before preparing state. It supplies these arguments individually through Go process APIs.
 
@@ -27,6 +27,8 @@ Code.exe --new-window --user-data-dir <profile editor data> --extensions-dir <sh
 The working directory is the editor installation. No command shell parses the project path. See the [VS Code command line](https://code.visualstudio.com/docs/configure/command-line) and [Codex environment variables](https://learn.chatgpt.com/docs/config-file/environment-variables).
 
 The child receives its own CODEX_HOME. Case-insensitive filtering removes inherited VSCODE_, ELECTRON_, CODEX_, OPENAI_, AZURE_OPENAI_ and CHATGPT_ variables plus Node overrides, Git directory and work-tree overrides, VS Code Git askpass helpers and GitHub tokens including enterprise variants. Standalone askpass helpers, SSH agent sockets, PATH and proxies remain available. The CLI installation path adds its own Electron Node switch. Parent and global settings stay unchanged. A project that relies on filtered variables may need separate configuration.
+
+See [project management](PROJECT_MANAGEMENT.md) for preferred profiles, project shortcuts and live-process conflict warnings.
 
 ## Phase 5 live check
 

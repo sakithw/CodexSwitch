@@ -1,3 +1,18 @@
+# Phase 6 project library
+
+The optimized Windows AMD64 binary measured 3,951,104 bytes. No module dependencies were added. Two runs of `./scripts/benchmark.ps1 -Counts 100 -Projects 1000` used the same binary, 100 synthetic profiles and 1,000 fictional projects. The timer covers the second launch through profile dashboard population, including catalog loading. The idle measurements cover the launcher dashboard alone.
+
+| Run | Warm startup | Seconds | CPU on one core | Mean private working set | Mean working set | Handles | GDI | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 139 ms | 60.01 | 1.250% | 8.78 MiB | 25.02 MiB | 256 | 29 | 0 |
+| Repeat | 111 ms | 60.00 | 0.026% | 7.15 MiB | 23.01 MiB | 249 | 29 | 0 |
+
+Both instances stayed responsive with 13 threads. The first CPU measurement exceeded the 0.1% target. The repeat met it. The cause of the variation is unknown, so consistent compliance remains unconfirmed.
+
+On an Intel Core i7-13650HX, `go test -run '^$' -bench Library1000 -benchmem -benchtime=2s ./internal/profile` averaged 6.02 ms, 1,045,189 bytes and 4,066 allocations per locked 1,000-project catalog load over 412 iterations. This benchmark excludes rendering, discovery and folder availability checks.
+
+The native UI smoke test exercised folder arguments, adding and pinning, two profile assignments, a preferred profile, a default and removal with files preserved. A separate temporary VS Code window confirmed the preferred launch, workspace and extension-host paths. Attempting the same folder under another profile displayed a warning. Cancelling left only the original launch in history. No account authentication was performed.
+
 # Phase 5 setup and diagnostics
 
 The optimized Windows AMD64 build measured 3,800,576 bytes, up 25,600 bytes from Phase 4. No Go dependencies were added. One run of `./scripts/benchmark.ps1 -Counts 100` measured 147 ms warm startup and 0.026% CPU relative to one core over 60.26 seconds. Mean private working set was 4.05 MiB and mean total working set was 17.65 MiB. The launcher was responsive with 9 threads, 200 handles and 29 GDI objects and exited with code 0. Results exclude VS Code.

@@ -51,6 +51,10 @@ func windowProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 	}
 	switch msg {
 	case 0x111:
+		if busy && cancelScan != nil && int(wParam&65535) == stopScan {
+			cancelScan()
+			return 0
+		}
 		if !busy {
 			command(int(wParam&65535), int(wParam>>16))
 		}

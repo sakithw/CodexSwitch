@@ -1,4 +1,4 @@
-param([int[]]$Counts = @(20,100,1000), [int]$Seconds = 60)
+param([int]$Projects=0, [int[]]$Counts = @(20,100,1000), [int]$Seconds = 60)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
@@ -33,7 +33,14 @@ foreach ($count in $Counts) {
   @{id=[guid]::NewGuid().ToString('N');type='native';name=('Workspace {0:D3}' -f $i);created='2026-01-01T00:00:00Z';updated='2026-01-01T00:00:00Z';color='#2563EB';favorite=($i -eq 1)}
  })
  $utf8 = New-Object Text.UTF8Encoding($false)
- [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),(@{version=1;profiles=$items}|ConvertTo-Json -Depth 4),$utf8)
+ $catalog=@{version=1;profiles=$items}
+ if($Projects -gt 0){
+ $catalog.library=@{version=1;limit=20;items=@(foreach($n in 1..$Projects){
+ $id=$items[$n%$count].id
+ @{name="Project $n";path="D:\Fictional\Project $n";profiles=@($id);preferred=$id}
+ })}
+ }
+ [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),($catalog|ConvertTo-Json -Depth 7),$utf8)
  [IO.File]::WriteAllText((Join-Path $data 'settings.json'),'{"version":1}',$utf8)
  foreach ($pass in 1..2) {
   $start = [Diagnostics.Stopwatch]::StartNew()
@@ -59,7 +66,7 @@ foreach ($count in $Counts) {
      $private+=[Metrics]::PrivateWS($p.Handle)
     }
     $secondsActual=$clock.Elapsed.TotalSeconds
-    $result=[ordered]@{profiles=$count;warmMs=$warm;duration=$secondsActual;cpuOneCore=100*($p.TotalProcessorTime-$cpu).TotalSeconds/$secondsActual;averageWS=($ws|Measure-Object -Average).Average;peakWS=($ws|Measure-Object -Maximum).Maximum;privateWS=($private|Measure-Object -Average).Average;threads=$p.Threads.Count;handles=$p.HandleCount;responding=$p.Responding}
+    $result=[ordered]@{projects=$Projects;profiles=$count;warmMs=$warm;duration=$secondsActual;cpuOneCore=100*($p.TotalProcessorTime-$cpu).TotalSeconds/$secondsActual;averageWS=($ws|Measure-Object -Average).Average;peakWS=($ws|Measure-Object -Maximum).Maximum;privateWS=($private|Measure-Object -Average).Average;threads=$p.Threads.Count;handles=$p.HandleCount;responding=$p.Responding}
     $result.gdi=[Metrics]::GetGuiResources($p.Handle,0)
     $rect=New-Object Metrics+Rect
     $context=[Metrics]::SetThreadDpiAwarenessContext([IntPtr](-2))

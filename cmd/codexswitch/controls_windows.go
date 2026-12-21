@@ -63,7 +63,7 @@ const (
 	margin    = 28
 	iconSize  = 32
 	buttonH   = 36
-	version   = "v0.5.0-dev"
+	version   = "v0.6.0-dev"
 )
 
 type palette struct{ bg, surface, hover, line, primary, over, text, muted, good, warn, danger, white, focus int }

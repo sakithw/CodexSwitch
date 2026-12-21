@@ -117,6 +117,11 @@ func spacing() int {
 	return margin
 }
 func scroll(delta int) {
+	if page == "library" {
+		libraryTop = max(0, min(libraryTop+delta, len(matches)-projectRows()))
+		layout()
+		return
+	}
 	if page != "" {
 		offset = max(0, min(offset+delta, listCount()-listRows()))
 		layout()
@@ -126,12 +131,23 @@ func scroll(delta int) {
 	layout()
 }
 func listCount() int {
+	if page == "libChoose" {
+		return len(snapshot)
+	}
+	if page == "libReview" {
+		return len(discovered)
+	}
 	if page == "legacy" {
 		return len(candidates)
 	}
 	return len(current.Recent)
 }
-func listRows() int { return max(1, (panel().h-270)/40) }
+func listRows() int {
+	if page == "library" {
+		return projectRows()
+	}
+	return max(1, (panel().h-270)/40)
+}
 func panel() box {
 	w, h := min(586, width-32), min(558, height-24)
 	return box{(width - w) / 2, (height - h) / 2, w, h}
@@ -187,7 +203,7 @@ func (d canvas) input(id int, title string, x, y, w int) {
 		border = ui.focus
 	}
 	d.rect(box{x, y, w, 36}, ui.surface, border, 7)
-	if id == search {
+	if id == search || id == librarySearch {
 		d.text(x+12, y+1, 21, 34, "\ue721", 99, ui.muted)
 		d.text(x+37, y, 58, 36, "Search", 14, ui.muted)
 		d.rect(box{x + 91, y + 9, 1, 18}, ui.line, ui.line, 0)
@@ -203,6 +219,8 @@ func dashboard(d canvas) {
 		mark(uintptr(d), m, 14, iconSize)
 	}
 	d.text(m+43, 10, 220, 40, "CodexSwitch", -19, ui.text)
+	d.btn(recentNav, "Recent", "flat", width-m-249, 12, 85, 36, ui.bg)
+	d.btn(projectsNav, "Projects", "", width-m-158, 12, 101, 36, ui.bg)
 	d.btn(settings, "Settings", "gear", width-m-36, 12, 36, 36, ui.bg)
 	d.rect(box{0, 59, width, 1}, ui.line, ui.line, 0)
 	if len(snapshot) == 0 && store != nil {
@@ -332,6 +350,7 @@ func layout() {
 		return
 	}
 	top = max(0, min(top, len(shown)-rows()))
+	libraryTop = max(0, min(libraryTop, len(matches)-projectRows()))
 	previousWidgets := widgets
 	widgets = make(map[int]widget, len(previousWidgets))
 	if page == "" {
@@ -375,7 +394,7 @@ func layout() {
 			send(id, 0x30, font(15), 0)
 			user32.NewProc("SetWindowPos").Call(h, 0, px(w.x), px(w.y), px(w.w), px(w.h), 0x54)
 		}
-		enabled := !busy
+		enabled := !busy || id == stopScan
 		if store == nil && id != refresh && id != settings && id != cancel && id != locate {
 			enabled = false
 		}
