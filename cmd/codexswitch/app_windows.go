@@ -381,6 +381,12 @@ func command(id, n int) {
 	if updating || busy {
 		return
 	}
+	if chooser.active {
+		if n == 0 {
+			chooseAction(id)
+		}
+		return
+	}
 	if n == 0x100 || n == 0x200 {
 		invalidate(window)
 		return

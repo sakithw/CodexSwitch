@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"time"
-	"unsafe"
 )
 
 const updateEvent = 0x8004
@@ -20,7 +19,6 @@ const (
 	updatesReset
 	updatesCancel
 	updatesNotes
-	updatesInstall
 )
 
 type updateView struct {
@@ -29,8 +27,6 @@ type updateView struct {
 	message       string
 	offer, notify bool
 	stop          context.CancelFunc
-	data          []byte
-	received      int
 }
 
 var upgrades updateView
@@ -50,6 +46,9 @@ func updateEvents() {
 }
 func initUpdates() {
 	msg := update.Ready()
+	if update.Register() != nil && msg == "" {
+		msg = "Could not save this application location."
+	}
 	var e error
 	upgrades.state, e = update.Preferences(nil)
 	if e != nil {
@@ -78,7 +77,7 @@ func checkUpdates(manual bool) {
 	ctx, stop := context.WithCancel(context.Background())
 	u.stop = stop
 	u.message = "Checking…"
-	u.data = nil
+
 	u.offer = false
 	u.notify = false
 	layout()
@@ -110,56 +109,6 @@ func checkUpdates(manual bool) {
 		})
 	}()
 }
-func getUpdate() {
-	u := &upgrades
-	if !u.offer || u.stop != nil || !update.CanInstall() || !ask("Download and verify this update? Installation requires another confirmation.") {
-		return
-	}
-	ctx, stop := context.WithCancel(context.Background())
-	u.stop = stop
-	u.received = 0
-	u.message = "Downloading"
-	u.notify = false
-	r, h := u.release, window
-	layout()
-	go func() {
-		last := -1
-		data, e := update.Download(ctx, r, func(n int) {
-			if n >= 0 {
-				pct := 100 * n / r.Size
-				if pct == last {
-					return
-				}
-				last = pct
-			}
-			dispatch(h, func() {
-				if n < 0 {
-					u.message = "Verifying"
-				} else {
-					u.received = n
-				}
-			})
-		})
-		dispatch(h, func() {
-			defer stop()
-			u.stop = nil
-			if ctx.Err() != nil {
-				u.message = update.ErrCancel.Error()
-				return
-			}
-			if e != nil {
-				u.message = e.Error()
-				if e == update.ErrVerify {
-					u.offer = false
-				}
-				return
-			}
-			u.data = data
-			u.message = "Ready to install"
-			u.notify = true
-		})
-	}()
-}
 func updateAction(id int) {
 	u := &upgrades
 	edit := func(fn func(*update.State)) {
@@ -188,13 +137,13 @@ func updateAction(id int) {
 		if u.stop != nil {
 			u.stop()
 		}
-	case updatesHistory, updatesNotes:
-		url := update.History
-		if id == updatesNotes {
-			url = u.release.Page()
-		}
-		if r, _, _ := shell.NewProc("ShellExecuteW").Call(window, 0, uintptr(unsafe.Pointer(wide(url))), 0, 0, 1); r <= 32 {
-			notice("Unable to open the browser.")
+	case updatesHistory:
+		openBrowser(update.History)
+	case updatesNotes:
+		openBrowser(u.release.Page())
+	case updatesGet:
+		if u.offer {
+			openBrowser(update.Latest)
 		}
 	case updatesReset:
 		edit(func(s *update.State) { s.Skipped = ""; s.Remind = ""; s.Later = 0 })
@@ -208,23 +157,6 @@ func updateAction(id int) {
 			}
 		})
 		openPage("")
-	case updatesGet:
-		getUpdate()
-	case updatesInstall:
-		if len(u.data) == 0 || u.stop != nil || busy || !ask("Install and restart CodexSwitch now? VS Code stays open.") {
-			return
-		}
-		if !saveSession() {
-			return
-		}
-		u.message = "Restart required"
-		layout()
-		if e := update.Install(u.release, u.data); e != nil {
-			u.message = e.Error()
-			layout()
-			return
-		}
-		user32.NewProc("DestroyWindow").Call(window)
 	}
 }
 func updatesView(d canvas, x, y, w int) {
@@ -249,14 +181,6 @@ func updatesView(d canvas, x, y, w int) {
 	line(160, "Public GitHub API only. No account or usage data.")
 	if u.stop != nil {
 		btn(updatesCancel, "Cancel", "", 197)
-		if u.release.Size > 0 && u.message != "Checking…" {
-			pct := min(100, u.received*100/u.release.Size)
-			line(257, fmt.Sprintf("%d%%    ·    %.2f / %.2f MB", pct, float64(u.received)/1e6, float64(u.release.Size)/1e6))
-			d.rect(box{x, y + 295, w, 7}, ui.line, ui.line, 3)
-			if pct > 0 {
-				d.rect(box{x, y + 295, w * pct / 100, 7}, ui.primary, ui.primary, 3)
-			}
-		}
 		return
 	}
 	pair(updatesCheck, "Check for updates", updatesHistory, "Release history", 193)
@@ -265,23 +189,9 @@ func updatesView(d canvas, x, y, w int) {
 		d.rawText(x, y+263, w, 25, u.release.Notes, 14, ui.text)
 		btn(updatesNotes, "View full release notes", "flat", 291)
 		pair(updatesSkip, "Skip this version", updatesLater, "Remind me later", 333)
-		if u.message == update.ErrStorage.Error() || u.message == update.ErrRecovery.Error() {
-			line(378, "Keep Data. Replace only the EXE from a trusted release.")
-		} else if len(u.data) > 0 {
-			btn(updatesInstall, "Install and restart", "primary", 378)
-		} else if update.CanInstall() {
-			btn(updatesGet, "Update now", "primary", 378)
-		} else {
-			line(380, "Installation disabled in development builds.")
-		}
+		btn(updatesGet, "Download update", "primary", 378)
 	} else {
-		line(252, "Downloads and installation always require approval.")
-		if !update.CanInstall() {
-			line(285, "Installation disabled in development builds.")
-		}
-		if u.message == update.ErrRecovery.Error() || u.message == update.ErrStorage.Error() {
-			line(323, "Keep Data. Replace only the EXE from a trusted release.")
-		}
+		line(252, "Download updates manually from GitHub Releases.")
 	}
 	if u.state.Skipped != "" || u.state.Remind != "" {
 		btn(updatesReset, "Restore update notifications", "flat", 423)

@@ -44,7 +44,7 @@ if($Settings){$out=Join-Path $root 'dist\screenshots\phase8'}
 if($Final){$out=Join-Path $root 'dist\screenshots\final'}
 if($Updates){
  $out=Join-Path $root 'dist\screenshots\phase10'
- $cases=@('settings','current','available','downloading','verifying','completed','offline','verification-failed','rollback','sinhala')
+ $cases=@('settings','current','available','detected','confirmation','completed','offline','rollback','sinhala')
  # Compile a disposable UI overlay. No fixture selection is built into the shipped application.
  $scratch=Join-Path $root ('.cache\update-ui-'+[guid]::NewGuid())
  New-Item -Path $scratch -ItemType Directory | Out-Null
@@ -61,13 +61,15 @@ func initUpdates(){
  u.message="Up to date"
  switch which {
  case "settings":u.state=update.State{};u.message="Never checked"
- case "available","sinhala","downloading","verifying","verification-failed":
+ case "available","sinhala":
  u.state.Latest="v1.1.0"
  u.release=update.Release{Version:"v1.1.0",Date:time.Date(2026,12,12,0,0,0,0,time.UTC),Size:4800000,Notes:"Sample release - Easier profile switching and project selection."}
  u.offer=true;u.message="Update available"
  if which=="sinhala"{prefs.Language="si"}
- if which=="downloading"||which=="verifying"{u.stop=func(){};u.received=2880000;u.message="Downloading";if which=="verifying"{u.message="Verifying";u.received=u.release.Size}}
- if which=="verification-failed"{u.offer=false;u.message="Verification failed"}
+ case "detected","confirmation":
+ chooser=locationView{active:true,confirm:which=="confirmation",target:update.Instance{Path:"D:\\MyTools\\CodexSwitch.exe",Version:"v1.0.0"}}
+ layout()
+ set(detailText,chooser.target.Path)
  case "offline":u.state.Latest="";u.message="Offline or connection timed out"
  case "completed":u.message="Update completed"
  case "rollback":u.message="Rollback completed"
@@ -75,11 +77,14 @@ func initUpdates(){
 }
 '@
  $code=$code.Substring(0,$code.IndexOf('func initUpdates()'))+$fragment+[Environment]::NewLine+$code.Substring($code.IndexOf('func checkUpdates('))
- $code=$code.Replace('else if update.CanInstall() {','else if u.offer {')
+
  $code=$code.Replace('import (','import ("os";')
  [IO.File]::WriteAllText($mock,$code,$utf8)
  $overlay=Join-Path $scratch 'overlay.json'
- [IO.File]::WriteAllText($overlay,(@{Replace=@{$source=$mock}}|ConvertTo-Json),$utf8)
+ $ver=Join-Path $root 'internal\update\version.go'
+ $verMock=Join-Path $scratch 'version.go'
+ [IO.File]::WriteAllText($verMock,([IO.File]::ReadAllText($ver) -replace 'const Version = ".*"','const Version = "v1.0.1"'),$utf8)
+ [IO.File]::WriteAllText($overlay,(@{Replace=@{$source=$mock;$ver=$verMock}}|ConvertTo-Json),$utf8)
  $previewExe=Join-Path $scratch 'CodexSwitch.exe'
  go build -overlay $overlay -ldflags '-s -w -H=windowsgui' -o $previewExe ./cmd/codexswitch
  if($LASTEXITCODE){throw 'Preview build failed'}
@@ -158,7 +163,7 @@ foreach ($case in $cases) {
 
  $theme='dark'
  $count=5
- if ($case -eq 'light' -or ($Updates -and $case -in 'current','completed','verification-failed','sinhala')){$theme='light'}
+ if ($case -eq 'light' -or ($Updates -and $case -in 'current','completed','confirmation','sinhala')){$theme='light'}
  if ($case -eq 'empty'){$count=0}
  if ($case -eq 'large'){$count=100}
  $items=@()
@@ -217,7 +222,11 @@ foreach ($case in $cases) {
  [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;theme=$theme}|ConvertTo-Json),$utf8)
  [IO.File]::WriteAllText((Join-Path $data 'updates.json'),'{"Disabled":true}',$utf8)
   $start = [Diagnostics.Stopwatch]::StartNew()
-  $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  $savedLocal=$env:LOCALAPPDATA
+  try {
+   $env:LOCALAPPDATA=$dir
+   $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  } finally {$env:LOCALAPPDATA=$savedLocal}
   try {
    do {
     Start-Sleep -Milliseconds 10
@@ -230,8 +239,10 @@ foreach ($case in $cases) {
  $scale=[Metrics]::GetDpiForWindow($hwnd)/96
  "DPI $scale $case"
  if($Updates){
+ if($case -notin "detected","confirmation"){
  Click-Control 127
  Click-Control 711
+ }
  Capture-Window $case
  continue
  }

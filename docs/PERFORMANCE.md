@@ -5,13 +5,15 @@ Windows x64 optimized GUI builds, 100 synthetic profiles and 1,000 projects. Sin
 | Build | Bytes | Warm dashboard | Idle private working set | Idle CPU |
 | --- | ---: | ---: | ---: | ---: |
 | Phase 9 baseline | 4,452,352 | 165 ms | 8.32 MiB | 0.02586% |
-| v0.10.0-dev after discovery | 4,761,600 | 197 ms | 9.54 MiB | 0.02587% |
+| v0.10.0-dev manual downloads | 4,696,576 | 202 ms | 8.58 MiB | 0% recorded |
 
-The increase is 309,248 bytes. The build includes Ed25519 verification, WinHTTP bindings, transaction handling, localized UI and version resources. No external Go modules were added.
+The increase from Phase 9 is 244,224 bytes. No external Go modules were added.
 
-Run `.\scripts\release.ps1` then `.\scripts\benchmark.ps1 -Counts 100 -Projects 1000 -CheckUpdates`. The first process starts offline. **First-start memory exceeded the target** at 39.81 MiB private after ten seconds with checking disabled. A separate offline control reproduced this. The cause is unresolved. Repeat on clean Windows 10 and 11 systems before claiming a general memory pass.
+Run `.\scripts\release.ps1` then `.\scripts\benchmark.ps1 -Counts 100 -Projects 1000`. Both starts use isolated local data and disabled checks. First-launch private memory was 41,934,848 bytes (39.99 MiB) after ten seconds, above the 25 MiB target. The cause remains unresolved. Repeat first-launch measurements on clean Windows 10 and 11 hosts before claiming a general memory pass.
 
-The warm process checked anonymously and reported no public stable release 753 ms after process start. From dashboard readiness through detection of the result, sampled private memory peaked at 10,031,104 bytes with 62.5 ms of process CPU. Samples at roughly 40 ms can miss spikes. This excludes full download and installation. The same process then remained responsive for 60.40 seconds, averaged 29,799,927 bytes total working set and exited with code 0. The table reports private pages only. The default benchmark omits the network request.
+The warm process stayed responsive over 60.42 seconds and exited with code 0. Its total working set averaged 26,213,983 bytes. The table reports private pages. No CPU increment was recorded during sampling. Short spikes may be below the measurement resolution.
+
+`go test -run '^$' -bench BenchmarkDiscovery -benchmem ./internal/update` measured 7,914 ns, 1,124 allocated bytes and 18 allocations per mocked release lookup. This includes response parsing, validation and comparison. It excludes network setup, storage and UI rendering. Live GitHub timing was outside this test.
 
 # Phase 8 settings and portable management
 

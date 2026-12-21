@@ -2,7 +2,7 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     go run ./scripts/icon
     if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
-    $v=go run ./scripts/sign version
+    $v=go run ./scripts/version
     if($LASTEXITCODE -ne 0 -or $v -cnotmatch '^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[a-zA-Z0-9.-]+)?$'){throw 'Invalid build version'}
     $parts="$($Matches[1]),$($Matches[2]),$($Matches[3]),0"
     $flags=if($Matches[4]){'2'}else{'0'}

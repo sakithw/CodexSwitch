@@ -1,8 +1,6 @@
 package update
 
 import (
-	"context"
-	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
@@ -11,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -19,7 +16,6 @@ import (
 
 const (
 	stageName = ".CodexSwitch-update"
-	helper    = "CodexSwitch.helper.exe"
 	previous  = "previous.exe"
 	next      = "verified.new"
 	receipt   = "transaction.json"
@@ -32,10 +28,9 @@ var (
 	ErrFailed = errors.New("Update failed. The original application was kept.")
 )
 
-type ticket struct {
-	From, To, Digest string
-	Proof            Proof
-}
+type ticket struct{ Name, Old, New string }
+
+var ErrRestored = errors.New("Update failed. Previous version restored.")
 
 func digest(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
 func acquire(dir string, exclusive bool) (*os.File, error) {
@@ -93,50 +88,38 @@ func Ready() string {
 			os.Exit(2)
 		}
 	}
-	return recoverStage(root(), Version, trusted())
+	exe, _ := os.Executable()
+	return recoverStage(exe)
 }
-func recoverStage(dir, current string, k ed25519.PublicKey) string {
-	d := filepath.Join(dir, stageName)
+func recoverStage(exe string) string {
+	d := filepath.Join(filepath.Dir(exe), stageName)
 	if _, e := os.Lstat(d); os.IsNotExist(e) {
 		return ""
 	}
-	if !safeDir(d) {
+	if !plain(d) {
 		return ErrRecovery.Error()
 	}
 	raw, e := readFile(filepath.Join(d, receipt))
 	var t ticket
-	if e != nil || len(raw) > 16384 || json.Unmarshal(raw, &t) != nil {
+	if e != nil || json.Unmarshal(raw, &t) != nil || t.Name != filepath.Base(exe) {
 		return ErrRecovery.Error()
 	}
-	var m Manifest
-	if !newer(t.To, t.From) || json.Unmarshal(t.Proof.Manifest, &m) != nil || t.Proof.verifyMetadata(k, t.To, m.Size) != nil {
-		return ErrRecovery.Error()
-	}
-	b, e := readFile(filepath.Join(dir, File))
+	b, e := readFile(exe)
 	if e != nil {
 		return ErrRecovery.Error()
 	}
 	msg := "Update completed"
-	if current == t.From && digest(b) == t.Digest {
+	if digest(b) == t.Old {
 		msg = "Rollback completed"
-	} else if current != t.To || t.Proof.Verify(k, current, b) != nil {
+	} else if digest(b) != t.New {
 		return ErrRecovery.Error()
 	}
-	// Never execute a leftover backup or take paths from the receipt.
-	for _, name := range []string{helper, previous, next} {
-		path := filepath.Join(d, name)
-		if _, e := os.Lstat(path); os.IsNotExist(e) {
+	for name, hash := range map[string]string{previous: t.Old, next: t.New} {
+		file := filepath.Join(d, name)
+		if _, e := os.Lstat(file); os.IsNotExist(e) {
 			continue
 		}
-		x, e := readFile(path)
-		if e != nil {
-			return ErrRecovery.Error()
-		}
-		if name == next {
-			if t.Proof.Verify(k, t.To, x) != nil {
-				return ErrRecovery.Error()
-			}
-		} else if digest(x) != t.Digest {
+		if b, e := readFile(file); e != nil || digest(b) != hash {
 			return ErrRecovery.Error()
 		}
 	}
@@ -146,10 +129,10 @@ func recoverStage(dir, current string, k ed25519.PublicKey) string {
 	return msg
 }
 func cleanup(d string) bool {
-	if !safeDir(d) {
+	if !plain(d) {
 		return false
 	}
-	for _, name := range []string{helper, previous, next, receipt} {
+	for _, name := range []string{previous, next, receipt} {
 		path := filepath.Join(d, name)
 		if _, e := os.Lstat(path); os.IsNotExist(e) {
 			continue
@@ -172,104 +155,6 @@ func retry(fn func() error) bool {
 	}
 	return false
 }
-func Download(ctx context.Context, r Release, progress Progress) ([]byte, error) {
-	if !CanInstall() {
-		return nil, ErrConfig
-	}
-	s, err := Preferences(nil)
-	if err != nil {
-		return nil, err
-	}
-	if !s.due(time.Now().Unix(), true) {
-		return nil, ErrLimit
-	}
-	if !space(root(), uint64(r.Size+2*MaxSize+1<<20)) {
-		return nil, ErrStorage
-	}
-	ctx, stop := context.WithTimeout(ctx, 3*time.Minute)
-	defer stop()
-	b, e := download(ctx, request, r, trusted(), Version, progress)
-	var l limitError
-	if errors.As(e, &l) {
-		_, _ = Preferences(func(s *State) { s.Retry = time.Now().Unix() + l.seconds })
-	}
-	if ctx.Err() == context.DeadlineExceeded {
-		return nil, ErrOffline
-	}
-	return b, e
-}
-
-// Install starts only a byte-identical copy of the running launcher.
-// The parent retains the exclusive lease through exit. No path is passed via argv.
-func Install(r Release, b []byte) error {
-	exe, e := os.Executable()
-	if e != nil || !strings.EqualFold(filepath.Base(exe), File) || !CanInstall() || lease == nil {
-		return ErrConfig
-	}
-	dir := root()
-	if !newer(r.Version, Version) || r.Proof.Verify(trusted(), r.Version, b) != nil {
-		return ErrVerify
-	}
-	Close()
-	lease, e = acquire(dir, true)
-	if e != nil {
-		lease, _ = acquire(dir, false)
-		return e
-	}
-	started := false
-	defer func() {
-		if !started {
-			Close()
-			lease, _ = acquire(dir, false)
-		}
-	}()
-	d := filepath.Join(dir, stageName)
-	if os.Mkdir(d, 0700) != nil {
-		return ErrStorage
-	}
-	defer func() {
-		if !started {
-			cleanup(d)
-		}
-	}()
-	old, err := readFile(exe)
-	if err != nil {
-		return ErrStorage
-	}
-	t := ticket{Version, r.Version, digest(old), r.Proof}
-	raw, _ := json.Marshal(t)
-	h := filepath.Join(d, helper)
-	if put(filepath.Join(d, receipt), raw) != nil || put(filepath.Join(d, next), b) != nil || put(h, old) != nil {
-		return ErrStorage
-	}
-	held, e := pin(h)
-	if e != nil {
-		return ErrStorage
-	}
-	defer held.Close()
-	if !identical(h, old) {
-		return ErrVerify
-	}
-	cmd := exec.Command(h, "--apply-update")
-	cmd.Dir = dir
-	reader, writer, err := os.Pipe()
-	if err != nil {
-		return ErrStorage
-	}
-	defer reader.Close()
-	_, err = writer.Write([]byte(digest(raw)))
-	writer.Close()
-	if err != nil {
-		return ErrStorage
-	}
-	cmd.Stdin = reader
-	if cmd.Start() != nil {
-		return ErrFailed
-	}
-	started = true
-	go cmd.Wait()
-	return nil
-}
 func pin(path string) (*os.File, error) {
 	if !isRegular(path) {
 		return nil, ErrStorage
@@ -280,28 +165,6 @@ func pin(path string) (*os.File, error) {
 	}
 	return os.NewFile(uintptr(h), path), nil
 }
-func Helper() bool {
-	if len(os.Args) < 2 || os.Args[1] != "--apply-update" {
-		return false
-	}
-	exe, _ := os.Executable()
-	if len(os.Args) != 2 || filepath.Base(exe) != helper || filepath.Base(root()) != stageName || !CanInstall() || !pipe(os.Stdin) {
-		return true
-	}
-	token, _ := io.ReadAll(io.LimitReader(os.Stdin, 65))
-	dir := filepath.Dir(root())
-	var lock *os.File
-	if !retry(func() error { var e error; lock, e = acquire(dir, true); return e }) {
-		return true
-	}
-	defer lock.Close()
-	err := replace(dir, Version, trusted(), string(token), lock, 25*time.Second)
-	if err != nil && err.Error() != "Rollback completed" {
-		msg := err.Error()
-		syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(wide(msg))), uintptr(unsafe.Pointer(wide("CodexSwitch"))), 0x30)
-	}
-	return true
-}
 func move(from, to string) error {
 	r, _, e := syscall.NewLazyDLL("kernel32.dll").NewProc("MoveFileExW").Call(uintptr(unsafe.Pointer(wide(from))), uintptr(unsafe.Pointer(wide(to))), 9)
 	if r == 0 {
@@ -309,63 +172,141 @@ func move(from, to string) error {
 	}
 	return nil
 }
-func replace(dir, current string, k ed25519.PublicKey, token string, lock *os.File, timeout time.Duration) error {
-	d := filepath.Join(dir, stageName)
-	target := filepath.Join(dir, File)
-	src, backup := filepath.Join(d, next), filepath.Join(d, previous)
-	if !safeDir(d) || !safeDir(dir) {
+func launcher(path string, args ...string) *exec.Cmd {
+	cmd := exec.Command(path, args...)
+	cmd.Dir = filepath.Dir(path)
+	return cmd
+}
+
+// CopyFileW preserves Windows file streams where supported. Never overwrite a staged file.
+func copyChecked(src, dst, hash string) error {
+	ok, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("CopyFileW").Call(uintptr(unsafe.Pointer(wide(src))), uintptr(unsafe.Pointer(wide(dst))), 1)
+	if ok == 0 {
 		return ErrStorage
 	}
-	raw, e := readFile(filepath.Join(d, receipt))
-	var t ticket
-	if e != nil || len(raw) > 16384 || digest(raw) != token || json.Unmarshal(raw, &t) != nil || t.From != current || !newer(t.To, current) {
-		return ErrVerify
-	}
-	old, e := readFile(target)
-	if e != nil || digest(old) != t.Digest || !identical(filepath.Join(d, helper), old) {
-		return ErrVerify
-	}
-	b, e := readFile(src)
-	if e != nil || t.Proof.Verify(k, t.To, b) != nil {
-		return ErrVerify
-	}
-	if put(backup, old) != nil || !identical(backup, old) {
+	f, e := os.OpenFile(dst, os.O_WRONLY, 0)
+	if e != nil {
 		return ErrStorage
 	}
-	if !retry(func() error { return move(src, target) }) {
+	e = f.Sync()
+	f.Close()
+	if e != nil {
+		return ErrStorage
+	}
+	if b, e := readFile(dst); e != nil || digest(b) != hash {
 		return ErrFailed
 	}
-	if boot(target, t, timeout, k, lock) {
+	return nil
+}
+
+// Called only after the user confirms the exact displayed destination.
+func Replace(c Instance, closePeers func(string), progress func(string)) error {
+	src, e := os.Executable()
+	if e != nil || !c.Eligible() || !plain(filepath.Dir(src)) || !isRegular(src) || product(src) != Version {
+		return ErrIdentity
+	}
+	target := c.Path
+	dir := filepath.Dir(target)
+	if actual, e := Inspect(target); e != nil || actual != c {
+		return ErrIdentity
+	}
+	a, e := os.Stat(src)
+	b, err := os.Stat(target)
+	if e != nil || err != nil || os.SameFile(a, b) {
+		return ErrIdentity
+	}
+	if !space(dir, uint64(a.Size()+b.Size()+1<<20)) {
+		return ErrStorage
+	}
+	d := filepath.Join(dir, stageName)
+	if _, err := os.Lstat(d); !os.IsNotExist(err) {
+		return ErrRecovery
+	}
+	tmp, e := os.CreateTemp(dir, ".CodexSwitch-*.tmp")
+	if e != nil {
+		return ErrStorage
+	}
+	tmp.Close()
+	if os.Remove(tmp.Name()) != nil {
+		return ErrStorage
+	}
+	progress("Waiting for CodexSwitch to close")
+	closePeers(target)
+	var lock *os.File
+	if !retry(func() error { lock, e = acquire(dir, true); return e }) {
+		return ErrBusy
+	}
+	defer lock.Close()
+	if !plain(dir) || os.Mkdir(d, 0700) != nil {
+		return ErrStorage
+	}
+	keep := false
+	defer func() {
+		if !keep {
+			cleanup(d)
+		}
+	}()
+	if !plain(d) {
+		return ErrStorage
+	}
+	if actual, e := Inspect(target); e != nil || actual != c {
+		return ErrIdentity
+	}
+	old, e := readFile(target)
+	if e != nil || digest(old) != c.hash {
+		return ErrIdentity
+	}
+	fresh, e := readFile(src)
+	if e != nil {
+		return ErrStorage
+	}
+	t := ticket{filepath.Base(target), digest(old), digest(fresh)}
+	raw, _ := json.Marshal(t)
+	if put(filepath.Join(d, receipt), raw) != nil {
+		return ErrStorage
+	}
+	backup, staged := filepath.Join(d, previous), filepath.Join(d, next)
+	progress("Creating backup")
+	if e := copyChecked(target, backup, t.Old); e != nil {
+		return e
+	}
+	if e := copyChecked(src, staged, t.New); e != nil {
+		return e
+	}
+	progress("Replacing application")
+	if !plain(d) || !identical(target, old) || !identical(staged, fresh) || !identical(backup, old) {
+		return ErrIdentity
+	}
+	if !retry(func() error { return move(staged, target) }) {
+		if !plain(d) || !identical(target, old) {
+			keep = true
+			return ErrRecovery
+		}
+		return ErrFailed
+	}
+	keep = true
+	progress("Starting updated application")
+	if boot(target, fresh, lock, 25*time.Second) {
 		return nil
 	}
-	if !identical(backup, old) || !retry(func() error { return move(backup, target) }) {
+	progress("Restoring previous version")
+	if !plain(d) || !identical(target, fresh) || !identical(backup, old) || !retry(func() error { return move(backup, target) }) || !identical(target, old) {
 		return ErrRecovery
 	}
-	held, e := pin(target)
-	if e != nil {
-		return ErrRecovery
-	}
-	defer held.Close()
-	if !identical(target, old) {
-		return ErrRecovery
-	}
-	lock.Close()
-	if exec.Command(target).Start() != nil {
-		return ErrRecovery
-	}
-	return errors.New("Rollback completed")
+	keep = false
+	return ErrRestored
 }
-func boot(target string, t ticket, timeout time.Duration, k ed25519.PublicKey, lock *os.File) bool {
+func boot(target string, fresh []byte, lock *os.File, timeout time.Duration) bool {
 	held, e := pin(target)
 	if e != nil {
 		return false
 	}
 	defer held.Close()
 	b, e := readFile(target)
-	if e != nil || t.Proof.Verify(k, t.To, b) != nil {
+	if e != nil || digest(b) != digest(fresh) {
 		return false
 	}
-	cmd := exec.Command(target, probe)
+	cmd := launcher(target, probe)
 	out, e := cmd.StdoutPipe()
 	if e != nil {
 		return false
@@ -381,9 +322,9 @@ func boot(target string, t ticket, timeout time.Duration, k ed25519.PublicKey, l
 	}
 	ready := make(chan bool, 1)
 	go func() {
-		buf := make([]byte, len(t.To)+1)
+		buf := make([]byte, len(Version)+1)
 		_, e := io.ReadFull(out, buf)
-		ready <- e == nil && string(buf) == t.To+"\n"
+		ready <- e == nil && string(buf) == Version+"\n"
 	}()
 	select {
 	case ok := <-ready:

@@ -32,6 +32,6 @@ Copy diagnostics omits names, folders, environment values and account identifier
 
 ## Portable updates
 
-Run the launcher only from a directory controlled by you. Other users or software with write access could replace local binaries or data. The updater checks GitHub anonymously with normal Windows TLS validation and restricts redirect destinations. Release notes and timestamps are informational. A newer stable version must pass [Ed25519 verification](docs/SIGNING.md) against the built-in public key before installation. The first installation needs independent trust in its source. A checksum by itself cannot authenticate a release.
+Download only from [sakithw/CodexSwitch releases](https://github.com/sakithw/CodexSwitch/releases). Investigate Windows and SmartScreen warnings. Builds are unsigned. The downloaded program is already running by the time it requests confirmation. A matching SHA-256 only indicates equal file contents. Neither resource metadata nor checksums authenticate the publisher.
 
-Disable scheduled checks in Settings if needed. Report unexpected verification errors privately and retain the previous executable. Follow the [recovery guide](docs/UPDATES.md). Never share the signing seed, environment dumps or personal application data.
+Use locations you control and review the entire path. Stored paths are untrusted suggestions. Keep the local instance list private because paths can identify users. No credentials are needed for release checks. See [recovery instructions](docs/UPDATES.md).

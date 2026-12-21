@@ -7,9 +7,10 @@ All notable changes to CodexSwitch are recorded here. The project is in early de
 ### Phase 10 · v0.10.0-dev
 
 - Added stable GitHub discovery, notification preferences and localized update controls.
-- Added signed full-file upgrades with explicit consent, startup confirmation and rollback. Installation requires a configured stable build.
-- Added Windows CI, draft release preparation, signing tools, version resources and disposable updater tests.
+- Added manual GitHub downloads, machine-local detection, confirmed replacement and rollback on failed initialization.
+- Added Windows CI, draft release preparation, checksums, version resources and disposable updater tests.
 - Adopted the [MIT License](LICENSE).
+
 ### Final engineering · v0.9.0-dev
 
 - Remember manual VS Code selection locally, recheck Stable installations and support returning to automatic detection.

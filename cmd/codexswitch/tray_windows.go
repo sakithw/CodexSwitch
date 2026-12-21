@@ -19,9 +19,12 @@ func exitMessage() uint32 {
 	if err != nil {
 		return 0
 	}
+	return pathMessage("CodexSwitch.Exit.", path)
+}
+func pathMessage(prefix, path string) uint32 {
 	sum := fnv.New64a()
 	sum.Write([]byte(strings.ToLower(path)))
-	msg, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(wide("CodexSwitch.Exit." + fmt.Sprint(sum.Sum64())))))
+	msg, _, _ := user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(wide(prefix + fmt.Sprint(sum.Sum64())))))
 	return uint32(msg)
 }
 func exitAll() {

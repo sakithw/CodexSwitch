@@ -2,7 +2,6 @@ package update
 
 import (
 	"context"
-	"crypto/ed25519"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +11,9 @@ import (
 )
 
 const (
+	File     = "CodexSwitch.exe"
+	MaxSize  = 10_000_000
+	Latest   = History + "/latest"
 	endpoint = "https://api.github.com/repos/sakithw/CodexSwitch/releases/latest"
 	History  = "https://github.com/sakithw/CodexSwitch/releases"
 )
@@ -25,13 +27,11 @@ var (
 	ErrCancel      = errors.New("Update cancelled")
 )
 
-type Progress func(done int)
-type fetch func(context.Context, string, int, Progress) ([]byte, error)
+type fetch func(context.Context, string, int) ([]byte, error)
 type Release struct {
 	Version, Notes string
 	Date           time.Time
 	Size           int
-	Proof          Proof
 }
 
 func (r Release) Page() string {
@@ -41,9 +41,9 @@ func (r Release) Page() string {
 	return History + "/tag/" + r.Version
 }
 func asset(v, name string) string { return History + "/download/" + v + "/" + name }
-func discover(ctx context.Context, get fetch, k ed25519.PublicKey, current string) (Release, error) {
+func discover(ctx context.Context, get fetch, current string) (Release, error) {
 	var r Release
-	raw, e := get(ctx, endpoint, 1<<20, nil)
+	raw, e := get(ctx, endpoint, 1<<20)
 	if e != nil {
 		return r, e
 	}
@@ -80,59 +80,17 @@ func discover(ctx context.Context, get fetch, k ed25519.PublicKey, current strin
 	if !newer(r.Version, current) {
 		return r, nil
 	}
-	required := map[string]int{File: MaxSize, File + ".sig": 64, ManifestFile: 2048, ManifestFile + ".sig": 64, Sums: 128}
-	sizes := map[string]int{}
 	for _, a := range data.Assets {
-		limit, ok := required[a.Name]
-		if !ok {
+		if a.Name != File {
 			continue
 		}
-		if a.Size <= 0 || a.Size > limit || a.State != "uploaded" || sizes[a.Name] != 0 || a.URL != asset(r.Version, a.Name) {
+		if r.Size != 0 || a.URL != asset(r.Version, File) || a.State != "uploaded" || a.Size < 128 || a.Size > MaxSize {
 			return Release{}, ErrAssets
 		}
-		sizes[a.Name] = a.Size
+		r.Size = a.Size
 	}
-	if len(sizes) != len(required) {
+	if r.Size == 0 {
 		return Release{}, ErrAssets
 	}
-	r.Size = sizes[File]
-	if len(k) == 0 {
-		return r, ErrConfig
-	}
-	for _, item := range []struct {
-		name string
-		dst  *[]byte
-	}{{ManifestFile, &r.Proof.Manifest}, {ManifestFile + ".sig", &r.Proof.Signature}, {Sums, &r.Proof.Checksums}, {File + ".sig", &r.Proof.BinarySignature}} {
-		b, e := get(ctx, asset(r.Version, item.name), sizes[item.name], nil)
-		if e != nil {
-			return Release{}, e
-		}
-		if len(b) != sizes[item.name] {
-			return Release{}, ErrVerify
-		}
-		*item.dst = b
-	}
-	if e := r.Proof.verifyMetadata(k, r.Version, r.Size); e != nil {
-		return Release{}, e
-	}
 	return r, nil
-}
-func download(ctx context.Context, get fetch, r Release, k ed25519.PublicKey, current string, progress Progress) ([]byte, error) {
-	if !newer(r.Version, current) || r.Proof.verifyMetadata(k, r.Version, r.Size) != nil {
-		return nil, ErrVerify
-	}
-	b, e := get(ctx, asset(r.Version, File), r.Size, progress)
-	if e != nil {
-		return nil, e
-	}
-	if ctx.Err() != nil {
-		return nil, ErrCancel
-	}
-	if progress != nil {
-		progress(-1)
-	}
-	if e = r.Proof.Verify(k, r.Version, b); e != nil {
-		return nil, e
-	}
-	return b, nil
 }

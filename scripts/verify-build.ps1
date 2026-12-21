@@ -1,6 +1,6 @@
 param([string]$Version)
 $ErrorActionPreference='Stop'
-if(!$Version){$Version=go run ./scripts/sign version}
+if(!$Version){$Version=go run ./scripts/version}
 $file=Get-Item -LiteralPath (Join-Path $PSScriptRoot '..\dist\CodexSwitch.exe')
 $info=$file.VersionInfo
 if($info.ProductVersion -cne $Version -or $info.FileVersion -cne $Version -or $info.CompanyName -cne 'Sakith Wijesinghe' -or $info.OriginalFilename -cne 'CodexSwitch.exe'){throw 'Invalid executable version metadata'}

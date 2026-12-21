@@ -14,9 +14,9 @@ The v0.10.0-dev dashboard lets you search profiles, filter favorites and launch 
 
 Sakith Wijesinghe distributes CodexSwitch under the [MIT License](LICENSE). The first stable target is v1.0.0. The [stable executable link](https://github.com/sakithw/CodexSwitch/releases/latest/download/CodexSwitch.exe) requires a public release.
 
-By default the dashboard checks public GitHub Releases at most once per 24 hours, starting on first launch. Disable this in **Settings → Updates**. No GitHub login or telemetry is involved. Downloads and installation each need approval. This development build cannot install updates. Production signing setup and live release testing remain pending.
+By default the dashboard checks public GitHub Releases at most once per 24 hours, starting on first launch. Disable this in **Settings → Updates**. No GitHub login or telemetry is involved. **Download update** opens the [official release page](https://github.com/sakithw/CodexSwitch/releases/latest). Download manually, open the trusted file and confirm the destination before replacing an older version. Development builds cannot perform replacement. Public delivery remains unverified.
 
-See [Updates and recovery](docs/UPDATES.md), [Signing](docs/SIGNING.md) and [Releasing](docs/RELEASING.md).
+See [Updates and recovery](docs/UPDATES.md) and [Releasing](docs/RELEASING.md).
 
 ## First launch
 

@@ -21,7 +21,7 @@ type State struct {
 
 func (s State) Offer() (Release, bool) {
 	var r Release
-	if json.Unmarshal([]byte(s.Cached), &r) != nil || r.Version != s.Latest || !newer(r.Version, Version) || r.Proof.verifyMetadata(trusted(), r.Version, r.Size) != nil {
+	if json.Unmarshal([]byte(s.Cached), &r) != nil || r.Version != s.Latest || !newer(r.Version, Version) || r.Size < 128 || r.Size > MaxSize || r.Date.IsZero() {
 		return Release{}, false
 	}
 	return r, true
@@ -98,7 +98,7 @@ func Preferences(edit func(*State)) (State, error) {
 	return persist(filepath.Join(root(), "Data"), edit)
 }
 func Check(ctx context.Context, manual bool) (State, Release, error) {
-	return check(ctx, filepath.Join(root(), "Data"), manual, func(ctx context.Context) (Release, error) { return discover(ctx, request, trusted(), Version) })
+	return check(ctx, filepath.Join(root(), "Data"), manual, func(ctx context.Context) (Release, error) { return discover(ctx, request, Version) })
 }
 func check(ctx context.Context, dir string, manual bool, lookup func(context.Context) (Release, error)) (State, Release, error) {
 	var r Release
@@ -113,7 +113,7 @@ func check(ctx context.Context, dir string, manual bool, lookup func(context.Con
 	s, e := persist(dir, func(s *State) {
 		if s.due(now, manual) {
 			reserved = true
-			s.Status = ""
+			s.Status = "Check failed"
 			s.Cached = ""
 			s.Attempt = now
 			s.Retry = 0
@@ -143,12 +143,8 @@ func check(ctx context.Context, dir string, manual bool, lookup func(context.Con
 			if errors.As(e, &l) {
 				s.Retry = time.Now().Unix() + l.seconds
 			}
-			if e == ErrConfig {
-				s.Latest = r.Version
-			}
 			return
 		}
-		s.Cached = ""
 		s.Success = time.Now().Unix()
 		s.Latest = r.Version
 		s.Status = "Up to date"

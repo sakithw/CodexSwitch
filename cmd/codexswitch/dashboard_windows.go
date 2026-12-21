@@ -237,6 +237,10 @@ func (d canvas) input(id int, title string, x, y, w int) {
 	d.btn(id, title, "input", x+11, y+8, w-22, 21, ui.surface)
 }
 func dashboard(d canvas) {
+	if chooser.active {
+		chooseView(d)
+		return
+	}
 	m := spacing()
 	w := width - 2*m
 	if d != 0 {
@@ -455,7 +459,7 @@ func layout() {
 			user32.NewProc("SetWindowPos").Call(h, 0, px(w.x), px(w.y), px(w.w), px(w.h), 0x54)
 		}
 		enabled := !busy || id == stopScan
-		if store == nil && id != refresh && id != settings && id != cancel && id != locate && (id < sectionBase || id >= sectionBase+len(sections)) && id != appCopy {
+		if !chooser.active && store == nil && id != refresh && id != settings && id != cancel && id != locate && (id < sectionBase || id >= sectionBase+len(sections)) && id != appCopy {
 			enabled = false
 		}
 		if id == install {

@@ -26,4 +26,4 @@ Exit completely asks other launchers from the same executable path on this deskt
 
 ## Updates
 
-[Updates](UPDATES.md) offers stable release checks, history, skip, reminder and restore controls. The default is an anonymous check on startup when due. Disabling this leaves manual checks available. Scheduling and verified offer metadata are local to the installation in `Data/updates.json`, separate from profile transfers.
+[Updates](UPDATES.md) offers stable release checks, history, skip, reminder and restore controls. The default is an anonymous check on startup when due. Disabling this leaves manual checks available. Scheduling and cached release metadata are local to the installation in `Data/updates.json`, separate from profile transfers.

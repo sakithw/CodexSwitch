@@ -1,41 +1,50 @@
-// Disposable integration executable. No fixture inputs exist in CodexSwitch.
+// Disposable Windows fixture. No test switches exist in the desktop executable.
 package main
 
 import (
 	"codexswitch/internal/update"
-	"encoding/json"
 	"os"
 	"path/filepath"
 )
 
 func main() {
-	if update.Helper() {
-		return
-	}
 	exe, _ := os.Executable()
-	d := filepath.Dir(exe)
-	if e := update.Begin(); e != nil {
-		os.Exit(2)
+	dir := filepath.Dir(exe)
+	copies, e := update.Known()
+	if e != nil {
+		os.Exit(10)
+	}
+	if len(copies) > 0 {
+		switch os.Args[1] {
+		case "cancel":
+			return
+		case "separate":
+		case "approve":
+			c, e := update.Inspect(copies[0].Path)
+			if e != nil {
+				os.Exit(11)
+			}
+			e = update.Replace(c, func(string) {}, func(string) {})
+			if e != nil {
+				os.WriteFile(filepath.Join(dir, "result"), []byte(e.Error()), 0600)
+			}
+			return
+		default:
+			os.Exit(12)
+		}
+	}
+	if update.Begin() != nil {
+		os.Exit(13)
 	}
 	defer update.Close()
 	if update.IsProbe() {
-		if _, e := os.Stat(filepath.Join(d, "fail")); e == nil {
+		if _, e := os.Stat(filepath.Join(dir, "fail")); e == nil {
 			os.Exit(3)
 		}
 	}
-	if len(os.Args) == 2 && os.Args[1] == "install" {
-		raw, _ := os.ReadFile(filepath.Join(d, "fixture.json"))
-		var r update.Release
-		if json.Unmarshal(raw, &r) != nil {
-			os.Exit(4)
-		}
-		b, _ := os.ReadFile(filepath.Join(d, "fixture.bin"))
-		if e := update.Install(r, b); e != nil {
-			os.WriteFile(filepath.Join(d, "error"), []byte(e.Error()), 0600)
-			os.Exit(5)
-		}
-		return
-	}
 	msg := update.Ready()
-	os.WriteFile(filepath.Join(d, "initialized"), []byte(update.Version+" "+msg), 0600)
+	if update.Register() != nil {
+		os.Exit(14)
+	}
+	os.WriteFile(filepath.Join(dir, "initialized"), []byte(update.Version+" "+msg), 0600)
 }

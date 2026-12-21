@@ -7,9 +7,6 @@ import (
 
 const Version = "v0.10.0-dev"
 
-// Provision only the reviewed production public key (32 bytes, lowercase hex).
-const PublicKey = ""
-
 var semver = regexp.MustCompile(`^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
 
 func numeric(s string) bool { return strings.Trim(s, "0123456789") == "" }

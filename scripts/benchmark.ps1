@@ -65,11 +65,15 @@ foreach ($count in $Counts) {
  }
  [IO.File]::WriteAllText((Join-Path $data 'profiles.json'),($catalog|ConvertTo-Json -Depth 7),$utf8)
  [IO.File]::WriteAllText((Join-Path $data 'settings.json'),(@{version=1;tray=[bool]$Tray}|ConvertTo-Json),$utf8)
-  [IO.File]::WriteAllText((Join-Path $data 'updates.json'),'{"Disabled":true}',$utf8)
+ [IO.File]::WriteAllText((Join-Path $data 'updates.json'),'{"Disabled":true}',$utf8)
  foreach ($pass in 1..2) {
   if($CheckUpdates -and $pass -eq 2){[IO.File]::WriteAllText((Join-Path $data 'updates.json'),'{"Disabled":false}',$utf8)}
   $start = [Diagnostics.Stopwatch]::StartNew()
-  $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  $savedLocal=$env:LOCALAPPDATA
+  try {
+   $env:LOCALAPPDATA=$dir
+   $p = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -WindowStyle Normal
+  } finally {$env:LOCALAPPDATA=$savedLocal}
   try {
    do {
     Start-Sleep -Milliseconds 10
@@ -91,7 +95,7 @@ foreach ($count in $Counts) {
     }until($check.Status -or $start.Elapsed.TotalSeconds -gt 40)
     [pscustomobject]@{status=$check.Status;elapsedFromStartMs=$start.ElapsedMilliseconds;sampledPeakPrivate=$peakPrivate;cpuAfterLoadMs=($p.TotalProcessorTime-$sampleStart).TotalMilliseconds} | ConvertTo-Json
    }
-   if($CheckUpdates -and $pass -eq 1){
+   if($pass -eq 1){
     Start-Sleep -Seconds 10
     $p.Refresh()
     [pscustomobject]@{wsBytes=$p.WorkingSet64;privateCommit=$p.PrivateMemorySize64;privateTenSecondsLater=[Metrics]::PrivateWS($p.Handle)} | ConvertTo-Json

@@ -237,7 +237,6 @@ Assigned to this project|ව්‍යාපෘතියට අදාළ පැ�
 Preferred profile|ප්‍රියතම පැතිකඩ
 Default project for this profile|පැතිකඩේ පෙරනිමි ව්‍යාපෘතිය
 Create desktop shortcut|ඩෙස්ක්ටොප් කෙටිමඟ සාදන්න
-Retry|යළි උත්සාහ කරන්න
 Locate folder…|ෆෝල්ඩරය සොයන්න…
 Continue with launch|විවෘත කරන්න
 Cancel launch|නවතන්න
@@ -567,21 +566,11 @@ Never checked|තවම පරීක්ෂා කර නැත
 Checking…|පරීක්ෂා කරමින්…
 Up to date|නවතම අනුවාදය ඇත
 Update available|නව අනුවාදයක් ඇත
-Update now|දැන් යාවත්කාලීන කරන්න
+Download update|යාවත්කාලීනය බාගන්න
 View full release notes|සම්පූර්ණ නිකුතු සටහන් බලන්න
 Remind me later|පසුව මතක් කරන්න
 Skip this version|මේ අනුවාදය මඟහරින්න
 Restore update notifications|දැනුම්දීම් යළි සක්‍රිය කරන්න
-Installation disabled in development builds.|සංවර්ධන අනුවාදවල ස්ථාපනය අක්‍රියයි.
-Downloads and installation always require approval.|බාගැනීමට සහ ස්ථාපනයට ඔබේ අවසරය අවශ්‍යයි.
-Download and verify this update? Installation requires another confirmation.|මෙය බාගෙන තහවුරු කරන්නද? ස්ථාපනයට යළි අවසර අවශ්‍යයි.
-Install and restart CodexSwitch now? VS Code stays open.|දැන් ස්ථාපනය කර CodexSwitch යළි අරඹන්නද? VS Code විවෘතව පවතී.
-Install and restart|ස්ථාපනය කර යළි අරඹන්න
-Downloading|බාගනිමින්
-Verifying|තහවුරු කරමින්
-Verification failed|තහවුරු කළ නොහැක
-Ready to install|ස්ථාපනයට සූදානම්
-Restart required|යළි ඇරඹිය යුතුය
 Update completed|යාවත්කාලීන කිරීම සාර්ථකයි
 Rollback completed|පෙර අනුවාදය යළි පිහිටුවා ඇත
 Update failed. The original application was kept.|යාවත්කාලීන කිරීම අසාර්ථකයි. මුල් යෙදුම රඳවා ඇත.
@@ -591,8 +580,41 @@ Release assets missing or invalid|නිකුතු ගොනු නැත හ�
 Invalid GitHub response|GitHub ප්‍රතිචාරය වලංගු නැත
 GitHub rate limit reached. Try later.|GitHub සීමාවට ළඟා විය. පසුව උත්සාහ කරන්න.
 Update cancelled|යාවත්කාලීන කිරීම නවතා ඇත
-Installation disabled. Signing key not configured.|අත්සන් යතුර සකසා නැති නිසා ස්ථාපනය අක්‍රියයි.
 Use a writable folder with enough free space.|ඉඩ සහිත ලිවිය හැකි ෆෝල්ඩරයක් යොදන්න.
 Close other CodexSwitch windows and retry.|අනෙක් CodexSwitch කවුළු වසා යළි උත්සාහ කරන්න.
 Recovery required. Keep the previous copy and see the update guide.|පෙර පිටපත සුරකින්න. ප්‍රතිසාධන උපදෙස් බලන්න.
 Keep Data. Replace only the EXE from a trusted release.|Data තබා විශ්වාසදායක නිකුතුවේ EXE පමණක් මාරු කරන්න.
+Download updates manually from GitHub Releases.|GitHub Releases වෙතින් යාවත්කාලීන බාගන්න.
+Could not save this application location.|මෙම යෙදුමේ ස්ථානය සුරැකිය නොහැක.
+Unable to read known locations.|සුරැකි ස්ථාන කියවිය නොහැක.
+Location unavailable. Reconnect the drive or locate the application.|ස්ථානය නොමැත. ධාවකය යළි සම්බන්ධ කරන්න හෝ යෙදුම තෝරන්න.
+Move this copy to a separate folder first.|මෙම පිටපත පළමුව වෙනත් ෆෝල්ඩරයකට ගෙන යන්න.
+Existing application|පවතින යෙදුම
+Update CodexSwitch|CodexSwitch යාවත්කාලීන කරන්න
+This copy|මෙම පිටපත
+Existing location|පවතින ස්ථානය
+Locate application|යෙදුම තෝරන්න
+Next location|ඊළඟ ස්ථානය
+Retry|යළි උත්සාහ කරන්න
+Profiles, projects and settings stay in the existing folder.|පැතිකඩ, ව්‍යාපෘති හා සැකසුම් පවතින ෆෝල්ඩරයේම රැඳේ.
+Review update|යාවත්කාලීනය බලන්න
+Open existing|පවතින යෙදුම අරින්න
+This version cannot update the existing copy.|මෙම අනුවාදයෙන් පවතින පිටපත යාවත්කාලීන කළ නොහැක.
+This copy is older. Downgrades are blocked.|මෙම පිටපත පැරණියි. පැරණි අනුවාදයට මාරු විය නොහැක.
+Close the existing launcher and replace only its executable?|පවතින යෙදුම වසා එහි EXE ගොනුව පමණක් මාරු කරන්නද?
+Continue only if you downloaded from the official GitHub release.|නිල GitHub නිකුතුවෙන් බාගත්තේ නම් පමණක් ඉදිරියට යන්න.
+Your downloaded file stays in place.|බාගත් ගොනුව එම ස්ථානයේම රැඳේ.
+Run separately|වෙනම අරඹන්න
+Update|යාවත්කාලීන කරන්න
+Waiting for CodexSwitch to close|CodexSwitch වැසෙන තෙක් රැඳී සිටී
+Preparing update|යාවත්කාලීනය සකසමින්
+Creating backup|උපස්ථය සාදමින්
+Replacing application|යෙදුම මාරු කරමින්
+Starting updated application|නව යෙදුම අරඹමින්
+Restoring previous version|පෙර අනුවාදය ප්‍රතිසාධනය කරමින්
+Update failed. Previous version restored.|යාවත්කාලීනය අසාර්ථකයි. පෙර අනුවාදය ප්‍රතිසාධනය කළා.
+Select an existing CodexSwitch executable with its Data folder.|Data ෆෝල්ඩරය සහිත පවතින CodexSwitch ගොනුව තෝරන්න.
+Check failed|පරීක්ෂාව අසාර්ථකයි
+Open this existing executable only if you trust its location.|ස්ථානය විශ්වාස නම් පමණක් මෙම යෙදුම අරින්න.
+This version is already installed.|මෙම අනුවාදය දැනටමත් ස්ථාපනය කර ඇත.
+English / සිංහල|සිංහල / English

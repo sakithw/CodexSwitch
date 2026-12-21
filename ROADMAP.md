@@ -83,10 +83,10 @@ This milestone combines the former Phases 9, 10 and 11.
 
 ## Phase 10 · v0.10.0-dev
 
-- [x] Integrate stable update checks, signed downloads and reversible portable replacement.
-- [x] Exercise signed fixture upgrades and rollback. Configure Windows CI and draft preparation locally.
-- [ ] Provision the production public key and protected signing environment.
-- [ ] Validate hosted workflows, public discovery and signed delivery for [v1.0.0](docs/RELEASING.md).
+- [x] Check for stable releases and open the official download page.
+- [x] Detect portable copies and confirm the exact destination before replacement.
+- [x] Test disposable upgrades and rollback. Configure Windows CI and manual draft preparation.
+- [ ] Validate hosted workflows, anonymous delivery and the [first stable release](docs/RELEASING.md).
 
 ## Next phase · stable release preparation
 - [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.

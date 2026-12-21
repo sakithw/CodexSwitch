@@ -1,14 +1,10 @@
 package update
 
 import (
-	"bytes"
 	"context"
-	"crypto/ed25519"
-	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -28,7 +24,7 @@ func TestSemVer(t *testing.T) {
 			t.Fatal(v)
 		}
 	}
-	if n, _ := Compare("v1.0.0+one", "v1.0.0+two"); n != 0 || newer("v2.0.0-rc", "v1.0.0") || newer("v1.0.0", "v1.0.1") || (!Stable(Version) && CanInstall()) {
+	if n, _ := Compare("v1.0.0+one", "v1.0.0+two"); n != 0 || newer("v2.0.0-rc", "v1.0.0") || newer("v1.0.0", "v1.0.1") || (!Stable(Version) && (Instance{Version: "v0.0.1"}).Eligible()) {
 		t.Fatal("channel policy")
 	}
 }
@@ -53,6 +49,12 @@ func TestSchedule(t *testing.T) {
 	if calls != 1 {
 		t.Fatal("disabled check")
 	}
+	manual := Release{Version: "v999.1.0", Date: time.Now(), Size: 1234}
+	state, _, e := check(t.Context(), dir, true, func(context.Context) (Release, error) { return manual, nil })
+	must(t, e)
+	if got, ok := state.Offer(); !ok || got.Version != manual.Version || state.Success == 0 || !state.Disabled {
+		t.Fatal("manual check failed")
+	}
 	_, _, e = check(t.Context(), dir, true, func(context.Context) (Release, error) { return Release{}, status(429, "100", "") })
 	if e == nil {
 		t.Fatal("rate limit")
@@ -75,7 +77,7 @@ func TestTransportPolicy(t *testing.T) {
 			t.Fatal(v)
 		}
 	}
-	for _, v := range []string{endpoint, asset("v1.0.0", File), "https://release-assets.githubusercontent.com/github-production-release-asset/demo?x=2"} {
+	for _, v := range []string{endpoint} {
 		_, e := destination(v)
 		must(t, e)
 	}
@@ -88,119 +90,49 @@ func TestTransportPolicy(t *testing.T) {
 		t.Fatal("status")
 	}
 }
-func TestSignedDiscovery(t *testing.T) {
-	pub, key, e := ed25519.GenerateKey(rand.Reader)
-	must(t, e)
-	b := make([]byte, 200)
-	copy(b, "MZ")
-	b[60] = 64
-	copy(b[64:], "PE\x00\x00\x64\x86")
-	b[86] = 2
-	b[88] = 11
-	b[89] = 2
+func TestDiscovery(t *testing.T) {
 	v := "v2.1.0"
 	current := "v1.0.0"
-	r := signed(t, v, b, key)
-	p := r.Proof
-	if p.Verify(trusted(), v, b) == nil {
-		t.Fatal("test key trusted in production")
-	}
-	wrong, _, _ := ed25519.GenerateKey(rand.Reader)
-	if p.Verify(wrong, v, b) == nil || p.Verify(pub, v, b[:199]) == nil || p.Verify(pub, current, b) == nil {
-		t.Fatal("accepted invalid file")
-	}
-	tampered := bytes.Clone(b)
-	tampered[190]++
-	if p.Verify(pub, v, tampered) == nil {
-		t.Fatal("modified executable")
-	}
-	for _, edit := range []func(*Proof){
-		func(p *Proof) { p.Signature = nil }, func(p *Proof) { p.BinarySignature = nil }, func(p *Proof) { p.Checksums = []byte("bad") },
-		func(p *Proof) { p.Manifest = []byte("{") }, func(p *Proof) { p.Manifest = append(p.Manifest, ' ') },
-	} {
-		q := p
-		edit(&q)
-		if q.Verify(pub, v, b) == nil {
-			t.Fatal("invalid proof")
-		}
-	}
-	for _, edit := range []func(*Manifest){
-		func(m *Manifest) { m.Application = "Other" }, func(m *Manifest) { m.Platform = "windows-arm64" }, func(m *Manifest) { m.Size++ }, func(m *Manifest) { m.Filename = "../other.exe" }, func(m *Manifest) { m.SHA256 = strings.Repeat("0", 64) },
-	} {
-		q := p
-		m, e := Describe(v, b)
-		must(t, e)
-		edit(&m)
-		q.Manifest = m.Bytes()
-		q.Signature = ed25519.Sign(key, q.Manifest)
-		q.Checksums = m.Checksums()
-		if q.Verify(pub, v, b) == nil {
-			t.Fatal("accepted inconsistent signed metadata")
-		}
-	}
-	items := map[string][]byte{}
-	assets := []map[string]any{}
-	for name, data := range map[string][]byte{File: b, File + ".sig": p.BinarySignature, ManifestFile: p.Manifest, ManifestFile + ".sig": p.Signature, Sums: p.Checksums} {
-		url := asset(v, name)
-		assets = append(assets, map[string]any{"state": "uploaded", "size": len(data), "name": name, "browser_download_url": url})
-		items[url] = data
-	}
+	assets := []map[string]any{{"state": "uploaded", "size": 4800000, "name": File, "browser_download_url": asset(v, File)}}
 	meta := map[string]any{"tag_name": v, "assets": assets, "published_at": "2026-01-01T00:00:00Z", "body": "Sample\nnotes"}
-	reads := 0
-	get := func(ctx context.Context, url string, max int, progress Progress) ([]byte, error) {
-		if url == endpoint {
-			return json.Marshal(meta)
+	get := func(ctx context.Context, url string, max int) ([]byte, error) {
+		if url != endpoint {
+			t.Fatal("unexpected request")
 		}
-		if url == asset(v, File) {
-			reads++
-		}
-		return items[url], nil
+		return json.Marshal(meta)
 	}
 	ctx := t.Context()
+	got, e := discover(ctx, get, current)
+	if e != nil || got.Notes != "Sample notes" || got.Size != 4800000 {
+		t.Fatal(got, e)
+	}
 	for _, installed := range []string{v, "v3.0.0"} {
-		latest, e := discover(ctx, get, pub, installed)
-		if e != nil || latest.Size != 0 || newer(latest.Version, installed) {
-			t.Fatal("unexpected update offer")
+		got, e = discover(ctx, get, installed)
+		if e != nil || got.Size != 0 {
+			t.Fatal(got, e)
 		}
-	}
-	got, e := discover(ctx, get, pub, current)
-	must(t, e)
-	if reads != 0 || got.Notes != "Sample notes" {
-		t.Fatal("discovery downloaded payload")
-	}
-	_, e = download(ctx, get, got, pub, current, nil)
-	must(t, e)
-	for _, version := range []string{v, "v3.0.0"} {
-		if _, e = download(ctx, get, got, pub, version, nil); e == nil {
-			t.Fatal("downgrade")
-		}
-	}
-	cancelled, cancel := context.WithCancel(ctx)
-	cancel()
-	if _, e = download(cancelled, get, got, pub, current, nil); e != ErrCancel {
-		t.Fatal(e)
-	}
-	items[asset(v, File)] = b[:140]
-	if _, e = download(ctx, get, got, pub, current, nil); e != ErrVerify {
-		t.Fatal(e)
 	}
 	for _, field := range []string{"prerelease", "draft"} {
 		meta[field] = true
-		if _, e := discover(ctx, get, pub, current); e != ErrUnavailable {
+		if _, e := discover(ctx, get, current); e != ErrUnavailable {
 			t.Fatal(field)
 		}
 		delete(meta, field)
 	}
-	meta["assets"] = assets[:2]
-	if _, e = discover(ctx, get, pub, current); e != ErrAssets {
+	assets[0]["browser_download_url"] = "https://example.invalid/CodexSwitch.exe"
+	if _, e = discover(ctx, get, current); e != ErrAssets {
+		t.Fatal("external asset accepted")
+	}
+	meta["assets"] = assets[:0]
+	if _, e = discover(ctx, get, current); e != ErrAssets {
 		t.Fatal(e)
 	}
 	meta["tag_name"] = "v1.0"
-	if _, e = discover(ctx, get, pub, current); e != ErrResponse {
+	if _, e = discover(ctx, get, current); e != ErrResponse {
 		t.Fatal(e)
 	}
 	for _, err := range []error{context.DeadlineExceeded, ErrOffline, ErrUnavailable} {
-		_, e = discover(ctx, func(context.Context, string, int, Progress) ([]byte, error) { return nil, err }, pub, current)
+		_, e = discover(ctx, func(context.Context, string, int) ([]byte, error) { return nil, err }, current)
 		if !errors.Is(e, err) {
 			t.Fatal(e)
 		}
@@ -217,5 +149,13 @@ func TestWriteDeniedFixture(t *testing.T) {
 	must(t, put(other, []byte("candidate")))
 	if move(other, target) == nil || !identical(target, []byte("existing")) {
 		t.Fatal("overwrote read-only target")
+	}
+}
+func BenchmarkDiscovery(b *testing.B) {
+	raw := []byte(`{"tag_name":"v1.0.1","published_at":"2026-01-01T00:00:00Z","assets":[{"state":"uploaded","name":"CodexSwitch.exe","size":4700000,"browser_download_url":"https://github.com/sakithw/CodexSwitch/releases/download/v1.0.1/CodexSwitch.exe"}]}`)
+	for b.Loop() {
+		if _, e := discover(b.Context(), func(context.Context, string, int) ([]byte, error) { return raw, nil }, "v1.0.0"); e != nil {
+			b.Fatal(e)
+		}
 	}
 }
