@@ -28,7 +28,7 @@ Use an event-driven message loop, no idle polling, and minimal dependencies. Mea
 
 ## Risks and limitations
 
-- Legacy scripts were not present in the initialized workspace, so their behavior is unknown.
+- The [legacy launcher review](LEGACY_ANALYSIS.md) documents the launch contract. Implement it in Go without invoking or distributing the original scripts.
 - Go was not installed; this skeleton could not be compiled or measured in this environment.
 - Authentication storage and isolation depend on external Codex/VS Code behavior and need verification.
 - Windows syscall APIs are platform-specific; this initial command is intentionally Windows-only.

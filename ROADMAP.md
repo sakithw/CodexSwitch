@@ -8,7 +8,7 @@ This roadmap lists planned work; unchecked items are not available features.
 - [x] Add repeatable development and release scripts.
 - [x] Document architecture, scope, and security boundaries.
 - [ ] Build and verify executable after installing Go.
-- [ ] Confirm legacy behavior when legacy scripts are supplied.
+- [x] [Review the legacy launchers](docs/LEGACY_ANALYSIS.md) through static inspection.
 
 Acceptance: Windows x64 build opens a basic window titled `CodexSwitch`; source and build steps are documented; no credentials or legacy files are altered.
 

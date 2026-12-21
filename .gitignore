@@ -1,4 +1,8 @@
+# Original launchers are local reference material only
+/legacy/
+
 # Build artifacts
+/.cache/
 /dist/
 /build/
 /out/
