@@ -2,7 +2,7 @@
 
 1. Exit all launcher windows and keep an unchanged copy of the original metadata. Eject removable storage only after writes finish.
 2. Copy the executable to a writable folder. Keep its sibling `Data` folder for continuity on the same trusted machine. For another PC use a [selective export](BACKUP_RESTORE.md) and start with a fresh Data directory. Only transfer the export and executable. Move the projects separately.
-3. Open Settings → Diagnostics and refresh. VS Code Stable, the extension, Git and GitHub CLI are detected locally. Use Settings → VS Code to locate Stable if required. Manual choices expire on restart.
+3. Open Settings → Diagnostics and refresh. VS Code Stable, the extension, Git and GitHub CLI are detected locally. Use Settings → VS Code to locate Stable if required. Manual selection is saved in `%LOCALAPPDATA%\CodexSwitch\editor.json` outside portable backups. An invalid choice falls back to detection with a startup warning. Choose Automatic to clear it.
 4. Reconnect projects in the restore preview. If you retained an existing catalog and a folder moved, use Locate folder when launching it. Check associations before launch.
 5. Sign in again through official tools as needed. Review the active GitHub CLI account and local Git identity separately.
 

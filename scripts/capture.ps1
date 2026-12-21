@@ -1,8 +1,8 @@
-param([switch]$Settings,[switch]$GitHub,[switch]$Projects,[switch]$Stress,[int]$Cycles=100)
+param([switch]$Final,[switch]$Settings,[switch]$GitHub,[switch]$Projects,[switch]$Stress,[int]$Cycles=100)
 $cases=@('dark','light','empty','large')
 if($Projects){$cases=@('dark','light','empty')}
 if($GitHub){$cases=@('dark','light')}
-if($Settings -or $Stress){$cases=@('dark')}
+if($Final -or $Settings -or $Stress){$cases=@('dark')}
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
@@ -41,6 +41,7 @@ $out=Join-Path $root 'dist\screenshots\phase4'
 if($Projects){$out=Join-Path $root 'dist\screenshots\phase6'}
 if($GitHub){$out=Join-Path $root 'dist\screenshots\phase7'}
 if($Settings){$out=Join-Path $root 'dist\screenshots\phase8'}
+if($Final){$out=Join-Path $root 'dist\screenshots\final'}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 function Capture-Window($name){
  Start-Sleep -Milliseconds 350
@@ -51,7 +52,7 @@ function Capture-Window($name){
     $bitmap=New-Object Drawing.Bitmap(($rect.right-$rect.left),($rect.bottom-$rect.top))
     $graphics=[Drawing.Graphics]::FromImage($bitmap)
     $dc=$graphics.GetHdc()
-    if($Settings -or $GitHub){
+    if($Final -or $Settings -or $GitHub){
         [void][Metrics]::PrintWindow($hwnd,$dc,2)
         Start-Sleep -Milliseconds 180
     }
@@ -130,7 +131,7 @@ foreach ($case in $cases) {
  $items+=$item
  }
  $catalog=@{version=1;profiles=$items}
- if($Projects -or $Settings){
+ if($Final -or $Projects -or $Settings){
  $library=@()
  $history=@()
  for($i=0;$i -lt $count;$i++){
@@ -184,6 +185,24 @@ foreach ($case in $cases) {
  Start-Sleep -Milliseconds 350
  $scale=[Metrics]::GetDpiForWindow($hwnd)/96
  "DPI $scale $case"
+ if($Final){
+ Capture-Window 'dashboard'
+ Click-Control 111
+ Capture-Window 'create'
+ Click-Control 128
+ Click-Control 300
+ Capture-Window 'projects'
+ Click-Control 301
+ Click-Control 400
+ Capture-Window 'github'
+ Click-Control 401
+ Click-Control 127
+ Capture-Window 'settings'
+ Click-Control 770
+ Click-Control 128
+ Capture-Window 'sinhala'
+ continue
+ }
  if($Settings){
  Click-Control 127
  Capture-Window 'general'

@@ -76,13 +76,13 @@ func ghClient() github.Client {
 }
 func preferredLogin() string {
 	if ghProfile.GitHub == "" {
-		return "None"
+		return tr("None")
 	}
 	return "@" + ghProfile.GitHub
 }
 func ghLabel() string {
 	if ghProfile.ID == "" {
-		return "Choose a profile"
+		return tr("Choose a profile")
 	}
 	return ghProfile.Name
 }
@@ -162,11 +162,11 @@ func ghPanel(d canvas) {
 	btn(ghBack, "Back", "flat", w-76, 0, 76)
 	switch page {
 	case "ghHome":
-		text(43, "Git for Windows   ·   "+state(tools.Git)+"       GitHub CLI   ·   "+state(tools.GH))
+		text(43, "Git for Windows   ·   "+tr(state(tools.Git))+"       GitHub CLI   ·   "+tr(state(tools.GH)))
 		d.rect(box{x, y + 79, w, 95}, ui.hover, ui.line, 10)
 		label := "Accounts not checked"
 		if activeLogin != "" {
-			label = "Active CLI account   ·   @" + activeLogin
+			label = tr("Active CLI account") + "   ·   @" + activeLogin
 		} else if len(accounts) > 0 {
 			label = "No verified active CLI account"
 		}
@@ -179,9 +179,9 @@ func ghPanel(d canvas) {
 			status = "Refresh to verify accounts online. Local projects work offline."
 		}
 		d.text(x+14, y+114, w-28, 23, status, 14, ui.muted)
-		pref := "Preferred   ·   " + preferredLogin() + "   /   " + ghLabel()
+		pref := tr("Preferred") + "   ·   " + preferredLogin() + "   /   " + ghLabel()
 		if github.Mismatch(ghProfile.GitHub, activeLogin) {
-			pref = "Account mismatch   ·   " + pref
+			pref = tr("Account mismatch") + "   ·   " + pref
 		}
 		d.text(x+14, y+139, w-28, 23, pref, 13, ui.text)
 		btn(ghRefresh, "Refresh status", "", 0, 187, 142)
@@ -225,9 +225,9 @@ func ghPanel(d canvas) {
 		case "ghAccounts":
 			text(51, "Select a verified login to save it as a profile preference.")
 			for _, a := range accounts {
-				s := "@" + a.Login + "    ·    Verified"
+				s := "@" + a.Login + "    ·    " + tr("Verified")
 				if a.Active {
-					s += "    ·    Active CLI account"
+					s += "    ·    " + tr("Active CLI account")
 				}
 				labels = append(labels, s)
 			}
@@ -242,11 +242,11 @@ func ghPanel(d canvas) {
 				btn(ghProjects, "Browse local projects", "primary", 0, 340, w)
 				return
 			}
-			text(42, fmt.Sprintf("@%s   ·   Page %d   ·   Search this page by name or description", activeLogin, remotePage))
+			text(42, trf("@%s   ·   Page %d   ·   Search filters this page only", activeLogin, remotePage))
 			d.input(ghSearch, "Search this page", x, y+74, w-148)
-			btn(ghVisibility, "Filter   ·   "+views[visibility], "", w-138, 74, 138)
+			btn(ghVisibility, tr("Filter")+"   ·   "+tr(views[visibility]), "", w-138, 74, 138)
 			for _, r := range filteredRepos() {
-				labels = append(labels, r.FullName+"   ·   "+r.Visibility)
+				labels = append(labels, r.FullName+"   ·   "+tr(r.Visibility))
 			}
 			if remotePage > 1 {
 				btn(ghPrevPage, "Previous page", "", 0, 392, 148)
@@ -256,7 +256,7 @@ func ghPanel(d canvas) {
 			}
 		}
 		if len(labels) == 0 {
-			text(165, map[string]string{"ghRepos": "No matches on this page.", "ghAccounts": "No verified accounts. Return to GitHub and refresh.", "ghProfiles": "Create a profile from the dashboard first."}[page])
+			text(165, map[string]string{"ghRepos": "No matches on this page. Try another page.", "ghAccounts": "No verified accounts. Return to GitHub and refresh.", "ghProfiles": "Create a profile from the dashboard first."}[page])
 		}
 		for i := 0; i < ghRows && ghOffset+i < len(labels); i++ {
 			t := 124 + i*41
@@ -266,11 +266,11 @@ func ghPanel(d canvas) {
 		if len(labels) > ghRows {
 			btn(ghOlder, "‹", "", 0, 339, 42)
 			btn(ghNewer, "›", "", w-42, 339, 42)
-			d.center(x+48, y+339, w-96, 36, fmt.Sprintf("%d – %d of %d", ghOffset+1, min(ghOffset+ghRows, len(labels)), len(labels)), 14, ui.muted)
+			d.center(x+48, y+339, w-96, 36, trf("%d – %d of %d", ghOffset+1, min(ghOffset+ghRows, len(labels)), len(labels)), 14, ui.muted)
 		}
 	case "ghRepo":
-		text(52, "Visibility   ·   "+repository.Visibility+"      Updated   ·   "+repository.Updated.Format("2006-01-02"))
-		text(85, "Default branch   ·   "+repository.Branch)
+		text(52, tr("Visibility")+"   ·   "+tr(repository.Visibility)+"      "+tr("Updated")+"   ·   "+repository.Updated.Format("2006-01-02"))
+		text(85, tr("Default branch")+"   ·   "+repository.Branch)
 		bold(126, "Description")
 		desc := []rune(repository.Description)
 		for i := 0; i < 5 && len(desc) > 0; i++ {
@@ -312,11 +312,11 @@ func ghPanel(d canvas) {
 		if origin == "" {
 			origin = "Unavailable or hidden"
 		}
-		text(67, "Origin   ·   "+origin)
-		text(92, localGit.Branch+"   ·   "+localGit.Tracking+fmt.Sprintf("   ·   Changes %d", len(localGit.Changes)))
-		text(117, "Last commit   ·   "+localGit.Last)
-		text(142, "Local author   ·   "+localGit.Local.String())
-		text(167, "Effective author   ·   "+localGit.Effective.String())
+		text(67, "Origin   ·   "+tr(origin))
+		text(92, localGit.Branch+"   ·   "+trackingLabel(localGit.Tracking)+"   ·   "+trf("Changes %d", len(localGit.Changes)))
+		text(117, tr("Last commit")+"   ·   "+tr(localGit.Last))
+		text(142, tr("Local author")+"   ·   "+localGit.Local.String())
+		text(167, tr("Effective author")+"   ·   "+localGit.Effective.String())
 		pair(ghSelectProfile, ghLabel(), ghApply, "Apply local author…", 202)
 		pair(ghChanges, "View changes", ghLocal, "Refresh status", 247)
 		pair(ghOpen, "Open on GitHub ↗", ghCopy, "Copy repository URL", 292)
@@ -326,4 +326,11 @@ func ghPanel(d canvas) {
 		text(51, "Index and working tree status   ·   local files only")
 		d.btn(detailText, "Changed paths", "input", x, y+86, w, b.h-153, ui.surface)
 	}
+}
+func trackingLabel(s string) string {
+	var ahead, behind int
+	if n, _ := fmt.Sscanf(s, "%d ahead  ·  %d behind", &ahead, &behind); n == 2 {
+		return trf("%d ahead  ·  %d behind", ahead, behind)
+	}
+	return tr(s)
 }

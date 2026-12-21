@@ -52,7 +52,7 @@ func dialog(d canvas) {
 		txt("Your profile settings will be kept separately.", 114)
 		txt("Choose the Codex icon or press Ctrl+Shift+P in VS Code and run", 159)
 		d.text(x, y+184, w, 25, "Codex: Open Codex Sidebar", -15, ui.text)
-		txt("Extension files   ·   "+state(tools.Extension), 230)
+		txt(tr("Extension files")+"   ·   "+tr(state(tools.Extension)), 230)
 		txt("Sign-in status available in VS Code. Account isolation unverified.", 257)
 		btn(checkExtension, "Check extension", "", 0, 299, 148)
 		btn(diagnose, "Diagnostics", "", 158, 299, 122)
@@ -159,7 +159,7 @@ func dialog(d canvas) {
 				if c.Imported {
 					state = "Already imported"
 				}
-				s = "Account " + c.Number + "    ·    " + state
+				s = tr("Account ") + c.Number + "    ·    " + tr(state)
 				selected = n == legacyIndex
 			} else {
 				s = current.Recent[n]

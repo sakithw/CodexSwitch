@@ -73,7 +73,15 @@ See [GitHub integration](docs/GITHUB_INTEGRATION.md). Concurrent account isolati
 
 See [Settings](docs/SETTINGS.md) and [Portability](docs/PORTABILITY.md).
 
-## Future release validation
+## Final engineering and verification · v0.9.0-dev
+
+This milestone combines the former Phases 9, 10 and 11.
+
+- [x] Persist and validate the local VS Code selection, translate dynamic prompts and clarify page filtering.
+- [x] Verify tray launch, concurrent isolated editor environments, standalone startup and exit.
+- [ ] Complete [manual two-account verification](docs/AUTHENTICATION_TEST.md) and authorized live GitHub checks.
+
+## Next phase · stable release preparation
 - [ ] Measure executable size, startup, idle memory, and CPU on supported Windows systems.
 - [ ] Validate portable operation, security boundaries, and upgrade behavior.
 

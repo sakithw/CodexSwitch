@@ -433,7 +433,7 @@ func libraryCommand(id int) {
 		path := p.Path
 		if strings.EqualFold(pr.DefaultProject, path) {
 			path = ""
-		} else if pr.DefaultProject != "" && !ask("Replace the default project for "+pr.Name+"?") {
+		} else if pr.DefaultProject != "" && !ask(trf("Replace the default project for %s?", pr.Name)) {
 			return
 		}
 		loadLibrary(func() error { return store.SetDefault(pr.ID, path) }, func() {

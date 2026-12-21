@@ -63,7 +63,7 @@ const (
 	margin    = 28
 	iconSize  = 32
 	buttonH   = 36
-	version   = "v0.7.0-dev"
+	version   = "v0.9.0-dev"
 )
 
 type palette struct{ bg, surface, hover, line, primary, over, text, muted, good, warn, danger, white, focus int }
@@ -133,7 +133,7 @@ func messageBox(s string, mode uintptr) bool {
 	r, _, _ := user32.NewProc("MessageBoxW").Call(window, uintptr(unsafe.Pointer(wide(tr(s)))), uintptr(unsafe.Pointer(wide("CodexSwitch"))), mode)
 	return r == 6
 }
-func notice(s string)   { messageBox(s, 0x40) }
+func notice(s string)   { messageBox(localMessage(s), 0x40) }
 func ask(s string) bool { return messageBox(s, 0x124) }
 func focus(id int) {
 	if h := controls[id]; h != 0 {

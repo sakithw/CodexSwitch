@@ -393,3 +393,162 @@ select a standard Stable Code.exe without a portable data directory|portable dat
 Yes|ඔව්
 No|නැත
 ＋  Add project|＋  ව්‍යාපෘතිය එක් කරන්න
+ copy| පිටපත
+Account |ගිණුම
+Clear recent projects for %s?|%s සඳහා මෑත ව්‍යාපෘති ඉවත් කරන්නද?
+Replace the default project for %s?|%s සඳහා පෙරනිමි ව්‍යාපෘතිය මාරු කරන්නද?
+Extension files|දිගු ගොනු
+Pinned|රඳවා ඇත
+Choosing for |තෝරන්නේ
+Last successful handoff|අවසන් සාර්ථක විවෘත කිරීම
+Profiles and shortcuts|පැතිකඩ හා කෙටිමං
+%d projects   ·   Drop a folder here to add it|ව්‍යාපෘති %d   ·   එක් කිරීමට ෆෝල්ඩරයක් මෙහි අතහරින්න
+%d candidates|හමු වූ ව්‍යාපෘති %d
+Preferred|ප්‍රියතම
+Assigned|පවරා ඇත
+Add an existing folder or discover projects in a parent folder.|ෆෝල්ඩරයක් එක් කරන්න හෝ ප්‍රධාන ෆෝල්ඩරයක ව්‍යාපෘති සොයන්න.
+Open a project or pin it here from its menu.|ව්‍යාපෘතියක් විවෘත කරන්න හෝ මෙනුවෙන් මෙහි රඳවන්න.
+Color  #RRGGBB|වර්ණය  #RRGGBB
+Invalid|වලංගු නැත
+Unverified|තහවුරු නැත
+unknown|නොදනී
+None recorded|වාර්තා වී නැත
+Local profile|දේශීය පැතිකඩ
+Environment prepared|පරිසරය සූදානම්
+Codex files|Codex ගොනු
+version|අනුවාදය
+Extension activation unknown. Account isolation unverified.|දිගුව සක්‍රියදැයි නොදනී. ගිණුම් වෙන්වීම තහවුරු නැත.
+Sign-in status available in VS Code|පිවිසුම් තත්ත්වය VS Code තුළ බලන්න
+Effective credential store unknown. New native configs request keyring.|පිවිසුම් දත්ත ගබඩාව නොදනී. නව සැකසුම් keyring ඉල්ලයි.
+Last successful launch request|අවසන් සාර්ථක විවෘත කිරීමේ ඉල්ලීම
+accessible|ප්‍රවේශය ඇත
+present|ඇත
+VS Code user data|VS Code පරිශීලක දත්ත
+Shared extensions|පොදු දිගු
+Offline. Check your network and refresh.|සම්බන්ධතාව නැත. ජාලය පරීක්ෂා කර යළි උත්සාහ කරන්න.
+Refresh accounts to verify sign-in.|පිවිසුම තහවුරු කිරීමට ගිණුම් යළි පරීක්ෂා කරන්න.
+%d verified   ·   Last checked %s|තහවුරු කළ ගිණුම් %d   ·   අවසන් පරීක්ෂාව %s
+Loading repositories for @%s…|@%s සඳහා repositories පූරණය කරමින්…
+Change repository-local Git identity?\n\n%s\nCurrent local: %s\nEffective: %s\nProposed: %s\n\nThis affects other profiles and linked worktrees. It does not select GitHub credentials.|මෙම repository එකේ Git අනන්‍යතාව මාරු කරන්නද?\n\n%s\nවත්මන් දේශීය අගය: %s\nභාවිත වන අගය: %s\nයෝජිත අගය: %s\n\nවෙනත් පැතිකඩ හා සබැඳි worktree වලට මෙය බලපායි. GitHub පිවිසුම් දත්ත තෝරා නොගනී.
+Create branch %s from HEAD of %s and register a linked worktree?|%s ශාඛාව %s හි HEAD වෙතින් සාදා සබැඳි worktree එකක් එක් කරන්නද?
+Clone %s over HTTPS?\nGit Credential Manager selects credentials independently of the CLI and profile.|%s HTTPS හරහා පිටපත් කරන්නද?\nGit Credential Manager පිවිසුම් දත්ත තෝරන්නේ CLI හා පැතිකඩෙන් ස්වාධීනවය.
+%s\n\nNew directory: %s\nAdd to library. Profile: %s\n\nContinue only with a trusted repository.|%s\n\nනව ෆෝල්ඩරය: %s\nඑකතුවට එක් කරන පැතිකඩ: %s\n\nවිශ්වාසදායක repository එකක් නම් පමණක් ඉදිරියට යන්න.
+Save @%s as the preferred GitHub account for %s? This does not switch credentials.|@%s ගිණුම %s සඳහා ප්‍රියතම GitHub ගිණුම ලෙස සුරකින්නද? පිවිසුම් දත්ත වෙනස් නොවේ.
+Complete the CLI login, then refresh status.|CLI පිවිසුම අවසන් කර තත්ත්වය යළි පරීක්ෂා කරන්න.
+Browse repositories accessible to the active CLI account @%s? Private names may be visible.|සක්‍රිය CLI ගිණුම වන @%s වෙත ප්‍රවේශය ඇති repositories බලන්නද? පෞද්ගලික නම් පෙනිය හැක.
+Preferred login %s differs from the active CLI account.\n\n%s|ප්‍රියතම ගිණුම %s හා සක්‍රිය CLI ගිණුම වෙනස්ය.\n\n%s
+Fetch branches from %s?\n\nUpdates origin tracking refs and FETCH_HEAD. Git transport uses its own credentials. No merge or push.|%s වෙතින් ශාඛා ලබාගන්නද?\n\norigin සබැඳි හා FETCH_HEAD යාවත්කාලීන වේ. Git තම පිවිසුම් දත්ත භාවිත කරයි. merge හෝ push සිදු නොවේ.
+Active CLI account|සක්‍රිය CLI ගිණුම
+Refresh to verify accounts online. Local projects work offline.|ගිණුම් තහවුරු කිරීමට යළි පරීක්ෂා කරන්න. දේශීය වැඩට ජාලය අවශ්‍ය නැත.
+Account mismatch|ගිණුම් නොගැළපේ
+Verified|තහවුරු කළ
+@%s   ·   Page %d   ·   Search filters this page only|@%s   ·   පිටුව %d   ·   සෙවීම මෙම පිටුවට පමණි
+Filter|පෙරහන
+all|සියල්ල
+public|පොදු
+private|පෞද්ගලික
+No matches on this page. Try another page.|මෙම පිටුවේ ගැළපීම් නැත. වෙනත් පිටුවක් බලන්න.
+No verified accounts. Return to GitHub and refresh.|තහවුරු කළ ගිණුම් නැත. GitHub වෙත ගොස් යළි පරීක්ෂා කරන්න.
+Create a profile from the dashboard first.|පළමුව ප්‍රධාන තිරයෙන් පැතිකඩක් සාදන්න.
+%d – %d of %d|%d – %d  /  %d
+Visibility|දෘශ්‍යතාව
+Updated|යාවත්කාලීන කළ දිනය
+Default branch|පෙරනිමි ශාඛාව
+New branch from HEAD|HEAD වෙතින් නව ශාඛාව
+Changes %d|වෙනස්කම් %d
+Last commit|අවසන් commit
+Local author|දේශීය කර්තෘ
+Effective author|භාවිත වන කර්තෘ
+No local comparison|දේශීය සැසඳීමක් නැත
+No commit available|commit නැත
+%d ahead  ·  %d behind|ඉදිරියෙන් %d  ·  පසුපසින් %d
+local application data unavailable|දේශීය යෙදුම් දත්ත ගබඩාවට පිවිසිය නොහැක
+Saved VS Code location unavailable. Using automatic detection. Choose Locate VS Code to update it.|සුරැකි VS Code ස්ථානය නොමැත. ස්වයංක්‍රීයව සොයයි. වෙනස් කිරීමට VS Code සොයන්න තෝරන්න.
+interrupted restore needs manual recovery|අතරමඟ නැවතුණු ප්‍රතිසාධනය අතින් සම්පූර්ණ කරන්න
+choose a project parent below the drive or share root|ධාවකයේ හෝ පොදු මාර්ගයේ මුලට පහළින් ෆෝල්ඩරයක් තෝරන්න
+folder missing, inaccessible or redirected|ෆෝල්ඩරය අතුරුදහන්, ප්‍රවේශ විය නොහැකි හෝ වෙනත් තැනකට යොමු කර ඇත
+select a native profile and a customization|දේශීය පැතිකඩක් සහ වෙනස්කමක් තෝරන්න
+profile name contains title variables|පැතිකඩ නමේ මාතෘකා විචල්‍ය ඇත
+editor folder unavailable or redirected|සංස්කාරක ෆෝල්ඩරය නොමැත හෝ යළි යොමු කර ඇත
+legacy folders unavailable; reconnect the original folders|පැරණි ෆෝල්ඩර නැත. මුල් ෆෝල්ඩර යළි සබඳන්න
+profile directory unavailable or redirected|පැතිකඩ ෆෝල්ඩරය නැත හෝ යළි යොමු කර ඇත
+invalid profile configuration file|පැතිකඩ සැකසුම් ගොනුව වලංගු නැත
+cannot preview legacy folders|පැරණි ෆෝල්ඩරවල පෙරදසුන පෙන්විය නොහැක
+invalid legacy account number|පැරණි ගිණුම් අංකය වලංගු නැත
+select a legacy account with both folders available|ෆෝල්ඩර දෙකම ඇති පැරණි ගිණුමක් තෝරන්න
+invalid application preferences|යෙදුම් සැකසුම් වලංගු නැත
+invalid saved filter|සුරැකි පෙරහන වලංගු නැත
+invalid remembered project|සුරැකි ව්‍යාපෘතිය වලංගු නැත
+invalid profile ID|පැතිකඩ හැඳුනුම වලංගු නැත
+project folder unavailable|ව්‍යාපෘති ෆෝල්ඩරයට පිවිසිය නොහැක
+duplicate profile ID|පැතිකඩ හැඳුනුම නැවත යොදා ඇත
+invalid profile timestamps|පැතිකඩ වේලාවන් වලංගු නැත
+legacy profile already imported|පැරණි පැතිකඩ දැනටමත් ගෙන්වා ඇත
+invalid profile type or legacy number|පැතිකඩ වර්ගය හෝ පැරණි අංකය වැරදියි
+invalid default folder path|පෙරනිමි ෆෝල්ඩර මාර්ගය වලංගු නැත
+invalid or repeated recent folder|මෑත ෆෝල්ඩරය වලංගු නැත හෝ නැවත යොදා ඇත
+profile no longer exists|පැතිකඩ තවදුරටත් නොමැත
+default changed elsewhere; refresh before replacing it|පෙරනිමිය වෙනස් වී ඇත. මාරු කිරීමට පෙර යළි පරීක්ෂා කරන්න
+enter a valid Git author name and email, or leave blank|වලංගු Git කර්තෘ නමක් හා ඊමේල් ලිපිනයක් යොදන්න හෝ හිස්ව තබන්න
+invalid history limit|ඉතිහාස සීමාව වලංගු නැත
+invalid or duplicate project|ව්‍යාපෘතිය වලංගු නැත හෝ නැවත යොදා ඇත
+invalid project assignment|ව්‍යාපෘති පැවරීම වලංගු නැත
+assign the preferred profile first|පළමුව ප්‍රියතම පැතිකඩ පවරන්න
+invalid editor reference|සංස්කාරක සබැඳිය වලංගු නැත
+invalid recent project|මෑත ව්‍යාපෘතිය වලංගු නැත
+project already in library|ව්‍යාපෘතිය දැනටමත් එකතුවේ ඇත
+project changed elsewhere, refresh the library|ව්‍යාපෘතිය වෙනස් වී ඇත. එකතුව යාවත්කාලීන කරන්න
+project no longer exists|ව්‍යාපෘතිය තවදුරටත් නොමැත
+use Locate to change a folder|ෆෝල්ඩරය මාරු කිරීමට සොයන්න තෝරන්න
+change this profile's default before unassigning it|පැවරීම ඉවත් කිරීමට පෙර පැතිකඩේ පෙරනිමිය වෙනස් කරන්න
+choose a history limit from 1 to 1000|ඉතිහාස සීමාව 1 සිට 1000 දක්වා තෝරන්න
+unsupported schema version; use a compatible CodexSwitch build|මේ දත්ත ආකෘතියට සහාය නැත. ගැළපෙන CodexSwitch අනුවාදයක් යොදන්න
+a required Windows folder is unavailable|අවශ්‍ය Windows ෆෝල්ඩරයක් නැත
+portable application folder unavailable|යෙදුම් ෆෝල්ඩරයට පිවිසිය නොහැක
+cannot create portable data folder|දත්ත ෆෝල්ඩරය සෑදිය නොහැක
+portable data directory unavailable or redirected|දත්ත ෆෝල්ඩරය නැත හෝ යළි යොමු කර ඇත
+settings missing for existing profiles|ඇති පැතිකඩ සඳහා සැකසුම් නැත
+portable data unavailable or read-only|දත්ත නොමැත හෝ කියවීමට පමණි
+cannot lock portable data|දත්ත අගුලු දැමිය නොහැක
+cannot read %s|%s කියවිය නොහැක
+damaged %s; check the backup|%s හානි වී ඇත. උපස්ථය බලන්න
+invalid fields in %s|%s තුළ වලංගු නොවන දත්ත ඇත
+missing profiles array|පැතිකඩ ලැයිස්තුව නැත
+cannot save portable data|දත්ත සුරැකිය නොහැක
+unknown theme|නොදන්නා තේමාවක්
+backup unavailable|උපස්ථය ලබා ගත නොහැක
+install Git for Windows and refresh dependencies in Settings|Git for Windows ස්ථාපනය කර සැකසුම් තුළ මෘදුකාංග යළි පරීක්ෂා කරන්න
+no verified active GitHub CLI account. Connect or refresh accounts|සක්‍රිය GitHub CLI ගිණුමක් තහවුරු වී නැත. ගිණුම් සබඳන්න හෝ යළි පරීක්ෂා කරන්න
+repository access denied or unavailable. Check permissions, SSO and transport credentials|repository වෙත පිවිසිය නොහැක. අවසර, SSO හා Git පිවිසුම් දත්ත පරීක්ෂා කරන්න
+GitHub unreachable. Check your connection and retry|GitHub හා සම්බන්ධ විය නොහැක. සම්බන්ධතාව පරීක්ෂා කර යළි උත්සාහ කරන්න
+GitHub rate limit reached. Wait before retrying|GitHub ඉල්ලීම් සීමාවට ළඟා විය. මඳක් රැඳී යළි උත්සාහ කරන්න
+active GitHub CLI account changed. Refresh accounts before browsing|සක්‍රිය GitHub CLI ගිණුම වෙනස් වී ඇත. ගිණුම් යළි පරීක්ෂා කරන්න
+command failed. Check the installed tool, permissions and configuration|විධානය අසාර්ථකයි. මෙවලම, අවසර හා සැකසුම් බලන්න
+use a clean https://github.com/owner/repository URL|https://github.com/owner/repository ආකාරයේ සරල URL එකක් යොදන්න
+CLI could not verify accounts. Check connectivity or sign-in|CLI මඟින් ගිණුම් තහවුරු කළ නොහැක. සම්බන්ධතාව හෝ පිවිසුම බලන්න
+select the root of a trusted Git working tree|විශ්වාසදායක Git ව්‍යාපෘතියක මුල් ෆෝල්ඩරය තෝරන්න
+choose a new folder under an existing local directory|දැනට ඇති දේශීය ෆෝල්ඩරයක් යටතේ නව ෆෝල්ඩරයක් තෝරන්න
+custom repository filters or transport settings require manual review in Git|අභිරුචි repository පෙරහන් හෝ සම්බන්ධතා සැකසුම් Git තුළ පරීක්ෂා කරන්න
+enter an author name and email in profile preferences|පැතිකඩ සැකසුම්වල කර්තෘ නම හා ඊමේල් ලිපිනය යොදන්න
+local identity changed or unavailable. Refresh before applying|දේශීය අනන්‍යතාව වෙනස් වී හෝ නැති වී ඇත. යෙදීමට පෙර යළි පරීක්ෂා කරන්න
+email change failed. Verify both repository-local settings|ඊමේල් වෙනස අසාර්ථකයි. repository සැකසුම් දෙකම පරීක්ෂා කරන්න
+Connecting to GitHub…|GitHub වෙත සම්බන්ධ වෙමින්…
+use letters, digits, hyphens, underscores or slash in a new branch name|නව ශාඛා නමට අකුරු, ඉලක්කම් හෝ - _ / යොදන්න
+choose a folder outside the original project|මුල් ව්‍යාපෘතියෙන් පිටත ෆෝල්ඩරයක් තෝරන්න
+update GitHub CLI to use safe account checks|ආරක්ෂිත ගිණුම් පරීක්ෂාව සඳහා GitHub CLI යාවත්කාලීන කරන්න
+too many results to display safely|ආරක්ෂිතව පෙන්විය හැකි ප්‍රමාණයට වඩා ප්‍රතිඵල ඇත
+another request is in progress|වෙනත් ඉල්ලීමක් ක්‍රියාත්මකයි
+locate a standard VS Code Stable installation without a portable data folder|portable data ෆෝල්ඩරයක් නැති VS Code Stable ස්ථාපනයක් තෝරන්න
+choose another project folder|වෙනත් ව්‍යාපෘති ෆෝල්ඩරයක් තෝරන්න
+VS Code CLI unavailable; install Codex from the Marketplace|VS Code CLI නොමැත. Marketplace වෙතින් Codex ස්ථාපනය කරන්න
+Codex installation failed; check connectivity or use the Marketplace|Codex ස්ථාපනය අසාර්ථකයි. ජාලය පරීක්ෂා කරන්න හෝ Marketplace භාවිත කරන්න
+cannot start VS Code|VS Code ආරම්භ කළ නොහැක
+VS Code started but handoff could not be checked|VS Code ඇරුණත් ඉල්ලීම ලැබුණු බව තහවුරු කළ නොහැක
+VS Code exited early|VS Code කලින් වැසුණි
+could not verify handoff|ඉල්ලීම ලැබුණු බව තහවුරු කළ නොහැක
+VS Code was started but history could not be saved|VS Code ආරම්භ වුවත් ඉතිහාසය සුරැකිය නොහැකි විය
+another profile launched this folder and its editor process is still running|වෙනත් පැතිකඩකින් මෙම ෆෝල්ඩරය විවෘත කර ඇති අතර සංස්කාරකය තවම ක්‍රියාත්මකයි
+Codex home|Codex මුල් ෆෝල්ඩරය
+profile|පැතිකඩ
+project|ව්‍යාපෘතිය
+%s %s has text that looks like a secret or a local path|%s %s තුළ රහස් තොරතුරක් හෝ දේශීය මාර්ගයක් වැනි පෙළක් ඇත

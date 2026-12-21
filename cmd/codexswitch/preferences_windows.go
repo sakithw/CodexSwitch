@@ -57,7 +57,7 @@ func settingAction(id int) {
 		section = id - sectionBase
 		openPage("settings")
 		if section == 9 {
-			reload(override)
+			reload()
 		}
 		return
 	case id >= toggleBase && id < toggleBase+len(toggles(&prefs)):
@@ -113,7 +113,7 @@ func settingAction(id int) {
 			return key, store.Update(key, func(p *profile.Preferences) { p.Group = group; p.Symbol = symbol; p.Color = col; p.Order = n })
 		})
 	case automatic:
-		reload("")
+		chooseEditor("")
 	case titleOnly, colorOnly, titleColor:
 		key := current.ID
 		if ask(tr("Create VS Code settings for ") + current.Name + "?") {
@@ -217,7 +217,7 @@ func settingAction(id int) {
 					favorites = false
 					openPage("")
 					set(search, "")
-					reload(override)
+					reload()
 				}, err
 			})
 		}

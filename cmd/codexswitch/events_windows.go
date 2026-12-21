@@ -14,7 +14,7 @@ func build() {
 	applyTheme()
 	shell.NewProc("DragAcceptFiles").Call(window, 1)
 	resize()
-	reload("")
+	reload()
 }
 func resize() {
 	var r rect
@@ -341,7 +341,7 @@ func keyboard(k int) bool {
 			openPage("settings")
 			return true
 		case refresh:
-			reload(override)
+			reload()
 			return true
 		case edit:
 			if current.ID != "" {

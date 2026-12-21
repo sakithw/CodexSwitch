@@ -8,7 +8,7 @@ Open the gear or press Ctrl+, on the dashboard. Changes apply immediately except
 | Appearance | Choose system, light or dark, one of five accents, compact rows, description visibility, activity, status bar and sorting. High contrast takes priority. Narrow windows keep two rows of controls. |
 | Profiles | Confirm removal by default. Personalize group, order (0–99999, ascending), initials or symbol and hex color. Edit names, descriptions, favorites and default folders in the editor. Groups are searchable. |
 | Projects | Control removal prompts, open the library or manage recent history. Removing references preserves files. |
-| VS Code | Detect Stable, locate Code.exe for this run or return to automatic lookup. Review the shared extension directory. With consent, create a native profile title, color or both in one operation. |
+| VS Code | Detect Stable, remember Code.exe for this Windows user or return to automatic lookup. Review the shared extension directory. With consent, create a native profile title, color or both in one operation. |
 | Codex | Check extension files, open official instructions, install via VS Code or inspect the selected profile. Sign in within the official extension. |
 | GitHub | Check Git and CLI availability, review the preferred login or open the GitHub tools. Login preferences cannot select Git credentials. |
 | Keyboard shortcuts | Assign three distinct Ctrl combinations to create, search and settings. Restore defaults with one click. |

@@ -6,7 +6,7 @@ CodexSwitch is an independent, unofficial, portable native Windows app for organ
 
 ## Development status
 
-The v0.7.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
+The v0.9.0-dev dashboard lets you search profiles, filter favorites and launch VS Code Stable. New and duplicated profiles open a setup guide once. Reopen it or choose **Profile diagnostics** from the card menu. See [Dashboard and keyboard controls](docs/UI_DESIGN.md).
 
 **Account isolation remains unverified.** Two temporary VS Code windows received separate project folders, user data and Codex homes. See the [authentication findings](docs/AUTHENTICATION.md) and [manual test](docs/AUTHENTICATION_TEST.md).
 
@@ -33,7 +33,7 @@ Local projects work offline without Git or GitHub CLI. A preferred login never s
 
 ## Personalization and portability
 
-Open [Settings](docs/SETTINGS.md) to customize profile cards, shortcuts, themes, startup and optional tray behavior. [English and Sinhala](docs/LOCALIZATION.md) are built in. Some technical messages remain in English.
+Open [Settings](docs/SETTINGS.md) to customize profile cards, shortcuts, themes, startup and optional tray behavior. [English and Sinhala](docs/LOCALIZATION.md) are built in. Windows and external tool messages may use their own language. Manual VS Code selection persists for this Windows user and stays out of portable backups.
 
 Use [Backup and restore](docs/BACKUP_RESTORE.md) to transfer selected metadata. Review free text before sharing and reconnect project folders locally. Read [Moving CodexSwitch](docs/PORTABILITY.md) before changing PCs. Sign-in may be required again.
 

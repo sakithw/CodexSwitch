@@ -26,28 +26,28 @@ func inspectProfile() {
 }
 
 func localReport() string {
-	last := "None recorded"
+	last := tr("None recorded")
 	if !current.LastLaunched.IsZero() {
 		last = current.LastLaunched.Local().Format("2006-01-02 15:04 MST")
 	}
 	v := tools.Extension.Version
 	if v == "" || len(v) > 40 || strings.Trim(v, "0123456789.") != "" {
-		v = "unknown"
+		v = tr("unknown")
 	}
 	d := report
 	lines := []string{
-		"Local profile: " + current.Name + " (" + current.Type + ")",
+		tr("Local profile") + ": " + current.Name + " (" + current.Type + ")",
 		"ID: " + current.ID,
-		fmt.Sprintf("Environment prepared: %t  |  config.toml present: %t", d.Prepared(), d.ConfigOK),
-		"VS Code: " + state(tools.Code) + " " + tools.Code.Path,
-		"Codex files: " + state(tools.Extension) + "  |  version: " + v,
-		"Extension activation unknown. Account isolation unverified.",
-		"Sign-in status available in VS Code",
-		"Effective credential store unknown. New native configs request keyring.",
-		"Last successful launch request: " + last,
-		fmt.Sprintf("Codex home (accessible: %t)\r\n%s", d.HomeOK, d.CodexHome),
-		fmt.Sprintf("VS Code user data (accessible: %t)\r\n%s", d.DataOK, d.UserData),
-		fmt.Sprintf("Shared extensions (accessible: %t)\r\n%s", d.ExtensionsOK, d.Extensions),
+		tr("Environment prepared") + ": " + tr(yesNo(d.Prepared())) + "  |  config.toml " + tr("present") + ": " + tr(yesNo(d.ConfigOK)),
+		"VS Code: " + tr(state(tools.Code)) + " " + tools.Code.Path,
+		tr("Codex files") + ": " + tr(state(tools.Extension)) + "  |  " + tr("version") + ": " + v,
+		tr("Extension activation unknown. Account isolation unverified."),
+		tr("Sign-in status available in VS Code"),
+		tr("Effective credential store unknown. New native configs request keyring."),
+		tr("Last successful launch request") + ": " + last,
+		fmt.Sprintf("%s (%s: %s)\r\n%s", tr("Codex home"), tr("accessible"), tr(yesNo(d.HomeOK)), d.CodexHome),
+		fmt.Sprintf("%s (%s: %s)\r\n%s", tr("VS Code user data"), tr("accessible"), tr(yesNo(d.DataOK)), d.UserData),
+		fmt.Sprintf("%s (%s: %s)\r\n%s", tr("Shared extensions"), tr("accessible"), tr(yesNo(d.ExtensionsOK)), d.Extensions),
 	}
 	return strings.Join(lines, "\r\n")
 }

@@ -171,7 +171,7 @@ func libraryPage(d canvas) {
 		span := right - x - 235
 		title := p.Name
 		if p.Pinned {
-			title = "Pinned  ·  " + title
+			title = tr("Pinned") + "  ·  " + title
 		}
 		d.text(x, y+5, span, 26, title, -17, ui.text)
 		d.text(x, y+30, span, 22, p.Path, 14, ui.muted)
@@ -180,6 +180,9 @@ func libraryPage(d canvas) {
 			opened = "No launch time"
 		}
 		line := profileName(p.Preferred)
+		if p.Preferred == "" {
+			line = tr(line)
+		}
 		if !prefs.HideRecent {
 			line += "   ·   " + tr(opened)
 		}
@@ -200,9 +203,9 @@ func libraryPage(d canvas) {
 		d.btn(id+3, tr("More options for ")+p.Name, "more", right-44, y+24, 32, 32, ui.surface)
 	}
 	d.rect(box{0, height - 44, width, 1}, ui.line, ui.line, 0)
-	label := fmt.Sprintf("%d projects   ·   Drop a folder here to add it", len(matches))
+	label := trf("%d projects   ·   Drop a folder here to add it", len(matches))
 	if selecting {
-		label = "Choosing for " + current.Name
+		label = tr("Choosing for ") + current.Name
 	}
 	if busy {
 		label = "Working…"
@@ -247,12 +250,12 @@ func libraryPanel(d canvas) {
 			label = "Save changes"
 		}
 		if !selected.Opened.IsZero() {
-			txt("Last successful handoff   ·   "+selected.Opened.Local().Format("2 Jan 2006  15:04:05"), 307)
+			txt(tr("Last successful handoff")+"   ·   "+selected.Opened.Local().Format("2 Jan 2006  15:04:05"), 307)
 		}
 		btn(saveFolder, label, "primary", 350)
 	case "libMenu":
 		txt(selected.Path, 42)
-		btn(manageProfiles, "Profiles and shortcuts   ·   "+profileName(selected.Preferred), "menu", 80)
+		btn(manageProfiles, tr("Profiles and shortcuts")+"   ·   "+profileName(selected.Preferred), "menu", 80)
 		btn(renameFolder, "Edit name or folder…", "menu", 120)
 		btn(pinFolder, checkLabel(selected.Pinned, "Pin to recent projects"), "menu", 160)
 		btn(exploreFolder, "Open folder in Explorer", "menu", 200)
@@ -280,7 +283,7 @@ func libraryPanel(d canvas) {
 			if partialScan {
 				txt("Partial scan. Some folders were inaccessible or the limit was reached.", 72)
 			} else {
-				txt(fmt.Sprintf("%d candidates", len(discovered)), 72)
+				txt(trf("%d candidates", len(discovered)), 72)
 			}
 			if len(discovered) == 0 {
 				txt("No project markers found in the selected folders.", 156)
@@ -303,9 +306,9 @@ func libraryPanel(d canvas) {
 				p := snapshot[j]
 				s = p.Name
 				if p.ID == selected.Preferred {
-					s += "   ·   Preferred"
+					s += "   ·   " + tr("Preferred")
 				} else if slices.Contains(selected.Profiles, p.ID) {
-					s += "   ·   Assigned"
+					s += "   ·   " + tr("Assigned")
 				}
 			} else {
 				s = checkLabel(checked[discovered[j]], discovered[j])

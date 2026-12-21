@@ -3,6 +3,12 @@
 All notable changes to CodexSwitch are recorded here. The project is in early development.
 
 ## Unreleased
+### Final engineering · v0.9.0-dev
+
+- Remember manual VS Code selection locally, recheck Stable installations and support returning to automatic detection.
+- Translate dynamic Sinhala validation, notifications and confirmations. Clarify current-page repository search.
+- Verified tray launch and shutdown with two disposable VS Code environments. Live account independence remains pending.
+
 ### Phase 8
 
 - Added organized settings, Sinhala UI, profile styling, local shortcut preferences and optional tray behavior.
