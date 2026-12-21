@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a feature or improvement.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "Check the roadmap first. Do not include credentials, tokens, or private session data."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What user need or limitation should this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: considerations
+    attributes:
+      label: Alternatives or security considerations
+    validations:
+      required: false

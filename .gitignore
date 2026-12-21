@@ -1,0 +1,64 @@
+# Build artifacts
+/dist/
+/build/
+/out/
+*.exe
+*.dll
+*.syso
+*.test
+*.out
+
+# Runtime and profile data (including Codex session/authentication data)
+/runtime/
+/data/
+/profiles/
+/CODEX_HOME/
+/.codex/
+**/auth.json
+**/credentials.json
+**/sessions/
+**/session-data/
+
+# VS Code user data and local workspace state
+/.vscode/
+/.vscode-user-data/
+/.vscode-extensions/
+**/User/globalStorage/
+**/User/workspaceStorage/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.secret
+*.token
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+config.local.json
+
+# Logs, temporary files, backups, and machine-specific settings
+*.log
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.swp
+*.swo
+*.local
+*.machine.json
+*.user.json
+
+# Archives and generated OS/editor metadata
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/

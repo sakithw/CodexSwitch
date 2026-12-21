@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible issue in implemented functionality.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not include passwords, tokens, Codex session data, or private project information."
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Which build or commit are you using?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+    validations:
+      required: false
